@@ -2,6 +2,7 @@
 import pathlib
 import subprocess
 import sys
+import zipfile
 
 def install_echo_dlc(html):
     html = pathlib.Path(html)
@@ -33,6 +34,23 @@ def install_echo_dlc(html):
     polish = pathlib.Path(__file__).with_name("front_menu_polish.css").read_text(encoding="utf-8")
     page = page.replace("</body>", "<style>\n" + polish + "\n</style>\n</body>", 1)
     assets = html.parent / "img/dlc"
+    archive = pathlib.Path(__file__).resolve().parent.parent / "game-update" / "undead-art.zip"
+    if archive.is_file():
+        expected = {k + ".webp" for k in ("eston", "citadel", "crypt", "altar", "obelisk", "grave", "dock")}
+        with zipfile.ZipFile(archive) as z:
+            if len(z.namelist()) != len(expected) or set(z.namelist()) != expected or sum(i.file_size for i in z.infolist()) > 8*1024*1024:
+                raise RuntimeError("Invalid undead art bundle")
+            target = assets / "undead"
+            target.mkdir(parents=True, exist_ok=True)
+            for name in sorted(expected):
+                data = z.read(name)
+                if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+                    raise RuntimeError("Invalid undead WebP: " + name)
+                (target / name).write_bytes(data)
+        page = page.replace("</body>", '<script>window.KWDialoguePortraits=window.KWDialoguePortraits||{};window.KWDialoguePortraits.eston={portraits:{neutral:"img/dlc/undead/eston.webp"}};</script>\n</body>', 1)
+        print("Undead art installed:", len(expected), "images")
+    else:
+        print("Undead art bundle not supplied; using fallback graphics")
     video = assets / "echo_dead_sea_motion.mp4"
     if not video.is_file():
         raise RuntimeError("Upload echo_dead_sea_motion.mp4 to game-update/files/resources/app/game/img/dlc")
