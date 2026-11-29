@@ -2,13 +2,17 @@
 (()=>{
 'use strict';
 const KEY='kw.echo.progress.v1';
-let state=null;
+let state=null,lastChapter=1;
+const titleFor=n=>n===2?'Ледяное царство':'Мёртвые улицы';
+const armyLimit=()=>state?.chapter===2?Math.min(50,30+10*(state.structures||[]).filter(b=>!b.dead&&b.echoType==='crypt').length):30;
 const active=()=>!!state&&mis?.echo===true;
 const limit=30, maxEssence=100;
 const specs=[
  {nm:'Восставший',hp:85,dmg:10,ar:0,sp:70,rng:23,acd:1.3},
  {nm:'Мёртвый воин',hp:145,dmg:14,ar:2,sp:62,rng:24,acd:1.25},
- {nm:'Мёртвый стрелок',hp:80,dmg:12,ar:0,sp:67,rng:165,acd:1.6}
+ {nm:'Мёртвый стрелок',hp:80,dmg:12,ar:0,sp:67,rng:165,acd:1.6},
+ {nm:'Ледяной страж',hp:235,dmg:22,ar:4,sp:48,rng:25,acd:1.65},
+ {nm:'Вестник глубин',hp:110,dmg:19,ar:0,sp:63,rng:205,acd:1.8}
 ];
 function progress(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(_){return {}}}
 window.KWEchoProgress=progress;
@@ -23,16 +27,16 @@ const hero=()=>state?.hero;
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.y-b.y)<=r;
 function corpse(x,y,kind=0){state.corpses.push({x,y,kind,used:false});}
 function undead(x,y,kind){
- const d=specs[kind],u=unit(0,kind===2?'kaz':'nov',kind===2?2:kind===1?1:0,x,y);
- Object.assign(u,{echoUndead:true,echoKind:kind,nm:d.nm,mh:d.hp,hp:d.hp,dmg:d.dmg,ar:d.ar,sp:d.sp,rng:d.rng,acd:d.acd,pj:kind===2?'arrow':null,wk:false,gd:0,sn:'agg'});
- u.spec={...u.spec,c:'#526e79',p:'#344752',sk:'#a3ced5',m:null,w:kind===2?'bow':'sabre'};
+ const d=specs[kind],u=unit(0,kind===2||kind===4?'kaz':'nov',kind===2||kind===4?2:kind===1||kind===3?1:0,x,y);
+ Object.assign(u,{echoUndead:true,echoKind:kind,nm:d.nm,mh:d.hp,hp:d.hp,dmg:d.dmg,ar:d.ar,sp:d.sp,rng:d.rng,acd:d.acd,pj:kind===2||kind===4?'arrow':null,wk:false,gd:0,sn:'agg'});
+ u.spec={...u.spec,c:'#526e79',p:'#344752',sk:'#a3ced5',m:null,w:kind===2||kind===4?'bow':'sabre'};
  return u;
 }
 function cast(i){
  const h=hero(),a=state;if(!active()||!run||paused||!h||h.dead||h.st>0||t<a.ready[i])return;
  if(i===0){
   const pool=a.corpses.filter(c=>!c.used&&near(h,c,180)).sort((x,y)=>D(h,x)-D(h,y));
-  const n=Math.min(4,pool.length,Math.floor(a.essence/10),limit-living().length);
+  const n=Math.min(4,pool.length,Math.floor(a.essence/10),armyLimit()-living().length);
   if(n<=0){toast('Нужны тела рядом, эссенция и свободный лимит');return}
   for(const c of pool.slice(0,n)){c.used=true;undead(c.x,c.y,c.kind);a.essence-=10;a.raised++;FX.push({ty:'r',x:c.x,y:c.y,rad:32,l:.8,c:'#8de6ff'})}
   a.ready[0]=t+8;toast('Восстало: '+n);sfx(190,.3,'triangle');
@@ -63,9 +67,9 @@ const priorHit=hit;hit=function(target,damage,source){
 const priorAI=ai;ai=function(dt){
  if(!active())return priorAI(dt);
  if(!run||t<state.aiAt)return;state.aiAt=t+.65;
- const own=E.filter(u=>!u.dead&&u.team===0&&u.k==='u');
+ const own=E.filter(u=>!u.dead&&u.team===0&&(u.k==='u'||u.echoType==='citadel'));
  for(const u of E){if(u.dead||u.team!==1||u.k!=='u')continue;
-  const target=own.filter(v=>near(u,v,245)||near(u,v,390)&&near(u,u.echoHome,210)).sort((a,b)=>D(u,a)-D(u,b))[0];
+  const target=own.filter(v=>u.echoRaider||near(u,v,245)||near(u,v,390)&&near(u,u.echoHome,210)).sort((a,b)=>D(u,a)-D(u,b))[0];
   if(target){u.tg=target;u.o='a';u.auto=0}
   else if(!u.tg||u.tg.dead||!near(u,u.echoHome,350)){u.tg=null;u.o='m';u.tx=u.echoHome.x;u.ty=u.echoHome.y}
  }
@@ -86,13 +90,14 @@ function building(x,y,i){
 function guard(x,y,kind){
  const u=unit(1,'kaz',kind?2:0,x,y);u.echoHome={x,y};u.nm=kind?'Стрелок выживших':'Защитник';u.mh=u.hp=kind?90:125;u.dmg=kind?12:13;u.sn='def';u.gd=0;return u;
 }
-function launch(){
+function launch(chapter=1){
+ chapter=Number(chapter)===2?2:1;if(chapter===2&&Number(progress().completed||0)<1)chapter=1;lastChapter=chapter;
  if(window.kubanOnlineAlpha?.currentMatch){toast('Сначала завершите сетевую игру');return}
  if(active())mis.echo=false;
  state=null;
  start('nov','kaz',1,-1,{g:300,size:1,biome:3,n:false});
  if(!run)return;
- state={essence:60,ready:[0,0,0],corpses:[],ruins:[],raised:0,destroyed:0,aiAt:0,relic:false,exit:{x:WW-170,y:WH-190},hero:null};
+ state={chapter,structures:[],zones:[],hold:0,wave:0,nextWave:80,essence:chapter===2?85:60,ready:[0,0,0],corpses:[],ruins:[],raised:0,destroyed:0,aiAt:0,relic:false,exit:{x:WW-170,y:WH-190},hero:null};
  mis.echo=true;mis.q=[];mis.map='Замёрзший город · Мёртвые улицы';mis.inc=1;
  E=[];FX=[];IT=[];DEC=[];sel=[];groups={};gold=[0,0];UP=[[0,0],[0,0]];uid=0;place=null;amode=0;
  PONDS=[];layout.obstacles=[];layout.routes=[];layout.bases=[{x:200,y:230},{x:WW-170,y:WH-190}];
@@ -102,36 +107,83 @@ function launch(){
  for(const [x,y,k] of [[295,235,0],[325,260,0],[345,210,0],[360,280,0],[570,420,1],[620,460,0],[665,410,2],[690,470,0],[990,700,1],[1030,740,2],[1090,700,0],[1150,770,1],[1510,900,2],[1570,950,0],[1630,910,1],[2050,1160,1],[2090,1220,2],[2160,1160,0],[2250,1290,1],[2300,1350,2]])corpse(x,y,k);
  [[580,255],[720,540],[900,390],[1150,580],[1300,810],[1420,1040],[1660,690],[1850,1010],[2010,1450],[2300,970],[2500,1370],[2690,1500]].forEach((p,i)=>building(p[0],p[1],i));
  [[790,440,0],[840,470,1],[1190,720,0],[1240,750,1],[1450,900,0],[1510,920,1],[1690,1080,0],[1770,1100,1],[2110,1250,0],[2180,1290,1],[2480,1460,0],[2520,1490,0],[2560,1450,1]].forEach(p=>guard(...p));
- state.relicPos={x:1700,y:1170};worldHills=[];worldObjects=[];worldEvents=[];worldNext=Infinity;
+ state.relicPos={x:1700,y:1170};if(chapter===2)setupSecond();worldHills=[];worldObjects=[];worldEvents=[];worldNext=Infinity;
  terrain();Z=cl(1.05,mnZ(),2.2);cam={x:h.x-W/Z/2,y:h.y-H/Z/2};clampC();sel=[h];ex.fill(0);vs.fill(0);fog();hud.p='';
  $('menu').hidden=true;paused=0;run=true;pane.hidden=false;setMus('eston/battle');
- toast('Эстон: Кубань мертва. Но её жители ещё послужат мне. Q — поднимите первых мертвецов.');
+ toast(chapter===2?'Эстон: Здесь будет мой первый оплот. Захватите узлы силы и возведите цитадель.':'Эстон: Кубань мертва. Но её жители ещё послужат мне. Q — поднимите первых мертвецов.');
 }
 window.KWEchoStart=launch;
+window.KWEchoContinue=()=>launch(Number(progress().completed||0)>=1?2:1);
 const priorTerrain=buildTerrain;buildTerrain=function(){if(active())return terrain();return priorTerrain()};
 function finish(win){
  if(!active())return;
- const a=state;if(win){const p=progress();try{localStorage.setItem(KEY,JSON.stringify({...p,completed:Math.max(1,p.completed||0),raised:a.raised,destroyed:a.destroyed}))}catch(_){}}
+ const a=state;if(win){const p=progress();try{localStorage.setItem(KEY,JSON.stringify({...p,completed:Math.max(a.chapter,p.completed||0),raised:a.raised,destroyed:a.destroyed}))}catch(_){}}
  run=false;paused=0;pane.hidden=true;if($('heroProgress'))$('heroProgress').hidden=true;if($('heroQuick'))$('heroQuick').style.display='none';
- $('mw').innerHTML='<section class="pause-shell"><h1>'+(win?'Мёртвые улицы — победа':'Эстон пал')+'</h1><p>Воскрешено: '+a.raised+' · Разрушено: '+a.destroyed+'</p><p>'+(win?'Эстон собрал первый легион. Но для завоевания мира этого недостаточно. Следующая глава в разработке.':'Армия утратила волю своего повелителя.')+'</p><button class="b" data-echo-retry>Повторить главу</button> <button class="b" data-echo-return>Меню дополнения</button></section>';
+ $('mw').innerHTML='<section class="pause-shell"><h1>'+(win?titleFor(a.chapter)+' — победа':'Эстон пал')+'</h1><p>Воскрешено: '+a.raised+' · Разрушено: '+a.destroyed+'</p><p>'+(win?(a.chapter===1?'Первый легион собран. Пора основать царство мёртвых.':'Цитадель стоит. Следующая цель — Каспийский рубеж. Третья глава в разработке.'):'Армия утратила волю своего повелителя.')+'</p>'+(win&&a.chapter===1?'<button class="b" data-echo-next>Следующая глава</button> ':'')+'<button class="b" data-echo-retry>Повторить главу</button> <button class="b" data-echo-return>Меню дополнения</button></section>';
  $('menu').hidden=false;state=null;mis.echo=false;
 }
-const oldCheck=chk;chk=function(){if(!active())return oldCheck();if(!run)return;const h=hero();if(!h||h.dead)return finish(false);if(state.raised>=12&&state.destroyed>=6&&state.relic&&living().length>=8&&near(h,state.exit,120))finish(true)};
+
+const extra=document.createElement('div');extra.hidden=true;extra.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px';pane.append(extra);
+const choices=[['citadel','Цитадель · 70',70],['crypt','Склеп · 45',45],['altar','Алтарь · 50',50],['guardian','Страж · 35',35],['herald','Вестник · 30',30]];
+const buildButtons=choices.map(([type,name,cost])=>{const b=document.createElement('button');b.className='b';b.textContent=name;b.style.cssText='font-size:11px;padding:5px;background:#1f3543;color:#bce9fa';b.onclick=()=>construct(type,cost);extra.append(b);return b});
+function ownedStructure(type){return state.structures.find(b=>!b.dead&&b.echoType===type)}
+function construct(type,cost){
+ if(!active()||!run||paused||state.chapter!==2||hero().dead||state.essence<cost)return;
+ const a=state,h=hero(),node=a.zones.find(z=>z.owned&&near(h,z,145));
+ if(type==='guardian'||type==='herald'){
+  const base=ownedStructure(type==='guardian'?'crypt':'altar');if(!base||!near(h,base,240)||living().length>=armyLimit()||t<(a.trainAt||0)){toast('Нужны свободный лимит и соответствующее здание рядом');return}
+  a.essence-=cost;a.trainAt=t+8;const p=campaignFree(base.x+base.r+30,base.y);undead(p.x,p.y,type==='guardian'?3:4);return;
+ }
+ if(!node){toast('Эстон должен находиться рядом с подчинённым узлом');return}
+ if(type==='citadel'&&ownedStructure(type)||type==='altar'&&ownedStructure(type)||type==='crypt'&&a.structures.filter(b=>!b.dead&&b.echoType==='crypt').length>=2)return;
+ const count=a.structures.filter(b=>!b.dead&&b.echoNode===node).length;
+ if(count>=3){toast('Этот узел уже застроен');return}
+ const angle=count*2.094+.65,x=node.x+Math.cos(angle)*105,y=node.y+Math.sin(angle)*105;
+ const p=campaignFree(x,y),b=bld(0,'nov',type==='citadel'?'h':type==='crypt'?'s':'b',p.x,p.y,1);
+ b.echoType=type;b.echoNode=node;b.nm=type==='citadel'?'Цитадель мёртвых':type==='crypt'?'Склеп':'Алтарь глубин';b.mh=b.hp=type==='citadel'?900:type==='crypt'?360:450;b.ar=2;a.structures.push(b);a.essence-=cost;
+ FX.push({ty:'r',x:b.x,y:b.y,rad:65,l:1,c:'#a9eaff'});toast(b.nm+' возведён');
+}
+function updateBuildButtons(){
+ if(!active()||state.chapter!==2)return;const a=state;for(let i=0;i<choices.length;i++){const [type,,cost]=choices[i];buildButtons[i].disabled=a.essence<cost||hero().dead||(type==='citadel'||type==='altar')&&!!ownedStructure(type)||type==='crypt'&&a.structures.filter(b=>!b.dead&&b.echoType==='crypt').length>=2||(type==='guardian'||type==='herald')&&(!ownedStructure(type==='guardian'?'crypt':'altar')||living().length>=armyLimit()||t<(a.trainAt||0))}
+}
+function setupSecond(){
+ const a=state;mis.map='Ледяное царство · Краснодар';a.raised=8;
+ a.zones=[{x:580,y:320,capture:0,owned:false},{x:1450,y:780,capture:0,owned:false},{x:2370,y:1250,capture:0,owned:false}];
+ for(let i=0;i<8;i++)undead(240+(i%4)*32,270+Math.floor(i/4)*34,i%3);
+ for(let i=0;i<6;i++)guard(1300+i*65,850+(i%2)*70,i%2);
+}
+function secondTick(dt){
+ const a=state,h=hero(),us=living();
+ for(const z of a.zones){
+  const friends=us.filter(u=>near(u,z,95)).length+(near(h,z,95)?1:0);
+  const hostile=E.some(u=>!u.dead&&u.team===1&&u.k==='u'&&near(u,z,105));
+  if(friends>=2&&!hostile)z.capture=Math.min(10,z.capture+dt);
+  else if(!z.owned)z.capture=Math.max(0,z.capture-dt*.3);
+  if(z.capture>=10&&!z.owned){z.owned=true;a.essence=Math.min(100,a.essence+20);toast('Узел силы подчинён')}
+ }
+ if(a.zones.every(z=>z.owned)&&ownedStructure('citadel'))a.hold=Math.min(60,a.hold+dt);
+ else a.hold=0;
+ if(t>=a.nextWave&&a.wave<6){a.wave++;a.nextWave=t+55;const base=ownedStructure('citadel');for(let i=0;i<Math.min(8,3+a.wave);i++){const u=guard(WW-120-i*35,130+(i%3)*55,i%3===0?1:0);u.echoRaider=true;u.echoHome=base?{x:base.x,y:base.y}:{x:h.x,y:h.y};}toast('Контратака выживших: '+a.wave+'/6')}
+}
+
+const oldCheck=chk;chk=function(){if(!active())return oldCheck();if(!run)return;const h=hero();if(!h||h.dead)return finish(false);if(state.chapter===2){if(state.hold>=60&&living().length>=10&&state.structures.some(b=>!b.dead&&b.echoType==='citadel'))finish(true);return}if(state.raised>=12&&state.destroyed>=6&&state.relic&&living().length>=8&&near(h,state.exit,120))finish(true)};
 const oldTick=tick;tick=function(dt){
  if(!active())return oldTick(dt);
- state.essence=Math.min(maxEssence,state.essence+dt);
- if(!state.relic&&near(hero(),state.relicPos,85)){state.relic=true;state.essence=Math.min(maxEssence,state.essence+35);toast('Найден фрагмент древнего манускрипта. Север ждёт.')}
+ state.essence=Math.min(maxEssence,state.essence+dt*(1+(state.chapter===2?state.zones.filter(z=>z.owned).length*.35:0)));
+ if(state.chapter===2)secondTick(dt);
+ if(state.chapter===1&&!state.relic&&near(hero(),state.relicPos,85)){state.relic=true;state.essence=Math.min(maxEssence,state.essence+35);toast('Найден фрагмент древнего манускрипта. Север ждёт.')}
  return oldTick(dt);
 };
 const oldAbility=useAb;useAb=function(h,n){if(active()&&h===hero())return cast(n);return oldAbility(h,n)};
 const oldInfo=abilityInfo;abilityInfo=function(h,n){if(active()&&h===hero())return n===0?'Воскрешение: до 4 тел, 10 эссенции за бойца, радиус 180, откат 8 с.':'Ледяной удар: 25 эссенции, до 8 целей, откат 16 с.';return oldInfo(h,n)};
 const oldHud=hud;hud=function(){
  const r=oldHud();pane.hidden=!active()||!run||!!paused;if(pane.hidden)return r;
- const a=state,h=hero();pane.querySelector('[data-stat]').textContent='Эссенция '+Math.floor(a.essence)+'/100 · Армия '+living().length+'/'+limit;
+ const a=state,h=hero();pane.querySelector('b').textContent=titleFor(a.chapter).toUpperCase();extra.hidden=a.chapter!==2;updateBuildButtons();pane.querySelector('[data-stat]').textContent='Эссенция '+Math.floor(a.essence)+'/100 · Армия '+living().length+'/'+armyLimit();
  pane.querySelector('[data-energy]').style.width=a.essence+'%';
  pane.querySelector('[data-hint]').textContent=a.raised<4?'Q — поднимайте отмеченные тела':a.raised<8?'E — ледяной удар; разрушайте здания':'R — усиление армии; ищите манускрипт';
  for(let i=0;i<3;i++){buttons[i].disabled=h.dead||t<a.ready[i]||a.essence<[10,25,30][i]||a.raised<[0,4,8][i];buttons[i].textContent=['Q · Воскрешение','E · Ледяной удар','R · Воля адмирала'][i]+(t<a.ready[i]?' ('+Math.ceil(a.ready[i]-t)+')':'')}
- $('gd').textContent=Math.floor(a.essence);$('gd').title='Эссенция нежити';$('sp').textContent=living().length+'/'+limit;
+ $('gd').textContent=Math.floor(a.essence);$('gd').title='Эссенция нежити';$('sp').textContent=living().length+'/'+armyLimit();
+ if(a.chapter===2){$('obj').innerHTML='<h4>Ледяное царство</h4><div>Узлы силы: '+a.zones.filter(z=>z.owned).length+'/3</div><div>Цитадель: '+(a.structures.some(b=>!b.dead&&b.echoType==='citadel')?'✓':'нет')+'</div><div>Удержание: '+Math.floor(a.hold)+'/60 с</div><div>Армия: '+living().length+'/10 минимум</div>';return r}
  $('obj').innerHTML='<h4>Мёртвые улицы</h4><div>Воскресить 12: '+a.raised+'/12</div><div>Разрушить 6 зданий: '+a.destroyed+'/6</div><div>Найти манускрипт: '+(a.relic?'✓':'не найден')+'</div><div>Собрать 8 бойцов и выйти на юго-восток</div>';
  return r;
 };
@@ -140,13 +192,14 @@ const oldDraw=draw;draw=function(){
  g.save();g.setTransform(S*Z,0,0,S*Z,-cam.x*S*Z,-cam.y*S*Z);
  for(const c of state.corpses){if(c.used||ST.fog&&!ex[ci(c.x,c.y)])continue;g.strokeStyle='#86e7fa';g.lineWidth=2;g.beginPath();g.ellipse(c.x,c.y,13,7,0,0,7);g.stroke();g.fillStyle='#334a5a';g.fillRect(c.x-8,c.y-3,16,6);}
  for(const q of state.ruins){g.fillStyle='#4a606b99';g.fillRect(q.x-q.r,q.y-q.r*.35,q.r*2,q.r*.7)}
+ if(state.chapter===2){for(const z of state.zones){g.strokeStyle=z.owned?'#6fdcff':'#d6bd89';g.lineWidth=3;g.beginPath();g.arc(z.x,z.y,68,0,7);g.stroke();g.fillStyle=g.strokeStyle;g.font='bold 14px Arial';g.textAlign='center';g.fillText(z.owned?'Узел подчинён':'Узел силы '+Math.floor(z.capture)+'/10',z.x,z.y-75)}g.restore();return r}
  for(const [p,label,color] of [[state.relicPos,state.relic?'Манускрипт найден':'Манускрипт','#c3f5ff'],[state.exit,'Выход из города','#e9d29d']]){
   if(p===state.relicPos&&ST.fog&&!ex[ci(p.x,p.y)])continue;g.strokeStyle=color;g.lineWidth=3;g.beginPath();g.arc(p.x,p.y,25+Math.sin(t*3)*3,0,7);g.stroke();g.font='bold 14px Arial';g.textAlign='center';g.fillStyle=color;g.fillText(label,p.x,p.y-32);
  }g.restore();return r;
 };
 const oldMenu=menu;menu=function(...args){if(active()){pane.hidden=true;state=null;mis.echo=false}return oldMenu(...args)};
 const oldStart=start;start=function(...args){if(active()){state=null;pane.hidden=true;mis.echo=false}return oldStart(...args)};
-const oldPause=pauseMenu;pauseMenu=function(){if(!active())return oldPause();paused=1;pane.hidden=true;$('mw').innerHTML='<section class="pause-shell"><h1>ПАУЗА</h1><p>Эхо мёртвого моря · Мёртвые улицы</p><button class="b" data-r=1>Продолжить</button> <button class="b" data-echo-retry>Начать заново</button> <button class="b" data-echo-return>Меню DLC</button></section>';$('menu').hidden=false};
-$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-echo-retry],[data-echo-return]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.hasAttribute('data-echo-retry'))launch();else{menu('home');document.querySelector('[data-kw-echo]')?.click()}},true);
+const oldPause=pauseMenu;pauseMenu=function(){if(!active())return oldPause();paused=1;pane.hidden=true;$('mw').innerHTML='<section class="pause-shell"><h1>ПАУЗА</h1><p>Эхо мёртвого моря · '+titleFor(state.chapter)+'</p><button class="b" data-r=1>Продолжить</button> <button class="b" data-echo-retry>Начать заново</button> <button class="b" data-echo-return>Меню DLC</button></section>';$('menu').hidden=false};
+$('menu').addEventListener('click',e=>{const b=e.target.closest('[data-echo-retry],[data-echo-return],[data-echo-next]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.hasAttribute('data-echo-next'))launch(2);else if(b.hasAttribute('data-echo-retry'))launch(lastChapter);else{menu('home');document.querySelector('[data-kw-echo]')?.click()}},true);
 window.addEventListener('keydown',e=>{if(!active()||!run||paused||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target?.tagName||''))return;const i=['KeyQ','KeyE','KeyR'].indexOf(e.code);if(i<0)return;e.preventDefault();e.stopImmediatePropagation();cast(i)},true);
 })();
