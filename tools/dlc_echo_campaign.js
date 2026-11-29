@@ -135,6 +135,45 @@ function echoTerrain(){
  TR=canvas;
 }
 
+
+/* Physical map objects, not just painted ground. Each chapter has its own district plan. */
+const districtPlans=[
+[56,135,105,'port'],[78,150,122,'metro'],[35,110,85,'shelter'],[6,72,48,'steppe'],[24,118,78,'coast'],[29,145,54,'rail'],[17,105,82,'archive'],[14,85,65,'ruin'],[8,80,54,'road'],[4,60,44,'snow'],[13,95,66,'river'],[29,92,68,'fort'],[51,125,94,'archivecity'],[25,104,75,'castle'],[43,112,86,'refuge'],[12,80,55,'camp'],[10,75,60,'altar'],[24,105,78,'coastarchive'],[27,92,62,'front'],[9,74,55,'grave'],[36,100,76,'alliance'],[16,95,70,'wave'],[16,95,70,'wave'],[9,82,60,'pass'],[13,88,65,'village'],[24,105,82,'citadel']
+];
+function echoDistricts(){
+ const a=state,n=a.chapter,[count,width,depth,style]=districtPlans[n-1],kind=echoMap()[0],rng=seeded(9981+(n===23?22:n)*731),pts=mapPoints(),route=[[210,210],...pts],reserved=[...E.filter(e=>!e.dead).map(e=>({x:e.x,y:e.y,r:(e.r||12)+35})),...a.corpses.map(c=>({x:c.x,y:c.y,r:38})),...a.zones.map(z=>({...z,r:165})),...(a.points||[]).map(z=>({...z,r:145})),...pts.map(([x,y])=>({x,y,r:145})),{x:a.exit.x,y:a.exit.y,r:130},...(a.relicPos?[{...a.relicPos,r:120}]:[])];
+ const urban=['port','metro','archivecity','refuge','shelter','alliance'].includes(style);
+ const distance=(x,y,p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],v=Math.max(0,Math.min(1,((x-p[0])*dx+(y-p[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-p[0]-v*dx,y-p[1]-v*dy)};
+ const corridor=(x,y)=>route.slice(1).some((q,i)=>distance(x,y,route[i],q)<95);
+ const placed=[];
+ function add(x,y,w,d,h,type){
+  const radius=Math.hypot(w,d)/2;
+  if(x<radius+35||x>WW-radius-35||y<radius+35||y>WH-radius-35||corridor(x,y)||reserved.some(p=>Math.hypot(x-p.x,y-p.y)<p.r+radius+20)||placed.some(p=>Math.abs(x-p.x)<(p.w+w)/2+36&&Math.abs(y-p.y)<(p.d+d)/2+36))return false;
+  const name=type==='tower'?'Многоэтажный жилой дом':type==='block'?'Жилой корпус':type==='warehouse'?'Промышленный склад':type==='wagon'?'Замёрзший вагон':type==='rock'?'Горная скала':type==='tent'?'Зимняя палатка':type==='wall'?'Укрепление':type==='monument'?'Каменный монумент':'Покинутый дом';
+  const p={x,y,w,d,h,type:'echo_'+type,name,variant:Math.floor(rng()*4),rx:w/2,ry:d/2};placed.push(p);layout.props.push(p);
+  layout.obstacles.push({x,y,rx:w*.46,ry:d*.46,echoSolid:true});
+  return true;
+ }
+ for(let i=0;i<count*30&&placed.length<count;i++){
+  const j=placed.length;let x,y,w=width*(.72+rng()*.52),d=depth*(.72+rng()*.5),h=35+rng()*28,type='house';
+  if(urban){const gx=style==='metro'?205:style==='port'?185:170,gy=style==='metro'?180:155;x=110+Math.floor(rng()*Math.floor((WW-220)/gx))*gx+(rng()-.5)*35;y=105+Math.floor(rng()*Math.floor((WH-210)/gy))*gy+(rng()-.5)*30;type=j%5===0?'warehouse':j%3===0?'tower':'block';h=type==='tower'?(style==='metro'?145:105)+rng()*45:type==='block'?65+rng()*45:42;}
+  else if(style==='rail'){x=140+rng()*(WW-280);y=WH*(.26+Math.floor(rng()*3)*.10)+(rng()<.5?-60:60);type=j%4?'wagon':'warehouse';w=type==='wagon'?120:155;d=type==='wagon'?32:78;h=type==='wagon'?30:50;}
+  else if(['pass','village','citadel','archive'].includes(style)){x=100+rng()*(WW-200);y=100+rng()*(WH-200);type=j%3===0&&style!=='pass'?'house':'rock';if(type==='rock'){w*=1.35;d*=1.25;h=95+rng()*85}}
+  else if(['fort','castle','front'].includes(style)){x=WW*(.35+Math.floor(rng()*3)*.22)+(rng()-.5)*65;y=100+rng()*(WH-200);type=j%4===0?'tower':'wall';h=type==='tower'?85:35;w=type==='wall'?80:w;d=type==='wall'?36:d;}
+  else if(['wave','altar','ruin','grave'].includes(style)){const p=pts[j%3],ang=rng()*Math.PI*2,rad=210+rng()*180;x=p[0]+Math.cos(ang)*rad;y=p[1]+Math.sin(ang)*rad;type='monument';w=45+rng()*30;d=45+rng()*30;h=45+rng()*55;}
+  else{x=100+rng()*(WW-200);y=100+rng()*(WH-200);type=kind==='coast'?(j%3?'warehouse':'rock'):j%3?'tent':'house';h=type==='tent'?27:45;}
+  add(x,y,w,d,h,type);
+ }
+ a.districts=placed;layout.routes=route;
+}
+function drawEchoDistricts(ctx){
+ for(const p of state.districts||[]){const {x,y,w,d,h,type}=p;ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#283c4a55';ctx.fillRect(-w/2+12,-d/2+12,w,d);
+ if(type==='echo_rock'){ctx.fillStyle='#607585';ctx.beginPath();ctx.moveTo(-w/2,d/2);ctx.lineTo(-w*.1,-h*.6);ctx.lineTo(w*.16,-h*.85);ctx.lineTo(w/2,d/2);ctx.fill();ctx.fillStyle='#d2e3eb';ctx.beginPath();ctx.moveTo(-w*.23,-h*.2);ctx.lineTo(w*.16,-h*.85);ctx.lineTo(w*.33,-h*.2);ctx.fill();}
+ else {ctx.fillStyle=type==='echo_tent'?'#777e83':'#53636e';ctx.fillRect(-w/2,-d/2-h*.32,w,d+h*.32);ctx.fillStyle='#c2d3da';ctx.fillRect(-w/2,-d/2-h*.32,w,d*.75);ctx.fillStyle='#2e424e';for(let j=0;j<Math.max(1,Math.floor(h/24));j++)for(let k=0;k<Math.floor(w/24);k++)ctx.fillRect(-w/2+8+k*24,d/2-9-j*9,10,5);}
+ ctx.restore();}
+}
+
 function terrain(){return echoTerrain();}
 function legacyEchoTerrain(){
  const canvas=document.createElement('canvas');canvas.width=WW;canvas.height=WH;const c=canvas.getContext('2d'),random=seeded(61027);
@@ -163,7 +202,7 @@ function launch(chapter=1,options=null){
  state={chapter,difficulty:difficultyId,aspect:aspectId,structures:[],zones:[],hold:0,wave:0,nextWave:80,essence:chapter===2?85:60,mana:chapter===1?Math.round(aspects[aspectId].mana*.6):aspects[aspectId].mana,ready:[0,0,0],corpses:[],ruins:[],raised:0,destroyed:0,aiAt:0,relic:false,exit:{x:WW-170,y:WH-190},hero:null};
  mis.echo=true;mis.q=[];mis.map='Замёрзший город · Мёртвые улицы';mis.inc=1;
  E=[];FX=[];IT=[];DEC=[];sel=[];groups={};gold=[0,0];UP=[[0,0],[0,0]];uid=0;place=null;amode=0;
- PONDS=[];layout.obstacles=[];layout.routes=[];layout.bases=[{x:200,y:230},{x:WW-170,y:WH-190}];
+ PONDS=[];layout.obstacles=[];layout.props=[];layout.routes=[];layout.bases=[{x:200,y:230},{x:WW-170,y:WH-190}];
  const h=unit(0,config[1],9,210,210);state.hero=h;
  if(eston){
  Object.assign(h,{nm:'Адмирал Эстон',mh:aspect().hp,hp:aspect().hp,dmg:aspect().dmg,ar:3,sp:76,acd:1.2});
@@ -174,7 +213,7 @@ function launch(chapter=1,options=null){
  [[790,440,0],[840,470,1],[1190,720,0],[1240,750,1],[1450,900,0],[1510,920,1],[1690,1080,0],[1770,1100,1],[2110,1250,0],[2180,1290,1],[2480,1460,0],[2520,1490,0],[2560,1450,1]].forEach(p=>guard(...p));
  state.relicPos={x:1700,y:1170};if(chapter===2)setupSecond();}else setupLater(config);worldHills=[];worldObjects=[];worldEvents=[];worldNext=Infinity;
  villages=[];frontierSites=[];herbPatches=[];if(eston){factionOpen=false;document.body.dataset.race='eston';ficApply();}else factionReset();
- terrain();Z=cl(1.05,mnZ(),2.2);cam={x:h.x-W/Z/2,y:h.y-H/Z/2};clampC();sel=[h];ex.fill(0);vs.fill(0);fog();hud.p='';
+ echoDistricts();terrain();Z=cl(1.05,mnZ(),2.2);cam={x:h.x-W/Z/2,y:h.y-H/Z/2};clampC();sel=[h];ex.fill(0);vs.fill(0);fog();hud.p='';
  $('menu').hidden=true;paused=0;run=true;pane.hidden=false;setMus((eston?'eston':config[1])+'/battle');
  showTalk(echoStory[chapter-1][0],()=>{if(active()&&state.chapter===chapter)toast(chapter===1?'Q — поднимите первых мертвецов.':config[4])});
 }
