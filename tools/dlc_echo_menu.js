@@ -45,7 +45,9 @@ async function open(card){
  const homeVideo=front.querySelector('video');const state={card,front,overlay,video,homeVideo,homeWasPaused:!homeVideo||homeVideo.paused,inert:front.inert,pointerEvents:front.style.pointerEvents,busy:true,frontAnimation:null,overlayAnimation:null};
  active=state;document.body.append(overlay);front.inert=true;front.style.pointerEvents='none';
  overlay.querySelector('[data-echo-back]').addEventListener('click',close);
- const startButton=overlay.querySelector('[data-echo-start]');startButton.addEventListener('click',()=>{if(state.busy||typeof window.KWEchoStart!=='function')return;cleanup(state,false);window.KWEchoStart()});
+ const opts=window.KWEchoProgress?.()||{}, settings=document.createElement('div');settings.style.cssText='display:grid;gap:8px;margin:6px 0 12px;color:#d9edf5;font:13px Segoe UI,sans-serif';settings.innerHTML='<label>Сложность <select data-echo-difficulty style="width:100%;padding:8px;background:#182c3b;color:#e4f6ff;border:1px solid #769bad"><option value="0">Лёгкая</option><option value="1">Обычная</option><option value="2">Тяжёлая</option></select></label><label>Аспект Эстона <select data-echo-aspect style="width:100%;padding:8px;background:#182c3b;color:#e4f6ff;border:1px solid #769bad"><option value="0">Некромант</option><option value="1">Ледяной адмирал</option><option value="2">Император мёртвых</option></select></label><small data-echo-aspect-info></small>';
+ const diff=settings.querySelector('[data-echo-difficulty]'),asp=settings.querySelector('[data-echo-aspect]');diff.value=String(opts.difficulty??1);asp.value=String(opts.aspect??1);const describe=()=>{settings.querySelector('[data-echo-aspect-info]').textContent=['135 маны · Воскрешение 9 маны · 560 HP','120 маны · Ледяной удар 46 урона · 590 HP','110 маны · Воля 9 с · 650 HP'][Number(asp.value)]||''};asp.addEventListener('change',describe);describe();overlay.querySelector('[data-echo-start]').before(settings);
+ const startButton=overlay.querySelector('[data-echo-start]');startButton.addEventListener('click',()=>{if(state.busy||typeof window.KWEchoStart!=='function')return;cleanup(state,false);window.KWEchoStart(1,{difficulty:Number(diff.value),aspect:Number(asp.value)})});
  const continueButton=overlay.querySelector('[data-echo-continue]');if(window.KWEchoProgress?.().completed){continueButton.disabled=false;const next=Math.min(26,Number(window.KWEchoProgress().completed||0)+1);continueButton.innerHTML='Продолжить <small>Глава '+next+' · '+window.KWEchoChapterTitle(next)+'</small>';continueButton.addEventListener('click',()=>{if(state.busy)return;cleanup(state,false);window.KWEchoContinue()})}
  overlay.querySelector('[data-echo-info]').addEventListener('click',e=>{const p=overlay.querySelector('#kwEchoDetails');p.hidden=!p.hidden;e.currentTarget.setAttribute('aria-expanded',String(!p.hidden));sound()});
  sound();overlay.focus({preventScroll:true});
@@ -63,10 +65,11 @@ window.addEventListener('keydown',e=>{
  if(active){
   if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)close();return}
   if(e.code==='Tab'){
-   const buttons=Array.from(active.overlay.querySelectorAll('button:not(:disabled)'));if(!buttons.length)return;
+   const buttons=Array.from(active.overlay.querySelectorAll('button:not(:disabled),select:not(:disabled)'));if(!buttons.length)return;
    const first=buttons[0],last=buttons[buttons.length-1],focused=document.activeElement;
    if(e.shiftKey&&(focused===first||!active.overlay.contains(focused))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(focused===last||!active.overlay.contains(focused))){e.preventDefault();first.focus()}
   }
+  if(e.target?.tagName==='SELECT')return;
   e.stopImmediatePropagation();return;
  }
  const card=e.target&&e.target.closest&&e.target.closest('[data-kw-echo]');
