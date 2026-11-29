@@ -235,7 +235,7 @@ function laterTick(dt){
  }
  if(['sacrifice','ritual'].includes(mode)){
   goal('Жертвы '+a.sacrificed+'/'+a.goal,'Подведите войска к алтарю, используйте кнопку жертвоприношения.');
-  if(a.sacrificed>=a.goal){a.done=true;return}
+  if(a.sacrificed>=a.goal){a.done=true;if(mode==='ritual')toast('Волна поднялась, но для достижения Эстонии требуется ещё больше жертв.');return}
  }else if(mode==='interrupt'){
   goal('Алтарь '+Math.max(0,Math.ceil(a.target.hp))+' HP · Осталось '+Math.max(0,Math.ceil(a.deadline-t))+' с','Прервите ритуал до окончания времени.');
   if(a.target.dead){a.done=true;return}if(t>=a.deadline){a.failed=true;return}
