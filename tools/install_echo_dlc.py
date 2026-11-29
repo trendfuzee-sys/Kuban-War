@@ -27,6 +27,8 @@ def install_echo_dlc(html):
     if "</script" in script.lower():
         raise RuntimeError("Unsafe embedded script")
     page = page.replace("</body>", "<script>\n" + script + "\n</script>\n</body>", 1)
+    polish = pathlib.Path(__file__).with_name("front_menu_polish.css").read_text(encoding="utf-8")
+    page = page.replace("</body>", "<style>\\n" + polish + "\\n</style>\\n</body>", 1)
     assets = html.parent / "img/dlc"
     video = assets / "echo_dead_sea_motion.mp4"
     if not video.is_file():
