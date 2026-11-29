@@ -71,6 +71,8 @@ if html.exists():
         page = page.replace('</body>', tag+'</body>', 1)
     html.write_text(page, encoding='utf-8')
     subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('install_zombie_coop.py')), str(html)], check=True)
+    from install_echo_dlc import install_echo_dlc
+    install_echo_dlc(html)
     scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html.read_text(encoding='utf-8'), re.S|re.I)
     if not scripts:
         raise RuntimeError('No game scripts')
