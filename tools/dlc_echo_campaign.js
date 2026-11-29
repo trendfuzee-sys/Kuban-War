@@ -132,7 +132,7 @@ function echoTerrain(){
  if(kind==='ritual'||kind==='grave'){for(const [x,y] of pts){for(const rad of [80,110,145]){c.strokeStyle='#7edce099';c.lineWidth=3;c.beginPath();c.ellipse(x,y,rad,rad*.66,0,0,7);c.stroke()}for(let j=0;j<12;j++){const a=j*Math.PI/6;c.fillStyle='#293e4c';c.fillRect(x+Math.cos(a)*125-5,y+Math.sin(a)*82-9,10,18)}}}
  if(kind==='mountain'){for(let i=0;i<15;i++){const x=r()*WW,y=r()*WH;if(route.some(p=>Math.hypot(x-p[0],y-p[1])<230))continue;const rx=40+r()*90,ry=30+r()*65;c.fillStyle='#526775';c.beginPath();c.moveTo(x-rx,y+ry);c.lineTo(x,y-ry);c.lineTo(x+rx,y+ry);c.closePath();c.fill();c.fillStyle='#dae8ed';c.beginPath();c.moveTo(x-rx*.32,y-ry*.25);c.lineTo(x,y-ry);c.lineTo(x+rx*.36,y-ry*.22);c.closePath();c.fill()}}
  for(let i=0;i<150;i++){const x=r()*WW,y=r()*WH;c.strokeStyle='#e3f3f54d';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+12+r()*24,y-6+r()*16);c.stroke()}
- TR=canvas;
+ drawEchoDistricts(c);TR=canvas;
 }
 
 
@@ -144,14 +144,14 @@ function echoDistricts(){
  const a=state,n=a.chapter,[count,width,depth,style]=districtPlans[n-1],kind=echoMap()[0],rng=seeded(9981+(n===23?22:n)*731),pts=mapPoints(),route=[[210,210],...pts],reserved=[...E.filter(e=>!e.dead).map(e=>({x:e.x,y:e.y,r:(e.r||12)+35})),...a.corpses.map(c=>({x:c.x,y:c.y,r:38})),...a.zones.map(z=>({...z,r:165})),...(a.points||[]).map(z=>({...z,r:145})),...pts.map(([x,y])=>({x,y,r:145})),{x:a.exit.x,y:a.exit.y,r:130},...(a.relicPos?[{...a.relicPos,r:120}]:[])];
  const urban=['port','metro','archivecity','refuge','shelter','alliance'].includes(style);
  const distance=(x,y,p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],v=Math.max(0,Math.min(1,((x-p[0])*dx+(y-p[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-p[0]-v*dx,y-p[1]-v*dy)};
- const corridor=(x,y)=>route.slice(1).some((q,i)=>distance(x,y,route[i],q)<95);
+ const corridor=(x,y,r=0)=>route.slice(1).some((q,i)=>distance(x,y,route[i],q)<85+r);
  const placed=[];
  function add(x,y,w,d,h,type){
   const radius=Math.hypot(w,d)/2;
-  if(x<radius+35||x>WW-radius-35||y<radius+35||y>WH-radius-35||corridor(x,y)||reserved.some(p=>Math.hypot(x-p.x,y-p.y)<p.r+radius+20)||placed.some(p=>Math.abs(x-p.x)<(p.w+w)/2+36&&Math.abs(y-p.y)<(p.d+d)/2+36))return false;
+  if(x<radius+35||x>WW-radius-35||y<radius+35||y>WH-radius-35||corridor(x,y,radius)||reserved.some(p=>Math.hypot(x-p.x,y-p.y)<p.r+radius+20)||placed.some(p=>Math.abs(x-p.x)<(p.w+w)/2+36&&Math.abs(y-p.y)<(p.d+d)/2+36))return false;
   const name=type==='tower'?'Многоэтажный жилой дом':type==='block'?'Жилой корпус':type==='warehouse'?'Промышленный склад':type==='wagon'?'Замёрзший вагон':type==='rock'?'Горная скала':type==='tent'?'Зимняя палатка':type==='wall'?'Укрепление':type==='monument'?'Каменный монумент':'Покинутый дом';
   const p={x,y,w,d,h,type:'echo_'+type,name,variant:Math.floor(rng()*4),rx:w/2,ry:d/2};placed.push(p);layout.props.push(p);
-  layout.obstacles.push({x,y,rx:w*.46,ry:d*.46,echoSolid:true});
+  layout.obstacles.push({x,y,rx:w*.5,ry:d*.5,echoSolid:true});
   return true;
  }
  for(let i=0;i<count*30&&placed.length<count;i++){
@@ -211,7 +211,7 @@ function launch(chapter=1,options=null){
  for(const [x,y,k] of [[295,235,0],[325,260,0],[345,210,0],[360,280,0],[570,420,1],[620,460,0],[665,410,2],[690,470,0],[990,700,1],[1030,740,2],[1090,700,0],[1150,770,1],[1510,900,2],[1570,950,0],[1630,910,1],[2050,1160,1],[2090,1220,2],[2160,1160,0],[2250,1290,1],[2300,1350,2]])corpse(x,y,k);
  [[580,255],[720,540],[900,390],[1150,580],[1300,810],[1420,1040],[1660,690],[1850,1010],[2010,1450],[2300,970],[2500,1370],[2690,1500]].forEach((p,i)=>building(p[0],p[1],i));
  [[790,440,0],[840,470,1],[1190,720,0],[1240,750,1],[1450,900,0],[1510,920,1],[1690,1080,0],[1770,1100,1],[2110,1250,0],[2180,1290,1],[2480,1460,0],[2520,1490,0],[2560,1450,1]].forEach(p=>guard(...p));
- state.relicPos={x:1700,y:1170};if(chapter===2)setupSecond();}else setupLater(config);worldHills=[];worldObjects=[];worldEvents=[];worldNext=Infinity;
+ state.relicPos=chapter===1?{x:1700,y:1170}:null;if(chapter===2){for(const e of E.filter(e=>e.team===1)){e.dead=1}state.corpses=[];for(const [x,y] of mapPoints()){for(let j=0;j<7;j++)corpse(x-75+j%3*45,y-105+Math.floor(j/3)*40,j%3);for(let j=0;j<4;j++)guard(x+100+j%2*35,y+90+Math.floor(j/2)*45,j%2);building(x+175,y-85,1)}setupSecond();}}else setupLater(config);worldHills=[];worldObjects=[];worldEvents=[];worldNext=Infinity;
  villages=[];frontierSites=[];herbPatches=[];if(eston){factionOpen=false;document.body.dataset.race='eston';ficApply();}else factionReset();
  echoDistricts();terrain();Z=cl(1.05,mnZ(),2.2);cam={x:h.x-W/Z/2,y:h.y-H/Z/2};clampC();sel=[h];ex.fill(0);vs.fill(0);fog();hud.p='';
  $('menu').hidden=true;paused=0;run=true;pane.hidden=false;setMus((eston?'eston':config[1])+'/battle');
@@ -219,6 +219,7 @@ function launch(chapter=1,options=null){
 }
 window.KWEchoStart=launch;
 window.KWEchoContinue=()=>launch(Math.min(LAST_CHAPTER,Number(progress().completed||0)+1));
+const priorBarrier=campaignBarrier;campaignBarrier=function(x,y,r=0){if(!active())return priorBarrier(x,y,r);return (layout?.obstacles||[]).some(o=>o.echoSolid?Math.abs(x-o.x)<o.rx+r&&Math.abs(y-o.y)<o.ry+r:((x-o.x)/(o.rx+r))**2+((y-o.y)/(o.ry+r))**2<1)};
 const priorTerrain=buildTerrain;buildTerrain=function(){if(active())return terrain();return priorTerrain()};
 function finish(win){
  if(!active())return;
