@@ -155,7 +155,7 @@ function finish(win){
 }
 function finishScreen(win){
  if(!active())return;
- const a=state;if(win){const p=progress();try{localStorage.setItem(KEY,JSON.stringify({...p,completed:Math.max(a.chapter,p.completed||0),raised:a.raised,destroyed:a.destroyed}))}catch(_){}}
+ const a=state;if(win){const p=progress();try{localStorage.setItem(KEY,JSON.stringify({...p,completed:Math.max(a.chapter,p.completed||0),raised:a.raised,destroyed:a.destroyed,...(a.mode==='ritual'?{ritualSacrificed:a.sacrificed}:{})}))}catch(_){}}
  run=false;paused=0;pane.hidden=true;if($('heroProgress'))$('heroProgress').hidden=true;if($('heroQuick'))$('heroQuick').style.display='none';
  $('mw').innerHTML='<section class="pause-shell"><h1>'+(win?titleFor(a.chapter)+' — победа':'Герой пал или задача провалена')+'</h1><p>Воскрешено: '+a.raised+' · Разрушено: '+a.destroyed+'</p><p>'+(win?(a.chapter===LAST_CHAPTER?'Эстон потерял первую армию, но сохранил знания. В Кавказских горах собирается новый южный легион. Конец дополнения.':chapters[a.chapter][4]):'Попробуйте пройти главу снова.')+'</p>'+(win&&a.chapter<LAST_CHAPTER?'<button class="b" data-echo-next>Следующая глава</button> ':'')+'<button class="b" data-echo-retry>Повторить главу</button> <button class="b" data-echo-return>Меню дополнения</button></section>';
  $('menu').hidden=false;state=null;mis.echo=false;
@@ -206,7 +206,7 @@ function secondTick(dt){
 
 
 const ritualButton=document.createElement('button');ritualButton.className='b';ritualButton.textContent='Жертва легиона';ritualButton.style.display='none';pane.append(ritualButton);
-ritualButton.onclick=()=>{if(!active()||paused||!run||!['sacrifice','ritual'].includes(state.mode))return;const a=state,h=hero(),u=living().filter(v=>near(v,h,230)).sort((x,y)=>D(h,x)-D(h,y))[0];if(!u||!near(h,a.points[0],150)){toast('Подведите Эстона и нежить к алтарю');return}if(t<(a.sacrificeAt||0))return;a.sacrificeAt=t+1.5;u.dead=1;a.sacrificed++;a.mana=Math.min(maxMana,a.mana+18);FX.push({ty:'r',x:u.x,y:u.y,rad:38,l:1,c:'#8ae9ff'});};
+ritualButton.onclick=()=>{if(!active()||paused||!run||!['sacrifice','ritual'].includes(state.mode))return;const a=state,h=hero(),u=living().filter(v=>near(v,h,230)).sort((x,y)=>D(h,x)-D(h,y))[0];if(a.mode==='ritual'&&a.sacrificed>=a.fullRitual-1){toast('Последний легион ещё не прибыл к алтарю');return}if(!u||!near(h,a.points[0],150)){toast('Подведите Эстона и нежить к алтарю');return}if(t<(a.sacrificeAt||0))return;a.sacrificeAt=t+1.5;u.dead=1;a.sacrificed++;a.mana=Math.min(maxMana,a.mana+18);FX.push({ty:'r',x:u.x,y:u.y,rad:38,l:1,c:'#8ae9ff'});};
 function setupLater(config){
  const a=state,h=hero(),eston=isEston(a.chapter);
  a.mode=config[2];a.status='Подготовка';a.hint=config[4];a.sacrificed=0;a.nextWave=45;a.wave=0;a.done=false;a.failed=false;a.clock=0;a.points=[];
@@ -222,8 +222,8 @@ function setupLater(config){
  for(let i=0;i<3;i++){const p=a.points[i];for(let j=0;j<(a.mode==='retreat'?2:3+i);j++){const u=guard(p.x+100+j%3*35,p.y+100+Math.floor(j/3)*45,j%3===0?1:0);if(!eston){u.echoUndead=true;u.nm='Нежить';u.spec={...u.spec,c:'#526e79',sk:'#a3ced5'}}}building(p.x+170,p.y-100,i)}
  if(['defend','supply'].includes(a.mode)){a.base=bld(0,config[1],'h',360,310,1);a.base.nm='Убежище живых';a.base.hp=a.base.mh=1100}
  if(a.mode==='escort'){a.cargo=Array.from({length:5},(_,i)=>{const u=unit(0,config[1],-1,240+i*30,350);u.nm='Беженец';u.wk=false;u.dmg=0;u.sn='pas';u.echoCargo=true;return u});a.points=[makePoint(2450,1370,'Пункт эвакуации')];}
- if(['sacrifice','ritual'].includes(a.mode)){a.points=[makePoint(1050,760,'Алтарь волны')];a.goal=a.mode==='ritual'?14:8;}
- if(a.mode==='interrupt'){a.points=[makePoint(1050,760,'Ритуальный алтарь')];a.target=bld(1,'nov','h',1050,760,1);a.target.nm='Алтарь волны';a.target.hp=a.target.mh=1000;a.deadline=300;}
+ if(['sacrifice','ritual'].includes(a.mode)){a.points=[makePoint(1050,760,'Алтарь волны')];a.goal=a.mode==='ritual'?14:8;if(a.mode==='ritual'){a.fullRitual=24;a.deadline=300;}}
+ if(a.mode==='interrupt'){a.points=[makePoint(1050,760,'Ритуальный алтарь')];a.target=bld(1,'nov','h',1050,760,1);a.target.nm='Алтарь волны';a.target.hp=a.target.mh=850+Math.min(23,Math.max(14,Number(progress().ritualSacrificed)||14))*15;a.deadline=300;}
  if(a.mode==='retreat'){a.points=[makePoint(2450,1370,'Горный перевал')];h.hp=260;a.mana=35;}
  if(a.mode==='final'){a.zones=pts.map(([x,y])=>({x,y,capture:0,owned:false}));a.points=[];a.nextWave=60;}
 }
@@ -238,8 +238,8 @@ function laterTick(dt){
   if(a.hold>=60&&living().length>=18&&ownedStructure('citadel'))a.done=true;return
  }
  if(['sacrifice','ritual'].includes(mode)){
-  goal('Жертвы '+a.sacrificed+'/'+a.goal,'Подведите войска к алтарю, используйте кнопку жертвоприношения.');
-  if(a.sacrificed>=a.goal){a.done=true;if(mode==='ritual')toast('Волна поднялась, но для достижения Эстонии требуется ещё больше жертв.');return}
+  goal('Жертвы '+a.sacrificed+'/'+(mode==='ritual'?a.fullRitual:a.goal)+(mode==='ritual'?' · До прибытия союза '+Math.max(0,Math.ceil(a.deadline-t))+' с':''),'Подведите войска к алтарю, используйте кнопку жертвоприношения.');
+  if(mode==='ritual'){if(a.sacrificed>=a.goal&&!a.waveRaised){a.waveRaised=true;toast('Волна поднялась. Для завершения нужны ещё жертвы.')}if(t>=a.deadline){if(a.sacrificed>=a.goal)a.done=true;else a.failed=true;return}}else if(a.sacrificed>=a.goal){a.done=true;return}
  }else if(mode==='interrupt'){
   goal('Алтарь '+Math.max(0,Math.ceil(a.target.hp))+' HP · Осталось '+Math.max(0,Math.ceil(a.deadline-t))+' с','Прервите ритуал до окончания времени.');
   if(a.target.dead){a.done=true;return}if(t>=a.deadline){a.failed=true;return}
@@ -277,7 +277,7 @@ const oldTick=tick;tick=function(dt){
  if(!active())return oldTick(dt);
  if(isEston(state.chapter)){state.mana=Math.min(maxMana,state.mana+dt*manaRegen);state.essence=Math.min(maxEssence,state.essence+dt*(1+state.zones.filter(z=>z.owned).length*.35));}
  if(state.chapter>2)laterTick(dt);
- if(!state.midTalk&&!state.finishing&&midReached(state)){state.midTalk=true;const a=state;showTalk(echoStory[a.chapter-1][1],()=>{});return;}
+ if(!state.midTalk&&!state.finishing&&!state.done&&!state.failed&&midReached(state)){state.midTalk=true;const a=state;showTalk(echoStory[a.chapter-1][1],()=>{});return;}
  if(state.chapter===2)secondTick(dt);
  if(state.chapter===1&&!state.relic&&near(hero(),state.relicPos,85)){state.relic=true;state.essence=Math.min(maxEssence,state.essence+35);toast('Найден фрагмент древнего манускрипта. Север ждёт.')}
  return oldTick(dt);
