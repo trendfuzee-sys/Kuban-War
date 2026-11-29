@@ -35,6 +35,10 @@ jobs:
           if gh release view "$version" >/dev/null 2>&1; then
             echo "Version already published"; exit 0
           fi
+          if [[ ! -s game-update/files/resources/app/game/img/dlc/echo_dead_sea_motion.mp4 ]]; then
+            echo "::notice::Echo DLC video is awaiting upload. No incomplete release will be published."
+            exit 0
+          fi
           base=$(gh release list --exclude-drafts --exclude-pre-releases --limit 30 --json tagName --jq '.[].tagName' | while read -r tag; do
             if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq KubanWar.zip; then echo "$tag"; break; fi
           done)
