@@ -33,16 +33,16 @@ class Launcher : Form {
  CancellationTokenSource cancel; bool busy, online; Process game;
  [STAThread] static void Main(){Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);Application.Run(new Launcher());}
  Launcher(){
-  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12; http.DefaultRequestHeaders.UserAgent.ParseAdd("KubanLauncher/2.0"); http.Timeout=TimeSpan.FromMinutes(10);
+  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12; ServicePointManager.DefaultConnectionLimit=12; http.DefaultRequestHeaders.UserAgent.ParseAdd("KubanLauncher/2.2.1"); http.Timeout=TimeSpan.FromMinutes(10);
   Directory.CreateDirectory(Data); root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"KubanWarGame");
   string cfg=Path.Combine(Data,"folder.txt"); if(File.Exists(cfg))root=File.ReadAllText(cfg);
   if(File.Exists(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,exeName)) && !File.Exists(cfg))root=AppDomain.CurrentDomain.BaseDirectory;
-  Text="Война за Кубань • Launcher 2.2.0";ClientSize=new Size(1100,720);MinimumSize=new Size(940,680);StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.Dpi;BackColor=Color.FromArgb(11,17,26);ForeColor=Color.FromArgb(235,225,205);Font=new Font("Segoe UI",10);
+  Text="Война за Кубань • Launcher 2.2.1";ClientSize=new Size(1100,720);MinimumSize=new Size(940,680);StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.Dpi;BackColor=Color.FromArgb(11,17,26);ForeColor=Color.FromArgb(235,225,205);Font=new Font("Segoe UI",10);
   var assembly=Assembly.GetExecutingAssembly();using(var imageStream=assembly.GetManifestResourceStream("Classic.Background")){if(imageStream!=null)using(var image=Image.FromStream(imageStream))classicBackground=new Bitmap(image);}musicResource=assembly.GetManifestResourceStream("Classic.Music");if(musicResource!=null)soundtrack.Stream=musicResource;
   var canvas=new Panel(){Dock=DockStyle.Fill,BackColor=BackColor};Controls.Add(canvas);
   var header=new Panel(){BackColor=Color.FromArgb(18,26,38)};canvas.Controls.Add(header);
   var title=new Label(){Text="ВОЙНА ЗА КУБАНЬ",Font=new Font("Georgia",23,FontStyle.Bold),ForeColor=Color.FromArgb(228,193,128),BackColor=Color.Transparent,TextAlign=ContentAlignment.MiddleLeft};header.Controls.Add(title);
-  var sub=new Label(){Text="KUBAN WAR  /  LAUNCHER 2.2.0",ForeColor=Color.FromArgb(151,161,174),Font=new Font("Segoe UI",9,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft};header.Controls.Add(sub);
+  var sub=new Label(){Text="KUBAN WAR  /  LAUNCHER 2.2.1",ForeColor=Color.FromArgb(151,161,174),Font=new Font("Segoe UI",9,FontStyle.Bold),TextAlign=ContentAlignment.MiddleLeft};header.Controls.Add(sub);
   var left=new Panel(){BackColor=Color.FromArgb(17,26,39)};var right=new Panel(){BackColor=Color.FromArgb(17,26,39)};canvas.Controls.Add(left);canvas.Controls.Add(right);
   var artwork=new Panel(){BackColor=Color.FromArgb(12,19,30)};left.Controls.Add(artwork);
   artwork.Paint+=(sender,args)=>{var g=args.Graphics;g.InterpolationMode=InterpolationMode.HighQualityBicubic;if(classicBackground!=null){var im=classicBackground;g.DrawImage(im,artwork.ClientRectangle,new Rectangle((int)(im.Width*.025),(int)(im.Height*.10),(int)(im.Width*.43),(int)(im.Height*.75)),GraphicsUnit.Pixel);}using(var pen=new Pen(Color.FromArgb(110,83,47)))g.DrawRectangle(pen,0,0,Math.Max(0,artwork.Width-1),Math.Max(0,artwork.Height-1));};
@@ -113,11 +113,52 @@ class Launcher : Form {
   busy=true;cancel=new CancellationTokenSource();UpdateUI();var ct=cancel.Token;
   string stage=Path.Combine(Data,"stage",manifest.version), backup=Path.Combine(Data,"backup",Guid.NewGuid().ToString("N"));bool success=false;
   try{
-   Directory.CreateDirectory(root);Directory.CreateDirectory(stage);long total=pending.Sum(e=>e.size),done=0;var watch=Stopwatch.StartNew();
-   foreach(var e in pending){ct.ThrowIfCancellationRequested();string p=Safe(stage,e.path);Directory.CreateDirectory(Path.GetDirectoryName(p));
-    if(!Valid(p,e)){string tmp=p+".part";if(e.size==0)File.WriteAllBytes(tmp,new byte[0]);else using(var request=new HttpRequestMessage(HttpMethod.Get,AssetUrl(e.asset))){if(e.asset=="files.pack"&&e.size>0)request.Headers.Range=new System.Net.Http.Headers.RangeHeaderValue(e.offset,e.offset+e.size-1);using(var response=await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,ct)){response.EnsureSuccessStatusCode();if(e.asset=="files.pack"&&(response.StatusCode!=HttpStatusCode.PartialContent||response.Content.Headers.ContentRange==null||response.Content.Headers.ContentRange.From!=e.offset||response.Content.Headers.ContentRange.To!=e.offset+e.size-1))throw new Exception("Сервер не поддерживает частичную загрузку файлов");using(var input=await response.Content.ReadAsStreamAsync())using(var output=new FileStream(tmp,FileMode.Create,FileAccess.Write,FileShare.None,65536,true)){byte[] buffer=new byte[65536];int count;long current=0;while((count=await input.ReadAsync(buffer,0,buffer.Length,ct))>0){await output.WriteAsync(buffer,0,count,ct);current+=count;if(current>e.size)throw new Exception("Размер превышен");progress.Value=(int)Math.Min(100,(done+current)*100.0/Math.Max(1,total));status.Text=String.Format("{0:F1} / {1:F1} МБ • {2:F1} МБ/с", (done+current)/1048576.0,total/1048576.0,(done+current)/1048576.0/Math.Max(1,watch.Elapsed.TotalSeconds));}}}}if(!Valid(tmp,e))throw new Exception("Ошибка контрольной суммы: "+e.path);if(File.Exists(p))File.Delete(p);File.Move(tmp,p);}
-    done+=e.size;
+   Directory.CreateDirectory(root);Directory.CreateDirectory(stage);
+   var jobs=pending.OrderByDescending(e=>e.size).ToArray();
+   long total=jobs.Sum(e=>e.size),done=0,networkBytes=0;int completed=0,nextJob=-1;
+   var watch=Stopwatch.StartNew();
+   using(var group=CancellationTokenSource.CreateLinkedTokenSource(ct))
+   using(var meter=new System.Windows.Forms.Timer(){Interval=200}){
+    var token=group.Token;
+    meter.Tick+=(sender,args)=>{long bytes=Interlocked.Read(ref done),received=Interlocked.Read(ref networkBytes);progress.Value=(int)Math.Min(99,bytes*100.0/Math.Max(1,total));status.Text=String.Format("{0}/{1} файлов • {2:F1}/{3:F1} МБ • {4:F1} МБ/с",Volatile.Read(ref completed),jobs.Length,bytes/1048576.0,total/1048576.0,received/1048576.0/Math.Max(1,watch.Elapsed.TotalSeconds));};
+    meter.Start();
+    var workers=Enumerable.Range(0,Math.Min(6,jobs.Length)).Select(worker=>Task.Run(async ()=>{
+      try{
+       while(true){
+        token.ThrowIfCancellationRequested();int index=Interlocked.Increment(ref nextJob);if(index>=jobs.Length)return;
+        var e=jobs[index];string p=Safe(stage,e.path);Directory.CreateDirectory(Path.GetDirectoryName(p));
+        if(Valid(p,e)){Interlocked.Add(ref done,e.size);Interlocked.Increment(ref completed);continue;}
+        string tmp=p+".part";
+        for(int attempt=0;;attempt++){
+         long current=0;
+         try{
+          token.ThrowIfCancellationRequested();
+          if(e.size==0)File.WriteAllBytes(tmp,new byte[0]);
+          else using(var request=new HttpRequestMessage(HttpMethod.Get,AssetUrl(e.asset))){
+           if(e.asset=="files.pack")request.Headers.Range=new System.Net.Http.Headers.RangeHeaderValue(e.offset,e.offset+e.size-1);
+           using(var response=await http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token).ConfigureAwait(false)){
+            response.EnsureSuccessStatusCode();
+            if(e.asset=="files.pack"&&(response.StatusCode!=HttpStatusCode.PartialContent||response.Content.Headers.ContentRange==null||response.Content.Headers.ContentRange.From!=e.offset||response.Content.Headers.ContentRange.To!=e.offset+e.size-1))throw new IOException("Сервер не поддерживает частичную загрузку файлов");
+            using(var input=await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
+            using(var output=new FileStream(tmp,FileMode.Create,FileAccess.Write,FileShare.None,262144,true)){
+             byte[] buffer=new byte[262144];int count;
+             while((count=await input.ReadAsync(buffer,0,buffer.Length,token).ConfigureAwait(false))>0){
+              if(count>e.size-current)throw new IOException("Размер превышен");
+              await output.WriteAsync(buffer,0,count,token).ConfigureAwait(false);current+=count;Interlocked.Add(ref done,count);Interlocked.Add(ref networkBytes,count);
+             }
+            }
+           }
+          }
+          if(!Valid(tmp,e))throw new IOException("Ошибка контрольной суммы: "+e.path);
+          if(File.Exists(p))File.Delete(p);File.Move(tmp,p);Interlocked.Increment(ref completed);break;
+         }catch(Exception){Interlocked.Add(ref done,-current);if(File.Exists(tmp))File.Delete(tmp);if(token.IsCancellationRequested||attempt>=2)throw;await Task.Delay(500*(attempt+1),token).ConfigureAwait(false);}
+        }
+       }
+      }catch{group.Cancel();throw;}
+    },token)).ToArray();
+    try{await Task.WhenAll(workers);}finally{meter.Stop();}
    }
+   status.Text="Установка проверенных файлов…";
    ct.ThrowIfCancellationRequested();if(Running())throw new Exception("Игра запущена");pause.Enabled=false;
    await Task.Run(()=>{var applied=new List<Entry>();try{foreach(var e in pending){string dest=Safe(root,e.path),old=Safe(backup,e.path);Directory.CreateDirectory(Path.GetDirectoryName(dest));if(File.Exists(dest)){Directory.CreateDirectory(Path.GetDirectoryName(old));File.Copy(dest,old,true);}applied.Add(e);File.Copy(Safe(stage,e.path),dest,true);if(!Valid(dest,e))throw new Exception("Ошибка установки");}}catch{foreach(var e in applied.AsEnumerable().Reverse()){string dest=Safe(root,e.path),old=Safe(backup,e.path);if(File.Exists(old))File.Copy(old,dest,true);else if(File.Exists(dest))File.Delete(dest);}throw;}});
    success=true;progress.Value=100;status.Text="Установка завершена.";pending.Clear();
