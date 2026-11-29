@@ -88,6 +88,7 @@ function guard(x,y,kind){
 }
 function launch(){
  if(window.kubanOnlineAlpha?.currentMatch){toast('Сначала завершите сетевую игру');return}
+ if(active())mis.echo=false;
  state=null;
  start('nov','kaz',1,-1,{g:300,size:1,biome:3,n:false});
  if(!run)return;
