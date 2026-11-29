@@ -12,6 +12,16 @@ def install_echo_dlc(html):
     start = page.index("function homeMarkup(){")
     end = page.index("menu=function(tb='home')", start)
     home = page[start:end]
+    # Main-menu still artwork is part of the update overlay; fail rather than ship a missing image.
+    background = html.parent / "img/menu_landscape.png"
+    with background.open("rb") as f:
+        header = f.read(24)
+    if len(header) != 24 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+        raise RuntimeError("Invalid main menu PNG")
+    import re
+    home, count = re.subn(r'<video class="landscape-motion"[^>]*>.*?</video>', '', home, flags=re.S)
+    if count != 1:
+        raise RuntimeError("Unexpected main menu video structure")
     locked = '<article class="dlc-card" aria-disabled="true">'
     if home.count(locked) != 2:
         raise RuntimeError("Unexpected DLC card structure")

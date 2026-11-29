@@ -55,3 +55,10 @@
 #menu .front-menu .dlc-card.kw-echo-card{background:radial-gradient(ellipse at 50% 12%,#477b8a55,transparent 55%),linear-gradient(145deg,#243d46,#14232d 70%)!important}
 @media(min-width:761px) and (max-height:740px){#menu .front-menu .dlc-card{grid-template-rows:70px minmax(0,1fr)!important;padding:10px!important;gap:8px!important}#menu .front-menu .dlc-icon{height:70px!important;max-height:70px!important}#menu .front-menu .dlc-copy{gap:5px!important}#menu .front-menu .dlc-copy p{font-size:12px!important}}
 @media(max-width:760px){#menu .front-menu{grid-template-rows:auto auto!important}#menu .front-menu .front-left{grid-column:1;grid-row:1}#menu .front-menu .front-right{grid-column:1;grid-row:2;justify-self:center!important}}
+
+
+/* KW_HOME_BACKGROUND_155: still artwork, home screen only. */
+#menu:has(.front-menu){background:#171817 url('img/menu_landscape.png') center center/cover no-repeat fixed!important}
+#menu .front-menu{background:none!important}
+#menu .front-menu .landscape-motion{display:none!important}
+#menu .front-menu .landscape-shade{background:linear-gradient(90deg,rgba(10,12,15,.10),rgba(10,12,15,.08) 48%,rgba(10,12,15,.48)),linear-gradient(0deg,rgba(10,12,15,.22),transparent 40%)!important}
