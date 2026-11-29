@@ -161,7 +161,7 @@ function secondTick(dt){
   else if(!z.owned)z.capture=Math.max(0,z.capture-dt*.3);
   if(z.capture>=10&&!z.owned){z.owned=true;a.essence=Math.min(100,a.essence+20);toast('Узел силы подчинён')}
  }
- if(a.zones.every(z=>z.owned)&&ownedStructure('citadel'))a.hold=Math.min(60,a.hold+dt);
+ if(a.zones.every(z=>z.owned)&&ownedStructure('citadel')&&!E.some(u=>!u.dead&&u.team===1&&u.k==='u'&&near(u,ownedStructure('citadel'),160)))a.hold=Math.min(60,a.hold+dt);
  else a.hold=0;
  if(t>=a.nextWave&&a.wave<6){a.wave++;a.nextWave=t+55;const base=ownedStructure('citadel');for(let i=0;i<Math.min(8,3+a.wave);i++){const u=guard(WW-120-i*35,130+(i%3)*55,i%3===0?1:0);u.echoRaider=true;u.echoHome=base?{x:base.x,y:base.y}:{x:h.x,y:h.y};}toast('Контратака выживших: '+a.wave+'/6')}
 }
@@ -178,7 +178,7 @@ const oldAbility=useAb;useAb=function(h,n){if(active()&&h===hero())return cast(n
 const oldInfo=abilityInfo;abilityInfo=function(h,n){if(active()&&h===hero())return n===0?'Воскрешение: до 4 тел, 10 эссенции за бойца, радиус 180, откат 8 с.':'Ледяной удар: 25 эссенции, до 8 целей, откат 16 с.';return oldInfo(h,n)};
 const oldHud=hud;hud=function(){
  const r=oldHud();pane.hidden=!active()||!run||!!paused;if(pane.hidden)return r;
- const a=state,h=hero();pane.querySelector('b').textContent=titleFor(a.chapter).toUpperCase();extra.hidden=a.chapter!==2;updateBuildButtons();pane.querySelector('[data-stat]').textContent='Эссенция '+Math.floor(a.essence)+'/100 · Армия '+living().length+'/'+armyLimit();
+ const a=state,h=hero();pane.querySelector('b').textContent=titleFor(a.chapter).toUpperCase();extra.hidden=a.chapter!==2;extra.style.display=a.chapter===2?'flex':'none';updateBuildButtons();pane.querySelector('[data-stat]').textContent='Эссенция '+Math.floor(a.essence)+'/100 · Армия '+living().length+'/'+armyLimit();
  pane.querySelector('[data-energy]').style.width=a.essence+'%';
  pane.querySelector('[data-hint]').textContent=a.raised<4?'Q — поднимайте отмеченные тела':a.raised<8?'E — ледяной удар; разрушайте здания':'R — усиление армии; ищите манускрипт';
  for(let i=0;i<3;i++){buttons[i].disabled=h.dead||t<a.ready[i]||a.essence<[10,25,30][i]||a.raised<[0,4,8][i];buttons[i].textContent=['Q · Воскрешение','E · Ледяной удар','R · Воля адмирала'][i]+(t<a.ready[i]?' ('+Math.ceil(a.ready[i]-t)+')':'')}
