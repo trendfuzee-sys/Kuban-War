@@ -113,7 +113,29 @@ const priorAI=ai;ai=function(dt){
   else if(!u.tg||u.tg.dead||!near(u,u.echoHome,350)){u.tg=null;u.o='m';u.tx=u.echoHome.x;u.ty=u.echoHome.y}
  }
 };
-function terrain(){
+
+const echoMaps=[["city",[[0.23,0.25],[0.52,0.46],[0.82,0.74]],"Замёрзшие кварталы"],["city",[[0.22,0.22],[0.48,0.72],[0.79,0.32]],"Площадь цитадели"],["camp",[[0.22,0.65],[0.5,0.24],[0.79,0.64]],"Склады Пятигорска"],["steppe",[[0.27,0.2],[0.59,0.7],[0.85,0.29]],"Зимние стоянки"],["coast",[[0.28,0.25],[0.53,0.61],[0.83,0.32]],"Каспийские укрепления"],["rail",[[0.24,0.35],[0.55,0.35],[0.86,0.35]],"Железнодорожный узел"],["mountain",[[0.25,0.67],[0.52,0.27],[0.78,0.57]],"Горный архив"],["ritual",[[0.28,0.63],[0.5,0.28],[0.77,0.68]],"Древние руины"],["steppe",[[0.23,0.28],[0.52,0.76],[0.85,0.58]],"Караванный путь"],["snow",[[0.25,0.7],[0.55,0.2],[0.85,0.66]],"Метель"],["river",[[0.2,0.3],[0.49,0.62],[0.78,0.25]],"Донские переправы"],["fort",[[0.35,0.2],[0.63,0.65],[0.85,0.43]],"Оборона Астрахани"],["city",[[0.25,0.72],[0.55,0.4],[0.8,0.22]],"Городской архив"],["fort",[[0.27,0.33],[0.5,0.7],[0.77,0.3]],"Северная крепость"],["camp",[[0.25,0.24],[0.48,0.65],[0.8,0.42]],"Город убежище"],["steppe",[[0.3,0.64],[0.58,0.33],[0.83,0.73]],"Ставка Орды"],["ritual",[[0.38,0.5],[0.62,0.25],[0.8,0.68]],"Малый алтарь"],["coast",[[0.23,0.55],[0.5,0.23],[0.8,0.47]],"Прибрежный архив"],["fort",[[0.32,0.48],[0.55,0.48],[0.8,0.48]],"Линия укреплений"],["grave",[[0.24,0.25],[0.54,0.7],[0.79,0.36]],"Могильники"],["camp",[[0.26,0.5],[0.55,0.25],[0.82,0.62]],"Союзный лагерь"],["ritual",[[0.48,0.47],[0.7,0.23],[0.78,0.71]],"Берег великой волны"],["ritual",[[0.48,0.47],[0.7,0.23],[0.78,0.71]],"Берег великой волны"],["mountain",[[0.24,0.25],[0.51,0.65],[0.85,0.3]],"Горный перевал"],["mountain",[[0.22,0.65],[0.54,0.3],[0.87,0.7]],"Кавказский серпантин"],["mountain",[[0.25,0.25],[0.52,0.68],[0.8,0.3]],"Южная цитадель"]];
+const palette={city:['#9eafb8','#536d79'],camp:['#b8c5c6','#77878a'],steppe:['#c1cbd0','#9faeb5'],coast:['#9bb6c0','#637b88'],rail:['#9da9b1','#4d616c'],mountain:['#b0c1ca','#7c8c97'],ritual:['#668b9e','#354e61'],river:['#a8c4cc','#73939f'],fort:['#9eafb7','#65757e'],snow:['#e3eaec','#b5c6cd'],grave:['#829ba8','#506b79']};
+function echoMap(){return echoMaps[(state?.chapter||1)-1]}
+function mapPoints(){return echoMap()[1].map(([x,y])=>[Math.round(x*WW),Math.round(y*WH)])}
+function mapExit(){const [x,y]=mapPoints()[2];return {x,y}}
+function echoTerrain(){
+ const [kind,,label]=echoMap(),[base,road]=palette[kind],seed=state.chapter===23?22:state.chapter,r=seeded(61027+seed*271),canvas=document.createElement('canvas');canvas.width=WW;canvas.height=WH;const c=canvas.getContext('2d');c.fillStyle=base;c.fillRect(0,0,WW,WH);
+ const pts=mapPoints(),route=[[210,210],...pts];
+ for(let i=0;i<1800;i++){let x=r()*WW,y=r()*WH,w=8+r()*70;c.fillStyle=i%3?'#ffffff19':'#253c5022';c.beginPath();c.ellipse(x,y,w,w*.38,0,0,7);c.fill()}
+ function path(points,width,color){c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+ if(kind==='city'||kind==='camp'||kind==='fort'){for(const [x,y] of pts){path([[x,0],[x,WH]],52,road);path([[0,y],[WW,y]],54,road);for(let i=0;i<5;i++){c.fillStyle='#324a5625';c.fillRect(x+80+(i%2)*100,y-160+Math.floor(i/2)*83,78,60)}}}
+ else if(kind==='rail'){for(let i=0;i<3;i++){let y=WH*(.26+i*.10);path([[0,y],[WW,y]],28,road);for(let x=0;x<WW;x+=24){c.fillStyle='#35464e';c.fillRect(x,y-15,5,30)}path([[0,y-8],[WW,y-8]],3,'#d0dce0');path([[0,y+8],[WW,y+8]],3,'#d0dce0')}}
+ else if(kind==='coast'||kind==='river'||kind==='ritual'){const y=WH*(kind==='river'?.54:.83);path([[0,y],[WW*.35,y-55],[WW*.72,y+60],[WW,y-30]],kind==='river'?125:260,'#527c93');path([[0,y],[WW*.35,y-55],[WW*.72,y+60],[WW,y-30]],kind==='river'?85:210,'#7aa6b8');path(route,48,road)}
+ else path(route,kind==='mountain'?60:38,road);
+ if(kind==='ritual'||kind==='grave'){for(const [x,y] of pts){for(const rad of [80,110,145]){c.strokeStyle='#7edce099';c.lineWidth=3;c.beginPath();c.ellipse(x,y,rad,rad*.66,0,0,7);c.stroke()}for(let j=0;j<12;j++){const a=j*Math.PI/6;c.fillStyle='#293e4c';c.fillRect(x+Math.cos(a)*125-5,y+Math.sin(a)*82-9,10,18)}}}
+ if(kind==='mountain'){for(let i=0;i<15;i++){const x=r()*WW,y=r()*WH;if(route.some(p=>Math.hypot(x-p[0],y-p[1])<230))continue;const rx=40+r()*90,ry=30+r()*65;c.fillStyle='#526775';c.beginPath();c.moveTo(x-rx,y+ry);c.lineTo(x,y-ry);c.lineTo(x+rx,y+ry);c.closePath();c.fill();c.fillStyle='#dae8ed';c.beginPath();c.moveTo(x-rx*.32,y-ry*.25);c.lineTo(x,y-ry);c.lineTo(x+rx*.36,y-ry*.22);c.closePath();c.fill()}}
+ for(let i=0;i<150;i++){const x=r()*WW,y=r()*WH;c.strokeStyle='#e3f3f54d';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+12+r()*24,y-6+r()*16);c.stroke()}
+ TR=canvas;
+}
+
+function terrain(){return echoTerrain();}
+function legacyEchoTerrain(){
  const canvas=document.createElement('canvas');canvas.width=WW;canvas.height=WH;const c=canvas.getContext('2d'),random=seeded(61027);
  c.fillStyle='#a5bbc3';c.fillRect(0,0,WW,WH);
  for(let i=0;i<2300;i++){const x=random()*WW,y=random()*WH,r=10+random()*45;c.fillStyle=i%3?'#dce9ec27':'#46617018';c.beginPath();c.ellipse(x,y,r,r*.55,0,0,7);c.fill()}
@@ -195,7 +217,7 @@ function updateBuildButtons(){
 }
 function setupSecond(){
  const a=state;mis.map='Ледяное царство · Краснодар';a.raised=8;
- a.zones=[{x:580,y:320,capture:0,owned:false},{x:1450,y:780,capture:0,owned:false},{x:2370,y:1250,capture:0,owned:false}];
+ a.zones=mapPoints().map(([x,y])=>({x,y,capture:0,owned:false}));
  for(let i=0;i<8;i++)undead(240+(i%4)*32,270+Math.floor(i/4)*34,i%3);
  for(let i=0;i<6;i++)guard(1300+i*65,850+(i%2)*70,i%2);
 }
@@ -220,20 +242,20 @@ function setupLater(config){
  const a=state,h=hero(),eston=isEston(a.chapter);
  a.mode=config[2];a.status='Подготовка';a.hint=config[4];a.sacrificed=0;a.nextWave=45;a.wave=0;a.done=false;a.failed=false;a.clock=0;a.points=[];
  mis.map=config[3]+' · '+config[0];
- const pts=[[650,420],[1450,820],[2350,1250]];
+ const pts=mapPoints();
  const makePoint=(x,y,n)=>({x,y,n,hold:0,done:false});
  a.points=pts.map((p,i)=>makePoint(...p,['Западный район','Центральный район','Восточный район'][i]));
  if(eston){a.raised=8;for(let i=0;i<(a.mode==='retreat'?3:10);i++)undead(230+i%5*35,270+Math.floor(i/5)*38,i%3);
-  for(let i=0;i<27;i++)corpse(560+Math.floor(i/9)*820+(i%3)*55,340+Math.floor(i/9)*390+Math.floor(i%9/3)*45,i%3);
+  for(let i=0;i<27;i++){const p=pts[Math.floor(i/9)];corpse(p[0]-90+(i%3)*55,p[1]-75+Math.floor(i%9/3)*45,i%3)}
  }else{
   gold[0]=120;for(let i=0;i<9;i++){const u=unit(0,config[1],i%2,230+i%5*35,270+Math.floor(i/5)*38);u.sn='agg'}
  }
  for(let i=0;i<3;i++){const p=a.points[i];for(let j=0;j<(a.mode==='retreat'?2:3+i);j++){const u=guard(p.x+100+j%3*35,p.y+100+Math.floor(j/3)*45,j%3===0?1:0);if(!eston){u.echoUndead=true;u.nm='Нежить';u.spec={...u.spec,c:'#526e79',sk:'#a3ced5'}}}building(p.x+170,p.y-100,i)}
  if(['defend','supply'].includes(a.mode)){a.base=bld(0,config[1],'h',360,310,1);a.base.nm='Убежище живых';a.base.hp=a.base.mh=1100}
- if(a.mode==='escort'){a.cargo=Array.from({length:5},(_,i)=>{const u=unit(0,config[1],-1,240+i*30,350);u.nm='Беженец';u.wk=false;u.dmg=0;u.sn='pas';u.echoCargo=true;return u});a.points=[makePoint(2450,1370,'Пункт эвакуации')];}
- if(['sacrifice','ritual'].includes(a.mode)){a.points=[makePoint(1050,760,'Алтарь волны')];a.goal=a.mode==='ritual'?14:8;if(a.mode==='ritual'){a.fullRitual=24;a.deadline=300;}}
- if(a.mode==='interrupt'){a.points=[makePoint(1050,760,'Ритуальный алтарь')];a.target=bld(1,'nov','h',1050,760,1);a.target.nm='Алтарь волны';a.target.hp=a.target.mh=850+Math.min(23,Math.max(14,Number(progress().ritualSacrificed)||14))*15;a.deadline=300;}
- if(a.mode==='retreat'){a.points=[makePoint(2450,1370,'Горный перевал')];h.hp=260;a.mana=35;}
+ if(a.mode==='escort'){a.cargo=Array.from({length:5},(_,i)=>{const u=unit(0,config[1],-1,240+i*30,350);u.nm='Беженец';u.wk=false;u.dmg=0;u.sn='pas';u.echoCargo=true;return u});a.points=[makePoint(mapExit().x,mapExit().y,'Пункт эвакуации')];}
+ if(['sacrifice','ritual'].includes(a.mode)){a.points=[makePoint(mapPoints()[0][0],mapPoints()[0][1],'Алтарь волны')];a.goal=a.mode==='ritual'?14:8;if(a.mode==='ritual'){a.fullRitual=24;a.deadline=300;}}
+ if(a.mode==='interrupt'){a.points=[makePoint(mapPoints()[0][0],mapPoints()[0][1],'Ритуальный алтарь')];a.target=bld(1,'nov','h',a.points[0].x,a.points[0].y,1);a.target.nm='Алтарь волны';a.target.echoType='altar';a.target.hp=a.target.mh=850+Math.min(23,Math.max(14,Number(progress().ritualSacrificed)||14))*15;a.deadline=300;}
+ if(a.mode==='retreat'){a.points=[makePoint(mapExit().x,mapExit().y,'Горный перевал')];h.hp=260;a.mana=35;}
  if(a.mode==='final'){a.zones=pts.map(([x,y])=>({x,y,capture:0,owned:false}));a.points=[];a.nextWave=60;}
 }
 function laterTick(dt){
