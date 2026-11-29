@@ -19,7 +19,12 @@ def install_echo_dlc(html):
     if len(header) != 24 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
         raise RuntimeError("Invalid main menu PNG")
     import re
-    home, count = re.subn(r'<video class="landscape-motion"[^>]*>.*?</video>', '', home, flags=re.S)
+    import base64
+    # Embed the local artwork in the HTML as well: the launcher need not resolve
+    # a separate asset URL for the main-menu background.
+    encoded = base64.b64encode(background.read_bytes()).decode("ascii")
+    still = '<img class="kw-home-still" aria-hidden="true" alt="" draggable="false" src="data:image/png;base64,' + encoded + '" style="position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center!important;display:block!important;opacity:1!important;visibility:visible!important;z-index:0!important;pointer-events:none!important;filter:none!important;transform:none!important">'
+    home, count = re.subn(r'<video class="landscape-motion"[^>]*>.*?</video>', lambda _: still, home, flags=re.S)
     if count != 1:
         raise RuntimeError("Unexpected main menu video structure")
     locked = '<article class="dlc-card" aria-disabled="true">'

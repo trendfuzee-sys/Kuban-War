@@ -62,3 +62,15 @@
 #menu .front-menu{background:none!important}
 #menu .front-menu .landscape-motion{display:none!important}
 #menu .front-menu .landscape-shade{background:linear-gradient(90deg,rgba(10,12,15,.10),rgba(10,12,15,.08) 48%,rgba(10,12,15,.48)),linear-gradient(0deg,rgba(10,12,15,.22),transparent 40%)!important}
+
+/* KW_HOME_BACKGROUND_156: explicit in-document artwork and clear stacking. */
+#menu:has(.front-menu){opacity:1!important;background:#171817!important}
+#menu:has(.front-menu)::before{display:none!important}
+#menu .front-menu{position:relative!important;isolation:isolate!important;background:none!important}
+#menu .front-menu > .kw-home-still{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:0!important;opacity:1!important;display:block!important}
+#menu .front-menu > .landscape-shade{z-index:1!important;background:linear-gradient(90deg,transparent 35%,rgba(0,0,0,.24))!important}
+#menu .front-menu::after{display:none!important}
+#menu .front-menu > .front-ambient{z-index:1!important}
+#menu .front-menu > .front-ambient .moving-fog{display:none!important}
+#menu .front-menu > .front-left,#menu .front-menu > .front-right{position:relative!important;z-index:3!important}
+#menu .front-menu > .ornate-frame{z-index:4!important}
