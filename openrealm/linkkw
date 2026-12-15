@@ -1,0 +1,11 @@
+set -e
+source env.sh
+$CC -O2 -c port2/front.c -o front.o
+x86_64-w64-mingw32-windres --preprocessor=cpp -Iport2 port2/icon.rc -o icon.o
+x86_64-w64-mingw32-ar rcs libkuban.a store.o cascc.o cascpp.o front.o
+cd engine
+make -n OS=Windows_NT BUILD=release FFMPEG=0 CC="$CC -I$SD/include -L$SD/lib -Wno-error=incompatible-pointer-types -DKUBAN_NATIVE" -W common/main.c openwarcraft3 |grep '^find client server common' |sed 's@build/bin/openwarcraft3.exe@build/bin/KubanWar2.exe@' > ../kwlink
+test -s ../kwlink
+sed -i "s/ -lz *$//" ../kwlink
+echo ' -x none ../icon.o -L.. -lkuban -lz -lshlwapi -lole32 -lshell32 -lgdi32 -lws2_32 -lwininet -ladvapi32 -lcomdlg32 -static-libgcc -Wl,-Bstatic -lstdc++ -lwinpthread -Wl,-Bdynamic' >> ../kwlink
+tr '\n' ' ' < ../kwlink | bash >../finalbuild.log 2>&1
