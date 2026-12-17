@@ -13,7 +13,32 @@ int main(int argc,char **argv){
    if(j==4&&(!strstr(p,"function main takes")||!strstr(p,"function config takes")))return 5;
    free(p);SFileCloseFile(f);
   }
+  handle_t list;
+  if(!SFileOpenFileEx(a,"(listfile)",0,&list))return 6;
+  unsigned int bytes=SFileGetFileSize(list,NULL),got=0;
+  char *data=calloc(bytes+1,1);
+  if(!SFileReadFile(list,data,bytes,&got,NULL)||got!=bytes)return 7;
+  SFileCloseFile(list);
+  int voices=0,pics=0;
+  for(char *name=strtok(data,"\r\n");name;name=strtok(NULL,"\r\n")){
+   handle_t f;
+   if(!SFileOpenFileEx(a,name,0,&f))return 8;
+   unsigned int len=SFileGetFileSize(f,NULL),nr=0;
+   char *buf=calloc(len+1,1);
+   if(!SFileReadFile(f,buf,len,&nr,NULL)||len!=nr)return 9;
+   if(strstr(name,".wav")){
+    if(len<44||memcmp(buf,"RIFF",4)||memcmp(buf+8,"WAVE",4))return 10;
+    voices++;
+   }
+   if(strstr(name,".blp")){
+    if(len!=5276||memcmp(buf,"BLP1",4))return 11;
+    pics++;
+   }
+   free(buf);SFileCloseFile(f);
+  }
+  free(data);
+  if(voices<7||pics<1)return 12;
   SFileCloseArchive(a);
  }
- printf("%d maps, 8 members each, OK\n",argc-1);
+ printf("%d maps, all listed members including PCM WAV and BLP, OK\n",argc-1);
 }

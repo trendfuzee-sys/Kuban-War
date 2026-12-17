@@ -27,16 +27,17 @@ $CXX -O2 -Icasc/src -c port2/storage.cpp -o store.o
  gcc -I. tools/img2sysfont.c -o build/bin/img2sysfont.exe -lm
  make -j4 BUILD=release OS=Windows_NT FFMPEG=0 CC="$CC -I$SD/include -L$SD/lib -Wno-error=incompatible-pointer-types" openwarcraft3
  gcc -I. -Ishared -Ishared/types ../port2/check.c common/mpq.c vendor/blast/blast.c -lz -lm -o ../readmaps)
-bash ../linkkw
-cp ../{story.json,core.j,build.py} .
+cp ../{story.json,main.json,mainstory.py,core.j,build.py} .
+python3 ../media.py
 python3 build.py
+bash ../linkkw
 ./readmaps KubanEcho/*.w3x
 mkdir -p Kuban2/{share,Maps/Kuban,Licenses}
 cp engine/build/bin/KubanWar2.exe engine/build/lib/*.dll "$SD"/bin/{SDL2,libepoxy-0,libz-1}.dll Kuban2/
 cp "$($CC -print-file-name=libgcc_s_seh-1.dll)" "$($CC -print-file-name=libwinpthread-1.dll)" Kuban2/
 cp -r engine/build/share/{fonts,warcraft-3} Kuban2/share/
 cp KubanEcho/*.w3x Kuban2/Maps/Kuban/
-cp ../START.txt Kuban2/
+cp ../START.txt chapters.txt dialogues.txt Kuban2/
 cp engine/LICENSE Kuban2/Licenses/OpenRealm.txt
 cp casc/LICENSE Kuban2/Licenses/CascLib.txt
 cp -r "$SD"/share/licenses/* Kuban2/Licenses/

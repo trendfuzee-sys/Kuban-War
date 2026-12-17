@@ -11,10 +11,10 @@
 #define muted RGB(165,193,206)
 #define ink RGB(12,26,38)
 #define panel RGB(22,45,61)
-#define title L"Война за Кубань 2.0   /   Эхо     •     OpenRealm"
+#define title L"Война за Кубань 2.0   /   Кампании     •     OpenRealm"
 HWND win;
 WCHAR ini[600],exe[600],docs[600];
-int idx=0;
+int idx=26;
 void box(HDC d,int x,int y,int w,int h,COLORREF c){
  RECT r={x,y,x+w,y+h};HBRUSH b=CreateSolidBrush(c);FillRect(d,&r,b);DeleteObject(b);
 }
@@ -28,20 +28,30 @@ void draw(HDC d){
  WCHAR s[600];struct Chapter a=chapters[idx];
  box(d,0,0,900,570,ink);box(d,0,0,900,4,gold);
  label(d,32,20,600,48,32,700,paper,L"ВОЙНА ЗА КУБАНЬ",0);
- label(d,35,67,520,26,15,600,gold,L"Э Х О      /      ОДИНОЧНАЯ КАМПАНИЯ",0);
+ label(d,35,67,520,26,15,600,gold,L"И С Т О Р И И    К У Б А Н И     /     60 ГЛАВ",0);
  label(d,650,34,214,35,16,500,muted,L"Папка данных  …",DT_RIGHT);
  box(d,32,108,310,365,panel);
- label(d,51,127,275,28,15,600,muted,L"ВЫБОР ГЛАВЫ",0);
- for(int j=0;j<26;j++){
-  int x=52+(j%5)*55,y=169+(j/5)*48;
-  box(d,x,y,48,40,j==idx?gold:RGB(34,63,80));
-  swprintf(s,600,L"%02d",j+1);
-  label(d,x,y,48,40,17,600,j==idx?ink:paper,s,DT_CENTER|DT_VCENTER|DT_SINGLELINE);
+ int first=idx>=26?26:0, count=first?34:26;
+ box(d,52,119,178,34,first?gold:ink);
+ box(d,234,119,86,34,first?ink:gold);
+ label(d,52,119,178,34,15,600,first?ink:paper,L"Основная история",DT_CENTER|DT_VCENTER|DT_SINGLELINE);
+ label(d,234,119,86,34,15,600,first?paper:ink,L"Эхо",DT_CENTER|DT_VCENTER|DT_SINGLELINE);
+ HBITMAP pic=LoadBitmapW(GetModuleHandleW(NULL),MAKEINTRESOURCEW(a.pic));
+ if(pic){
+  HDC src=CreateCompatibleDC(d); HGDIOBJ last=SelectObject(src,pic);
+  BitBlt(d,777,113,88,88,src,0,0,SRCCOPY);
+  SelectObject(src,last);DeleteDC(src);DeleteObject(pic);
  }
- label(d,110,417,215,22,14,400,muted,L"←  →   сменить главу",0);
- swprintf(s,600,L"%02d   /   26       %ls",idx+1,a.hero);
+ for(int j=0;j<count;j++){
+  int x=52+(j%5)*55,y=164+(j/5)*39;
+  box(d,x,y,48,33,j+first==idx?gold:RGB(34,63,80));
+  swprintf(s,600,L"%02d",j+1);
+  label(d,x,y,48,33,17,600,j+first==idx?ink:paper,s,DT_CENTER|DT_VCENTER|DT_SINGLELINE);
+ }
+ label(d,52,442,270,22,14,400,muted,L"←  →   глава       Tab   кампания",0);
+ swprintf(s,600,L"%02d   /   %02d       %ls",idx-first+1,count,a.hero);
  label(d,375,114,490,28,16,600,gold,s,0);
- label(d,374,148,502,78,30,700,paper,a.name,DT_WORDBREAK);
+ label(d,374,148,395,80,26,700,paper,a.name,DT_WORDBREAK);
  label(d,375,230,503,45,17,500,muted,a.place,DT_WORDBREAK);
  box(d,375,277,490,1,RGB(56,83,98));
  label(d,375,295,490,100,18,400,paper,a.goal,DT_WORDBREAK);
@@ -91,10 +101,10 @@ static void play(void){
  }
  free(sample);
  }
- snprintf(map,sizeof map,"Maps/Kuban/Echo%02d.w3x",idx+1);
+ snprintf(map,sizeof map,idx>=26?"Maps/Kuban/Main%02d.w3x":"Maps/Kuban/Echo%02d.w3x",idx>=26?idx-25:idx+1);
  if(GetFileAttributesA(map)==INVALID_FILE_ATTRIBUTES){MessageBoxW(win,L"Не найдена карта. Распакуй архив целиком.",title,MB_ICONWARNING);return;}
  WritePrivateProfileStringW(L"Echo",L"Client",exe,ini);
- WCHAR s[10];swprintf(s,10,L"%d",idx);WritePrivateProfileStringW(L"Echo",L"Chapter",s,ini);
+ WCHAR s[10];swprintf(s,10,L"%d",idx);WritePrivateProfileStringW(L"Echo",L"StoryIndex",s,ini);
  go=1;DestroyWindow(win);
 }
 LRESULT CALLBACK proc(HWND w,UINT msg,WPARAM key,LPARAM lp){
@@ -105,12 +115,16 @@ LRESULT CALLBACK proc(HWND w,UINT msg,WPARAM key,LPARAM lp){
  case WM_LBUTTONUP:{int x=LOWORD(lp),y=HIWORD(lp);
  if(x>=650&&x<874&&y>=22&&y<76)pick();
  if(x>=375&&x<865&&y>=495&&y<547){play();return 0;}
- if(x>=52&&x<327&&y>=169&&y<457&&(x-52)%55<48&&(y-169)%48<40){
- int n=(x-52)/55+(y-169)/48*5;if(n<26)idx=n;}
+ if(y>=119&&y<153&&x>=52&&x<320)idx=x<232?26:0;
+ if(x>=52&&x<327&&y>=164&&y<437&&(x-52)%55<48&&(y-164)%39<33){
+  int n=(x-52)/55+(y-164)/39*5;
+  if(n<(idx>=26?34:26))idx=n+(idx>=26?26:0);
+ }
  InvalidateRect(w,NULL,FALSE);return 0;}
  case WM_KEYDOWN:
- if(key==VK_LEFT)idx=(idx+25)%26;
- if(key==VK_RIGHT)idx=(idx+1)%26;
+ if(key==VK_TAB)idx=idx>=26?0:26;
+ if(key==VK_LEFT)idx=idx>=26?26+(idx-26+33)%34:(idx+25)%26;
+ if(key==VK_RIGHT)idx=idx>=26?26+(idx-26+1)%34:(idx+1)%26;
  if(key==VK_RETURN&&!(lp&(1L<<30))){play();return 0;}
  InvalidateRect(w,NULL,FALSE);return 0;
  case WM_DESTROY: PostQuitMessage(0);return 0;
@@ -131,7 +145,7 @@ int KW_Start(int *argc,char ***argv){
  HANDLE f=CreateFileW(ini,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
  if(f!=INVALID_HANDLE_VALUE){WORD bom=0xfeff;DWORD written;WriteFile(f,&bom,2,&written,NULL);CloseHandle(f);}
  GetPrivateProfileStringW(L"Echo",L"Client",L"",exe,512,ini);
- idx=GetPrivateProfileIntW(L"Echo",L"Chapter",0,ini);if(idx<0||idx>=26)idx=0;
+ idx=GetPrivateProfileIntW(L"Echo",L"StoryIndex",26,ini);if(idx<0||idx>=60)idx=26;
  if(!valid(exe)){
  exe[0]=0;
  LPCWSTR roots[]={L"C:\\Program Files (x86)\\Warcraft III",L"C:\\Program Files\\Warcraft III",L"D:\\Games\\Warcraft III",L"C:\\Games\\Warcraft III"};
