@@ -10,7 +10,7 @@ static void sky13(int night,int mist){
  U zen=night?0x040a18:mist?0x142b40:0x274b6a,mid=night?0x132339:mist?0x48677b:0x9295a1;
  U low=night?0x685363:mist?0x9bb7c1:0xffbc82;
  if(!page){zen=0x07121d;mid=0x304c60;low=0xf5bd84;}
- float az=page?.24+(s.chapter-4)*.076:.62,e=night?.39:!page?.26:s.chapter==6?.47:.19+.07*sn(s.chapter*2);
+ float az=page?.24+(s.chapter-4)*.076:.62,e=page?elevation16():.26;
  float X=cs(az)*cs(e),Y=sn(az)*cs(e),Z=sn(e);
  glDisable(DEP);glDisable(FOG);glDepthMask(0);glDisable(TEX);
  float dx[97],dy[97];for(int i=0;i<=96;i++){dx[i]=cs(i*.06544984695f);dy[i]=sn(i*.06544984695f);}

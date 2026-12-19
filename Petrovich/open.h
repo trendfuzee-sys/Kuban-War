@@ -97,7 +97,21 @@ static int amenity(int i){return mixBits(i*17+s.chapter*23)%3;}
 static float yardX(int i){return lots[i].x+10*lots[i].f;}
 static float yardY(int i){return lots[i].y-4*lots[i].f;}
 static void say(const W *str){feedback=str;until=gameTime+3.4f;}
+// The quest marker remains on the accessible side of each parked vehicle.
+typedef struct {int mesh;float x,y,heading;} Vehicle;
+static Vehicle transport16(){
+ switch(s.chapter){
+ case 4:return (Vehicle){53,12,2.86,180};
+ case 5:return (Vehicle){91,9,3.8,0};
+ case 6:return (Vehicle){92,54,s.stage>=2?-10:-4,0};
+ case 10:return (Vehicle){91,10,-3.8,0};
+ case 11:return (Vehicle){91,94,3,0};
+ default:return (Vehicle){0};
+ }
+}
 static int structure14(float x,float y){
+ Vehicle car=transport16();
+ if(car.mesh&&ab(x-car.x)<(car.mesh==53?2.48:3.86)&&ab(y-car.y)<(car.mesh==53?1.27:1.38))return 1;
  if((s.chapter==7&&ab(x-144)<1.2&&ab(y+71)<1.2)||(s.chapter==10&&ab(x-46)<1.2&&ab(y-9)<1.2))return 1;
  if(s.chapter==5||s.chapter==8||s.chapter==11){
   float a=ab(x-(s.chapter==11?96:0)),b=ab(y-(s.chapter==8?80:s.chapter==11?-80:-40));

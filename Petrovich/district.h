@@ -16,28 +16,9 @@ static void ground(int id,U shade,int streets){
  }
  glEnd();surface(-1);glDisable(TEX);
 }
-// Trace the two sun-facing silhouette edges down onto the local terrain.
-static void shade15(Lot l,int i){
- float angle=.24f+(s.chapter-4)*.076f;
- float h=(kind(i)==0?5.3f:4.15f);
- if(core15(l.x,l.y)<17700&&(kind(i)==1||kind(i)==2))
-  h+=3.1*(URBAN?3+(i*7+s.chapter)%5:core15(l.x,l.y)<8500&&i%3?1+i%2:0);
- float u=-cs(angle-l.deg*.01745329f),v=-sn(angle-l.deg*.01745329f);
- float strength=(s.chapter==5||s.chapter==9?.22f:s.chapter>9?.48f:1)*cap((87-range(l.x,l.y))/20,0,1);
- glDepthMask(0);glBegin(7);
- for(int k=0;k<2;k++){
-  int n=opt[10]>1?12:5;
-  float dx=(k?0:12.f/n),dy=(k?10.f/n:0);
-  for(int m=0;m<n;m++){
-   float x=k?(u<0?-6:6):m*dx-6,y=k?m*dy-5:(v<0?-5:5);
-   for(int j=0;j<4;j++)for(int t=0;t<4;t++){
-    float f=(j+(t>=2))*.25f,a=x+dx*(t==1||t==2)+u*h*f,b=y+dy*(t==1||t==2)+v*h*f;
-    color(0x171323,(103-35*f-68*(f==1))*strength);
-    glVertex3f(l.x+a*l.c-b*l.t,l.y+a*l.t+b*l.c,.026f);
-   }
-  }
- }
- glEnd();glDepthMask(1);
+static int floors16(Lot l,int i){
+ float core=core15(l.x,l.y);
+ return core<17700&&(kind(i)==1||kind(i)==2)?(URBAN?3+(i*7+s.chapter)%5:core<8500&&i%3?1+i%2:0):0;
 }
 static void neighborhood(){
  plan();int night=s.chapter==5||s.chapter==9;
@@ -47,7 +28,7 @@ static void neighborhood(){
  glEnable(TEX);glBindTexture(TEX,5);glDepthMask(0);glBegin(7);
  for(int j=0;j<16;j++)if(UTS[j].hp>0){color(0x130e09,205);tile(UTS[j].x,UTS[j].y,.026,1.3,.81);}
  color(0x100b06,231);
- if(s.chapter==4){tile(7,1,.026,1.5,.9);tile(12,2.86,.026,4,2.1);for(int j=0;j<3;j++)tile(10+j*1.5,-2.5,.026,1.4,.8);}
+ if(s.chapter==4){tile(7,1,.026,1.5,.9);for(int j=0;j<3;j++)tile(10+j*1.5,-2.5,.026,1.4,.8);}
  else tile(s.chapter==11?93:7,s.chapter==11?1:-2,.026,1.3,.8);
  glEnd();glDepthMask(1);glDisable(TEX);
  if(URBAN){
@@ -57,7 +38,7 @@ static void neighborhood(){
  for(int i=0;i<100;i++){
   Lot l=lots[i];float x=l.x,y=l.y,f=l.f,d=range(x,y),r=f>0?0:180;
   if(d>84+20*opt[10]||(d>22&&(x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw)<-16))continue;
-  if(opt[10]&&d<87)shade15(l,i);
+
   glPushMatrix();glTranslatef(x,y,0);glRotatef(l.deg,0,0,1);glTranslatef(-x,-y,0);
   glBegin(7);block10(x-5.7,y-4.7,-.53,11.4,9.4,.51,0x4c4237);color(0x362b21,114);tile(x-1,y+1,-.013,7.6,6.1);
   color(0x352c21,94);tile(x-9*f,y-3*f,-.012,2.1,1.6);
@@ -83,13 +64,9 @@ static void neighborhood(){
    }
    glEnd();
   }
-  glEnable(TEX);glBindTexture(TEX,5);glDepthMask(0);glBegin(7);
-  color(0x171420,170);tile(x-2,y+2,-.009,11,8);
-  tile(x-9*f-2,y-3*f,-.009,4.8,2.4);tile(x+1,y+9,-.009,4.8,2.4);
-  glEnd();glDepthMask(1);glDisable(TEX);
   glPushMatrix();glTranslatef(x,y,0);glRotatef(l.deg,0,0,1);glTranslatef(-x,-y,0);
   float core=core15(x,y);
-  int floors=core<17700&&(kind(i)==1||kind(i)==2)?(URBAN?3+(i*7+s.chapter)%5:core<8500&&i%3?1+i%2:0):0;
+  int floors=floors16(l,i);
   if(floors)tower10(x,y,floors);
   if(d<48&&i%3==1&&!kind(i)){
    // Sagging wash line and wind-blown cloth on the sheltered side.

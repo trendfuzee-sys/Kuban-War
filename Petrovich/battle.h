@@ -280,7 +280,11 @@ static void combat(float dt,Goal g,float distance){
     float q=dist(tx-f->x,ty-f->y);
     if(q>.5){
      float u=f->x+(tx-f->x)*dt*1.74/q,v=f->y+(ty-f->y)*dt*1.74/q;
-     if(!solid(u,v)){f->x=u;f->y=v;f->walk+=dt*6;f->face=angle(tx-u,ty-v)*57.29578f;}
+     if(!solid(u,v)){f->x=u;f->y=v;}
+     else if(!solid(f->x,v))f->y=v;
+     else if(!solid(u,f->y))f->x=u;
+     else continue;
+     f->walk+=dt*6;f->face=angle(tx-f->x,ty-f->y)*57.29578f;
     }
    }
    continue;

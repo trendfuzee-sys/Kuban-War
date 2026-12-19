@@ -11,22 +11,57 @@ static void terrainVertex(float x,float y,float z){
 }
 #define glVertex3f terrainVertex
 #include "model15.h"
+static float parking16(float x,float y){
+ int row=(int)((y+200)/80)-2;
+ float d=ab(y-avenue(row,x)),w=laneWidth(row);
+ if(link13(0,row,x)){
+  if(d<=w)return 0;
+  if(roadside(row,x)&&d<w+.24)return .108;
+  if(URBAN&&roadside(row,x)&&d<w+2.42)return .038;
+  if(d<w+1.48)return -.021;
+ }
+ int col=(int)((x+504)/48)-10;
+ if(lane(col)&&link13(1,col,y)&&ab(x-sideStreet(col,y))<3.41)return -.009;
+ return opt[10]?-.14:-.184;
+}
+static void tile(float,float,float,float,float);
 static void model(int i,float x,float y,float z,float heading){
  float base=terrainView&&(x||y)?altitude(x,y):0;
  z+=base;
  if(i==42)i=53;
- if(i==34)i=58;
- B *p=meshes[i];int smooth=i>=53&&i<75,bytes=smooth?40:24;
- int count=cnt[i];
- if(((i>=43&&i<=46)||i>=75)&&range(x,y)>30+opt[10]*6)p=outside15(i,p,&count);
- ensure(i);
- if((x||y)&&(i==53||i==54||i==55||i==58||(i==56&&s.chapter==4)||i==59||i==67)&&range(x,y)<33&&opt[10]){
-  float shadow[]={1,0,0,0, 0,1,0,0, -cs(.24+(s.chapter-4)*.076),-sn(.24+(s.chapter-4)*.076),0,0, 0,0,base+(i==59||i==67?-.007f:.023f),1};
-  glPushMatrix();glMultMatrixf(shadow);glTranslatef(x,y,0);glRotatef(heading,0,0,1);
-  glEnableClientState(32884);glVertexPointer(3,5126,40,p);
-  color(0x17121b,i==59||i==67?71:s.chapter>=10?60:114);glDrawArrays(4,0,cnt[i]);glDisableClientState(32884);glPopMatrix();
+ if(i==30)i=91;
+ int car=i==53||i==91||i==92;
+ float sx=0,sy=0;
+ if(car&&terrainView){
+  float t=heading*.017453293f,c=cs(t),q=sn(t),a=i==53?1.37:2.24,b=i==53?.936:.997;
+  base=sx=sy=0;
+  if(!casting){
+   glDepthMask(0);glEnable(TEX);glBindTexture(TEX,5);glBegin(7);
+   color(0x15121a,shadowReady?110:192);tile(x,y,parking16(x,y)+.018,a*1.63,b*1.45);
+  }
+  for(int j=-1;j<=1;j+=2)for(int k=-1;k<=1;k+=2){
+   float X=x+j*a*c-k*b*q,Y=y+j*a*q+k*b*c;
+   float ground=parking16(X,Y),h=altitude(X,Y)+ground;
+   if(!casting){color(0x090909,207);tile(X,Y,ground+.016,.52,.32);}
+   base+=h*.25;sx+=j*h/(4*a);sy+=k*h/(4*b);
+  }
+  if(!casting){glEnd();glDisable(TEX);glDepthMask(1);}
+  z=base;
  }
+ if(i==34)i=58;
+ B *p=meshes[i];int smooth=(i>=53&&i<75)||i>=91,bytes=smooth?40:24;
+ int count=cnt[i];
+ if(((i>=43&&i<=46)||(i>=75&&i<91))&&range(x,y)>30+opt[10]*6)p=outside15(i,p,&count);
  glPushMatrix();glTranslatef(x,y,z);glRotatef(heading,0,0,1);
+ if(car){
+  float slope[]={1,0,sx,0,0,1,sy,0,0,0,1,0,0,0,0,1};
+  glMultMatrixf(slope);
+ }
+ if(casting){
+  glEnableClientState(32884);glVertexPointer(3,5126,bytes,p);glDrawArrays(4,0,count);
+  glDisableClientState(32884);glPopMatrix();return;
+ }
+ ensure(i);
  if(i>=47&&i<=49)glRotatef((i==49?3:.82)*sn(s.clock*1.5+x*.34+y*.13),1,0,0);
  int detailed=(i==0||i==1||i==2||i==6||i==9||(i>=26&&i<=31)||i==42);
  if(detailed)ensure(i);
@@ -38,7 +73,7 @@ static void model(int i,float x,float y,float z,float heading){
  glEnableClientState(32884);glEnableClientState(32886);
  if(smooth){glEnableClientState(32885);glNormalPointer(5126,40,p+28);}
  glVertexPointer(3,5126,bytes,p);glColorPointer(4,5121,bytes,p+(smooth?24:20));
- if(detailed||i>=43)surface(smooth?(i==53?4:3):i==29||i==9?2:0);
+ if(detailed||i>=43)surface(smooth?(car?4:3):i==29||i==9?2:0);
  glDrawArrays(4,0,count);if(smooth)glDisableClientState(32885);if(detailed||i>=43)surface(-1);glDisableClientState(32884);glDisableClientState(32886);glDisableClientState(32888);glDisable(TEX);glPopMatrix();
 }
 static void rect(float a,float b,float w,float h,U c,int alpha){
@@ -155,11 +190,15 @@ static void spray(float yaw){
  glEnd();glDepthMask(1);
 }
 #include "fx12.h"
+static int foeModel16(int i){
+ int r=BTL.ai[i].role;
+ return r==REBEL?54:s.chapter>=9||r==CALLER||r==CAPTAIN?57:r==GUARD||r==GUNNER?55:56;
+}
 static void characters(void){
  impactFX();for(int i=0;i<16;i++){
   Unit f=UTS[i];
   if(range(f.x,f.y)<.53f)continue;
-  int r=BTL.ai[i].role,index=r==REBEL?54:s.chapter>=9||r==CALLER||r==CAPTAIN?57:r==GUARD||r==GUNNER?55:56;
+  int index=foeModel16(i);
   if(f.hp<=0){
    if(s.fall[i]<=0)continue;
    float t=cap(s.fall[i]*1.7,0,1);
@@ -170,15 +209,6 @@ static void characters(void){
    continue;
   }
   stride11=f.stun>0?0:1;step11=f.walk*.85;flinch11=cap(f.stun*2,0,1);
-  if(opt[10]&&range(f.x,f.y)<38){
-   const float projection[]={1,0,0,0, 0,1,0,0, -cs(.24+(s.chapter-4)*.076),-sn(.24+(s.chapter-4)*.076),0,0, 0,0,.026f,1};
-   glPushMatrix();glTranslatef(0,0,altitude(f.x,f.y));glMultMatrixf(projection);glTranslatef(f.x,f.y,0);glRotatef(f.face,0,0,1);
-   float k=sizeOfFoe(BTL.ai[i].role),scl[]={k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1};glMultMatrixf(scl);
-   glEnableClientState(32884);glVertexPointer(3,5126,40,meshes[index]);
-   color(0x141418,s.chapter>=10?58:123);glDrawArrays(4,0,cnt[index]);glDisableClientState(32884);glPopMatrix();
-  }
-  color(0x06121e,104);glBegin(6);glVertex3f(f.x,f.y,.028);
-  for(int j=0;j<=16;j++){float a=j*.3927f;glVertex3f(f.x-.34+.72*cs(a),f.y+.35*sn(a),.028);}glEnd();
   fighter(i,index);stride11=0;flinch11=0;step11=gameTime;
   if(!PET&&f.wait>1.55&&i<16&&range(f.x,f.y)<11){
    glBegin(1);color(0xffc146,200);glVertex3f(f.x,f.y,1.35);glVertex3f(s.x+.5,s.y+.25,1.3);glEnd();
@@ -187,6 +217,7 @@ static void characters(void){
 }
 #include "district.h"
 #include "atmosphere.h"
+#include "shade16.h"
 static void world(int width,int height){
  int mist=s.chapter>=10,night=s.chapter==5||s.chapter==9;
  glClearColor(.01,.02,.025,1);glClear(16640);flat();
@@ -200,6 +231,7 @@ static void world(int width,int height){
  glRotatef(page==1?m.roll:0,1,0,0);glRotatef(pi*57.29578,0,1,0);glRotatef(-ya*57.29578,0,0,1);float shift=page==1?m.cy:0;
  sky13(night,mist);terrainView=page&&PET;if(terrainView)plan();glEnable(DEP);glEnable(FOG);
  glTranslatef(page?-s.x+sn(ya)*shift:opt[8]?.22*sn(gameTime*.26):0,page?-s.y-cs(ya)*shift:opt[8]?.21*parX:0,page?-s.z-altitude(s.x,s.y)-(page==1?m.cz:0):-1.6f);
+ shadowPass(width,height);
  if(!page){
   model(26,0,0,0,0);model(27,0,0,0,0);model(28,0,0,0,0);
   model(30,9.5,-1.1,0,32);
@@ -217,6 +249,7 @@ static void world(int width,int height){
   characters();
   if(mist)spray(ya);climate(ya);
  }
+ if(shadowReady){activate(shader);set4(uShadow,0,0,0,0);activate(0);}
  fireFX(ya);terrainView=0;glPopMatrix();glDisable(FOG);
  if(page==1&&(!PET||ARMED)){
   glClear(256);glPushMatrix();
