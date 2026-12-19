@@ -1,0 +1,205 @@
+typedef unsigned int U;typedef unsigned char B;typedef long long L;typedef void* H;typedef unsigned short W;
+#define GL(n,...) extern void gl##n(__VA_ARGS__)
+GL(CopyTexImage2D,U,int,U,int,int,int,int,int);GL(DepthMask,B);GL(MultMatrixf,const float*);GL(Begin,U);GL(End,void);GL(Color4ub,B,B,B,B);GL(Vertex3f,float,float,float);GL(TexCoord2f,float,float);GL(Enable,U);GL(Disable,U);GL(MatrixMode,U);GL(LoadIdentity,void);GL(Frustum,double,double,double,double,double,double);GL(Ortho,double,double,double,double,double,double);GL(Rotatef,float,float,float,float);GL(Translatef,float,float,float);GL(PushMatrix,void);GL(PopMatrix,void);GL(Clear,U);GL(ClearColor,float,float,float,float);GL(Viewport,int,int,int,int);GL(BlendFunc,U,U);GL(BindTexture,U,U);GL(TexParameteri,U,U,int);GL(TexImage2D,U,int,int,int,int,int,U,U,const void*);GL(PixelStorei,U,int);GL(DrawArrays,U,int,int);GL(Fogfv,U,const float*);GL(Fogf,U,float);GL(Fogi,U,int);GL(EnableClientState,U);GL(DisableClientState,U);GL(VertexPointer,int,U,int,H);GL(ColorPointer,int,U,int,H);GL(TexCoordPointer,int,U,int,H);
+extern B assets[];
+#ifdef _WIN32
+extern int PlaySoundW(H,H,U),waveOutOpen(H,U,H,L,L,U),waveOutPrepareHeader(H,H,U),waveOutWrite(H,H,U),waveOutReset(H),waveOutUnprepareHeader(H,H,U),waveOutClose(H);
+static H music;static struct {H buf;U size,recorded;L user;U flags,loops;L next,res;} wh;
+#endif
+static int opt[21]={1,5,3,4,0,1,1,0,1,1,2,2,4,1,3,3,3,3,3,3,0};
+static const int defaults[21]={1,5,3,4,0,1,1,0,1,1,2,2,4,1,3,3,3,3,3,3,0};
+static B *widths[2];
+static B *snd[29],*meshes[53],*hd[53]; static int cnt[53],loaded[53],song=-1;
+static void sound(int i){
+#ifdef _WIN32
+ if(opt[6])PlaySoundW(snd[i],0,5);
+#endif
+}
+static void play(int i){
+ if(song==i)return;song=i;
+#ifdef _WIN32
+ if(music){waveOutReset(music);waveOutUnprepareHeader(music,&wh,sizeof wh);waveOutClose(music);music=0;}
+ if(i<0)return; B *p=snd[i],*w=p+12,*end=p+8+*(U*)(p+4),*fmt=0;
+ while(w+8<end){U len=*(U*)(w+4);if(*(U*)w==0x20746d66)fmt=w+8;
+ if(*(U*)w==0x61746164&&fmt){wh.buf=w+8;wh.size=len;wh.flags=12;wh.loops=0xffffffff;
+ if(!waveOutOpen(&music,~0u,fmt,0,0,0)&&!waveOutPrepareHeader(music,&wh,sizeof wh))waveOutWrite(music,&wh,sizeof wh);break;}w+=8+len+(len%2);}
+#endif
+}
+#define TEX 3553
+#define DEP 2929
+#define FOG 2912
+static void texture(int id,int width,int h,int fmt,B*p,int mip){
+ glBindTexture(TEX,id);glTexParameteri(TEX,10241,mip?9987:9729);glTexParameteri(TEX,10240,9729);
+ if(id>=3&&id<=10){glTexParameteri(TEX,10242,33071);glTexParameteri(TEX,10243,33071);}
+ for(int j=0;width;width/=2,h/=2,j++){glTexImage2D(TEX,j,fmt,width,h,0,fmt,5121,p);if(!mip)break;p+=width*h*(fmt==6407?3:1);}
+}
+static void ensure(int i){if(hd[i]&&!loaded[i]){texture(11+i,4096,4096,6407,hd[i],1);loaded[i]=1;}}
+static void setupSurface();
+static void init(){
+ setupSurface();
+ B*p=assets;for(int i=0;i<43;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*24;}
+ glPixelStorei(3317,1);texture(1,1024,1024,6409,p,1);p+=1398101;texture(2,512,512,6406,p,0);p+=262144;
+ for(int i=0;i<9;i++){U n=*(U*)p;p+=4;snd[i]=p;p+=n;}
+ for(int j=0;j<6;j++){texture(3+j,256,256,6408,p,0);p+=262144;}
+ texture(9,1024,1024,6407,p,0);p+=3145728;texture(10,4096,1024,6406,p,0);p+=4194304;
+ p+=35; int ids[]={0,1,2,6,9,26,27,28,29,30,31,42};
+ for(int i=0;i<12;i++){hd[ids[i]]=p;p+=67108863;}
+ for(int i=9;i<17;i++){U n=*(U*)p;p+=4;snd[i]=p;p+=n;}
+ for(int i=43;i<53;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*24;}
+ for(int i=0;i<2;i++){widths[i]=p;p+=256;texture(80+i,1024,1024,6406,p,0);p+=1048576;}
+ for(int j=0;j<2;j++){texture(82+j,2048,1024,6406,p,0);p+=2097152;}
+ for(int j=17;j<29;j++){U size=*(U*)p;p+=4;snd[j]=p;p+=size;}
+ glBlendFunc(770,771);glEnable(3042);
+}
+float sn(float a){float x;__asm__("fsin":"=t"(x):"0"(a));return x;}
+float cs(float a){return sn(a+1.57079633f);}
+float angle(float a,float b){float v;__asm__("fpatan":"=t"(v):"0"(a),"u"(b):"st(1)");return v;}
+float cap(float a,float l,float r){return a<l?l:a>r?r:a;}
+float ab(float a){return a<0?-a:a;}
+float dist(float a,float b){return __builtin_sqrtf(a*a+b*b);}
+static float gameTime,notice,bob,blast[6],change;static int page,focus,ads,running=1,diff=1,info,hideHUD;
+static B key[256],tap[256];
+typedef struct{float x,y,hp,wait,walk,stun,face;} Unit;
+typedef struct{
+ float x,y,z,yaw,pitch,vz,hp,mana,energy,cool[3],reload,cd,hurt,hit,hold,progress[3],clock,waveAt,flash;
+ int chapter,stage,ammo,kills,kits,raised,found,posts,mag[6],fort,essence,wave,pending,level,aspect,reinforced;
+ Unit u[36];int pistol,spare,oldtown;float fall[36];int route,scene;float nx,ny,warm; B used[100];
+} State;
+static State s,empty;static int mReset;
+#define UTS s.u
+#define ICE (s.chapter==7)
+#define CAMP (s.chapter==8)
+#define URBAN (s.chapter==6||s.chapter==9)
+#define EST 0
+float px(int i){return 11+14*i;}float py(int i){return i%2?-4:4;}float ax(int i){return 18+i*20;}float ay(int i){return 0;}
+float range(float a,float b){return dist(s.x-a,s.y-b);}
+int clearAt(float a,float b,float r){for(int j=0;j<16;j++)if(UTS[j].hp>0&&dist(UTS[j].x-a,UTS[j].y-b)<r)return 0;return 1;}
+static const W *caption(int i){return i==1?L"Сохранено":i==2?L"Контрольная точка":i==3?L"Ошибка записи":i==4?L"Сохранение не найдено":L"Прогресс восстановлен";}
+static void hint(int i){info=i;notice=2;}
+typedef struct{U version,sum;State state;}Save;
+static Save file;
+static U hash(State *st){U h=2166136261u;for(U i=0;i<sizeof(State);i++)h=(h^((B*)st)[i])*16777619;return h;}
+#ifdef _WIN32
+extern H CreateFileW(const W*,U,U,H,U,U,H);
+extern int ReadFile(H,H,U,U*,H),WriteFile(H,H,U,U*,H),CloseHandle(H),MoveFileExW(const W*,const W*,U);
+static const W *path(int i){return i?L"KubanQuick07.sav":L"KubanAuto07.sav";}
+#else
+static Save slots[2];
+#endif
+static void save(int i){
+ file.version=7;file.state=s;file.sum=hash(&s);
+#ifdef _WIN32
+ H f=CreateFileW(L"Kuban07.tmp",0x40000000,0,0,2,128,0);U n=0;if(f==(H)-1){hint(3);return;}
+ int ok=WriteFile(f,&file,sizeof file,&n,0);CloseHandle(f);
+ if(!ok||n!=sizeof file||!MoveFileExW(L"Kuban07.tmp",path(i),9)){hint(3);return;}
+#else
+ slots[i]=file;
+#endif
+ hint(i?1:2);
+}
+static void load(int i){
+#ifdef _WIN32
+ H f=CreateFileW(path(i),0x80000000u,1,0,3,128,0);U n=0;if(f==(H)-1){hint(4);return;}
+ int ok=ReadFile(f,&file,sizeof file,&n,0);CloseHandle(f);if(!ok||n!=sizeof file){hint(4);return;}
+#else
+ file=slots[i];
+#endif
+ State*p=&file.state;
+ if(file.version!=7||file.sum!=hash(p)||p->chapter<4||p->chapter>11||p->stage<0||p->stage>3||p->scene<0||p->scene>16||p->hp<=0){hint(4);return;}
+ s=*p;mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
+}
+static int solid(float,float),clearLine(float,float);
+#include "journey.h"
+#include "open.h"
+#include "motion.h"
+#include "ui_control.h"
+#include "ambience.h"
+static void shoot(){
+ float dx=cs(s.yaw),dy=sn(s.yaw),near=120;int target=-1,head=0;
+ for(int i=0;i<16;i++)if(UTS[i].hp>0){
+ float a=UTS[i].x-s.x,b=UTS[i].y-s.y,d=a*dx+b*dy,h=s.z+d*sn(s.pitch)/cs(s.pitch);
+ if(d>0&&d<near&&ab(a*dy-b*dx)<.44&&h>0&&h<1.92&&clearLine(UTS[i].x,UTS[i].y)){target=i;near=d;head=h>1.46;}}
+ if(target>=0){s.hit=.15;UTS[target].hp-=head?160:s.pistol?65:42;}
+ s.ammo--;s.cd=s.pistol?.24:.125;s.pitch+=(ads?.003:.006)*(s.pistol?2.3:1);sound(0);
+}
+static void update(float dt){
+ gameTime+=dt;notice-=dt;
+ int before=sel,oldpage=page;
+ parX=blend(parX,cap((mx-640)/640.f,-1,1),5,dt);parY=blend(parY,cap((my-360)/360.f,-1,1),5,dt);
+ if(mReset)resetView();
+ if(uiInput(dt)){
+  if(oldpage!=1&&(tap[1]||tap[13]||tap[27]))sound(18);
+  else if(oldpage!=1&&before!=sel)sound(17);
+  return;
+ }
+ plan();if(key[9]||key['I'])return;
+ if(tap[116])save(1);
+ change-=dt;s.clock+=dt;s.cd-=dt;s.hurt-=dt;s.hit-=dt;s.cool[0]-=dt;
+ for(int i=0;i<16;i++)if(UTS[i].hp>0)s.fall[i]=0;else if(UTS[i].x)s.fall[i]+=dt;
+ if(ARMED&&tap['F']&&change<=0){s.pistol=!s.pistol;change=.35;s.reload=0;}
+ locomotion(dt);
+ if(tap['H']&&s.hp<130&&s.kits){s.kits--;s.hp=cap(s.hp+70,0,130);sound(4);}
+ if(ARMED){
+ if(s.reload>0){s.reload-=dt;if(s.reload<=0){int n=12-s.ammo;if(n>s.spare)n=s.spare;s.ammo+=n;s.spare-=n;}}
+ else if((tap['R']||(!s.ammo&&key[1]&&!blockFire))&&s.ammo<12&&s.spare){s.reload=1.33;sound(2);}
+ else if(!blockFire&&key[1]&&s.ammo&&s.cd<=0&&change<.12)shoot();}
+ survival(dt);
+}
+static int ox,oy;
+#include "surface.h"
+#include "render.h"
+#include "ui_draw.h"
+static void draw(int w,int h){
+ int vw=w,vh=h;if(w*9>h*16)vw=h*16/9;else vh=w*9/16;
+ ox=(w-vw)/2;oy=(h-vh)/2;glViewport(ox,oy,vw,vh);
+ if(mReset)resetView();
+ syncUI();play(!opt[5]?-1:page==0?8:s.chapter+5);world(vw,vh);
+ if(opt[3]!=4)rect(0,0,1280,720,opt[3]>4?0xfff4dd:0,ab(opt[3]-4)*15);
+ interface();
+}
+#ifdef _WIN32
+typedef struct {int x,y;} Pt;
+typedef struct {U style;L (*proc)(H,U,L,L);int c1,c2;H instance,icon,cursor,bg;const W *menu,*name;} Class;
+extern H GetModuleHandleW(H),CreateWindowExW(U,const W*,const W*,U,int,int,int,int,H,H,H,H),GetDC(H),wglCreateContext(H),GetForegroundWindow(void),LoadCursorW(H,H);
+extern void Sleep(U),ExitProcess(U);
+extern int GetSystemMetrics(int),RegisterClassW(Class*),ChoosePixelFormat(H,H),SetPixelFormat(H,int,H),wglMakeCurrent(H,H),SwapBuffers(H),PeekMessageW(H,H,U,U,U),TranslateMessage(H),GetCursorPos(Pt*),ClientToScreen(H,Pt*),SetCursorPos(int,int),ShowCursor(int),GetClientRect(H,H),QueryPerformanceCounter(L*),QueryPerformanceFrequency(L*),MessageBoxW(H,const W*,const W*,U),SetProcessDPIAware(void);
+extern short GetAsyncKeyState(int);
+extern L DefWindowProcW(H,U,L,L),DispatchMessageW(H);
+static L proc(H wnd,U msg,L a,L b){if(msg==16||msg==2){running=0;return 0;}return DefWindowProcW(wnd,msg,a,b);}
+static void fail(void){MessageBoxW(0,L"Не удалось открыть окно OpenGL. Проверьте драйвер видеокарты.",L"Kuban War",16);ExitProcess(1);}
+extern int SetWindowLongW(H,int,int),SetWindowPos(H,H,int,int,int,int,U);
+void start(void){
+ SetProcessDPIAware();H inst=GetModuleHandleW(0);
+ Class wc={32,proc,0,0,inst,0,LoadCursorW(0,(H)32512),0,0,L"KubanNative"};
+ if(!RegisterClassW(&wc))fail();
+ int sw=GetSystemMetrics(0),sh=GetSystemMetrics(1),w=sw>1450?1440:sw-60;if(w*9/16>sh-112)w=(sh-112)*16/9;int h=w*9/16;
+ H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 0.9",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
+ if(!win)fail();
+ H dc=GetDC(win);B fmt[40]={40,0,1,0,37,0,0,0,0,32,[23]=24};int id=ChoosePixelFormat(dc,fmt);
+ if(!id||!SetPixelFormat(dc,id,fmt)||!wglMakeCurrent(dc,wglCreateContext(dc)))fail();
+ init();prefs(0);int full=0,ww=w,hh=h;L now,last,freq,msg[8];QueryPerformanceFrequency(&freq);QueryPerformanceCounter(&last);
+ while(running){
+ while(PeekMessageW(msg,0,0,0,1)){TranslateMessage(msg);DispatchMessageW(msg);}
+ if(!running)break;
+ QueryPerformanceCounter(&now);float dt=cap((double)(now-last)/freq,.0001,.06);last=now;
+ if(full!=opt[4]){
+  full=opt[4];SetWindowLongW(win,-16,full?0x90000000:0x10ca0000);
+  SetWindowPos(win,0,full?0:(sw-ww)/2,full?0:(sh-hh)/2-12,full?sw:ww+16,full?sh:hh+39,0x24);
+ }
+ int r[4];GetClientRect(win,r);w=r[2];h=r[3];
+ if(GetForegroundWindow()!=win||!w||!h){if(focus){ShowCursor(1);focus=0;}if(page==1)page=2;Sleep(60);continue;}
+ for(int j=0;j<256;j++){B down=GetAsyncKeyState(j)<0;tap[j]=down&&!key[j];key[j]=down;}
+ Pt center={w/2,h/2},m;ClientToScreen(win,&center);GetCursorPos(&m);
+ int vw=w,vh=h;if(w*9>h*16)vw=h*16/9;else vh=w*9/16;
+ int newx=(m.x-center.x)*1280/(vw?vw:1)+640,newy=(m.y-center.y)*720/(vh?vh:1)+360;
+ moved=mx!=newx||my!=newy;mx=newx;my=newy;
+ if(page==1){if(focus&&!key[9]&&!key[73]){float rate=(key[2]?.0011f:.0021f)*(.25f+.15f*opt[1]);s.yaw-=(m.x-center.x)*rate;s.pitch=cap(s.pitch-(m.y-center.y)*rate*(opt[7]?-1:1),-1.23,1.23);}
+ else if(!focus){ShowCursor(0);focus=1;}SetCursorPos(center.x,center.y);}
+ else if(focus){ShowCursor(1);focus=0;}
+ update(dt);stream();draw(w,h);SwapBuffers(dc);Sleep(2);
+ }
+ if(focus)ShowCursor(1);ExitProcess(0);
+}
+#else
+#include "test.h"
+#endif

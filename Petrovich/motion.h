@@ -1,0 +1,76 @@
+typedef struct {
+ float vx,vy,duck,air,landing,lv,pace,yaw,twist,lean,breathe,exhaust,cy,cz,roll,aim,reach,inspect,wall,rush,inside,exposure,life,stam,hurt;
+ int chapter,step;
+} Body;
+static Body m,idle;
+static float blend(float v,float target,float f,float dt){
+ float t=f*dt;
+ return target+(v-target)/(1+t+t*t*(.5f+t*.16667f));
+}
+static int indoors(){
+ for(int i=0;i<100;i++)if(ab(s.x-lots[i].x)<5.9&&ab(s.y-lots[i].y)<4.9)return 1;
+ return 0;
+}
+static float rain,wet,bolt,parX,parY;
+static void resetView(){
+ m=idle;m.life=s.hp;m.stam=s.energy;m.yaw=s.yaw;rain=wet=s.chapter>=9?.64:s.chapter==5?.34:0;bolt=0;bob=0;mReset=0;
+}
+static float normalLens(){
+ float f=(75+5*opt[2]+5*m.rush*.25f*opt[19])*.008726646f;
+ return 640*cs(f)/sn(f);
+}
+static void locomotion(float dt){
+ float a=key['W']-key['S'],b=key['A']-key['D'],co=cs(s.yaw),si=sn(s.yaw);
+ ads=key[2]&&ARMED;int crouch=key[17],sprint=key[16]&&s.energy>1&&a>0&&!ads&&!crouch;
+ if(m.chapter!=s.chapter){m=idle;m.chapter=s.chapter;m.life=s.hp;m.stam=s.energy;m.yaw=s.yaw;m.air=cap(s.z-1.62,0,1.1);m.duck=cap((1.62-s.z)/.55,0,1);}
+ float speed=(crouch?1.85:ads?2.45:sprint?7:a<0?3.7:4.3)/(a&&b?1.414214:1);
+ float ax=(a*co-b*si)*speed,ay=(a*si+b*co)*speed;
+ float dx=s.x,dy=s.y;
+ int count=(int)(dt*180)+1;float h=dt/count;
+ for(int k=0;k<count;k++){
+  float f=m.air>.02?7:19;
+  m.vx=blend(m.vx,ax,f,h);m.vy=blend(m.vy,ay,f,h);
+  float x=cap(s.x+m.vx*h,-192,288),y=cap(s.y+m.vy*h,-200,200);
+  if(!solid(x,s.y))s.x=x;else m.vx=0;
+  if(!solid(s.x,y))s.y=y;else m.vy=0;
+  m.duck=blend(m.duck,crouch?1:0,10,h);
+  if(!k&&tap[32]&&m.air==0&&!crouch){s.vz=4;m.lv=-1.05;}
+  s.vz-=11*h;m.air+=s.vz*h;
+  if(m.air<=0){if(s.vz<-1){m.lv+=s.vz*.79f;if(s.cd<-.26)sound(28);}m.air=0;s.vz=0;}
+  m.lv+=(-165*m.landing-18*m.lv)*h;m.landing+=m.lv*h;
+ }
+ float travel=dist(dx-s.x,dy-s.y),v=travel/dt;
+ s.energy=cap(s.energy+dt*(sprint&&v>2?-17:11),0,100);
+ m.aim=blend(m.aim,ads,17,dt);m.rush=blend(m.rush,sprint&&v>4,6,dt);
+ m.lean=blend(m.lean,(-si*m.vx+co*m.vy)/5,9,dt);
+ m.twist=blend(m.twist,cap((s.yaw-m.yaw)/dt,-3,3),13,dt);m.yaw=s.yaw;
+ m.pace=blend(m.pace,m.air>.02?0:cap(v/4.3,0,1.35),12,dt);
+ m.inside=indoors();m.exposure=blend(m.exposure,m.inside,2.4,dt);
+ if(!m.air){
+  bob+=travel*(crouch?2.75:sprint?1.66:2.08);
+  int foot=(int)(bob/3.141593f);
+  if(foot!=m.step&&s.cd<-.26&&s.reload<=0){
+   float rx=ab(s.x-48*(int)((s.x+504)/48)+480),ry=ab(s.y-80*(int)((s.y+440)/80)+400);
+   sound(19+(m.inside?4:rx<3.8||ry<5?0:2)+(foot&1));
+  }m.step=foot;
+ }
+ if(tap['E'])useLot(1);
+ if(tap['E']||tap['H'])m.reach=1;
+ if(tap['V']&&ARMED)m.inspect=1;
+ m.reach=cap(m.reach-dt*2.35,0,1);m.inspect=cap(m.inspect-dt*.72,0,1);
+ if(ads||key[1]||s.reload>0)m.inspect=0;
+ m.wall=blend(m.wall,solid(s.x+.67*co,s.y+.67*si),13,dt);
+ m.exhaust=blend(m.exhaust,1-s.energy*.01,2,dt);
+ m.breathe+=dt*(1.9+3.4*m.exhaust);
+ float p=m.pace*(1-.82*m.aim)*opt[14]*.25;
+ m.cy=(.021*sn(bob)*p+.034*m.duck*opt[15]*.25);
+ m.cz=-.024*cs(2*bob)*p+(.004+.012*m.exhaust)*sn(m.breathe)*opt[17]*.25+
+     m.landing*opt[16]*.25-.03*sn(m.reach*3.14159)*opt[18]*.25;
+ m.roll=(m.lean*1.52+.24*m.twist)*opt[15]*.25+.34*sn(bob)*p+s.hurt*4*opt[18]*.25*(s.hurt>0);
+ s.z=1.62-.55*m.duck+m.air;
+ m.life=blend(m.life,s.hp,9,dt);m.stam=blend(m.stam,s.energy,12,dt);
+ float target=s.chapter>=9?.64+.35*sn(s.clock*.08):s.chapter==5?.34+.28*sn(s.clock*.12):0;
+ rain=blend(rain,target,1.2,dt);wet=blend(wet,rain,.29,dt);
+ bolt=cap(bolt-dt*4,0,1);
+ if(s.chapter>=9&&(int)((s.clock+6)/18)!=(int)((s.clock+6-dt)/18)){bolt=1;if(s.cd<-.5)sound(27);}
+}

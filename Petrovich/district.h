@@ -1,0 +1,76 @@
+static void ground(int id,U shade,int streets){
+ surface(streets);ensure(id);glEnable(TEX);glBindTexture(TEX,11+id);glBegin(7);
+ for(int i=-20;i<=26;i++)for(int j=-18;j<=18;j++){
+  float x=i*16,y=j*16;if(range(x,y)>182)continue;
+  color(shade,255);
+  if(streets&&wet>.05){float k=1-.29*wet;glColor4ub((B)(shade>>16)*k,(B)(shade>>8)*k,(B)shade*k,255);}
+  if(!streets)tile(x,y,-.035,8,8);
+  else{
+   if(!(j%5))tile(x,y,0,8,5.1);
+   if(!(i%3))tile(x,y,-.018,3.8,8);
+  }
+ }
+ glEnd();surface(-1);glDisable(TEX);
+}
+static void neighborhood(){
+ plan();int night=s.chapter==5||s.chapter==9;
+ ground(ICE?6:CAMP?2:s.chapter==10?1:0,night?0x393e43:ICE?0xa9ada7:URBAN?0x827561:s.chapter>=10?0x515f67:0x9a8b55,0);
+ ground(26,night?0x404553:s.chapter>=10?0x616d77:0x938776,1);
+ glEnable(TEX);glBindTexture(TEX,5);glDepthMask(0);glBegin(7);
+ for(int j=0;j<16;j++)if(UTS[j].hp>0){color(0x130e09,205);tile(UTS[j].x,UTS[j].y,.026,1.3,.81);}
+ color(0x100b06,231);
+ if(s.chapter==4){tile(7,1,.026,1.5,.9);tile(12,2.86,.026,4,2.1);for(int j=0;j<3;j++)tile(10+j*1.5,-2.5,.026,1.4,.8);}
+ else tile(s.chapter==11?93:7,s.chapter==11?1:-2,.026,1.3,.8);
+ glEnd();glDepthMask(1);glDisable(TEX);
+ if(URBAN){
+  model(28,0,0,0,0);
+  for(int j=-1;j<2;j+=2)for(int k=-1;k<2;k++)model(27,k*163,265*j,0,0);
+ }
+ glBegin(7);
+ for(int j=-2;j<=2;j++)for(int k=-31;k<=47;k++){
+  color(night?0x756f5c:0xc2b59b,255);tile(k*6,j*80,.012,1.55,.058);
+ }
+ glEnd();
+ for(int i=0;i<100;i++){
+  Lot l=lots[i];float x=l.x,y=l.y,f=l.f,d=range(x,y),r=f>0?0:180;
+  if(d>84+20*opt[10]||(d>22&&(x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw)<-16))continue;
+  glBegin(7);color(0x362b21,114);tile(x-1,y+1,-.013,7.6,6.1);
+  color(0x352c21,94);tile(x-9*f,y-3*f,-.012,2.1,1.6);
+  color(0x917456,170);tile(x,(y+(i/20-2)*80)*.5,-.022,1.45,ab(y-(i/20-2)*80)*.5);
+  glEnd();
+  if(d<32+9*opt[10]){
+   glBegin(4);
+   U rng=473*i+1;
+   for(int k=0;k<125+62*opt[10];k++){
+    rng=rng*1664525u+1013904223u;
+    float a=x+(int)(rng%2400)*.01f-12,b=y-f*(5.3f+(rng>>16)%460*.01f);
+    if(ab(a-x)<1.6)continue;
+    float h=.08f+.026f*(rng%10);
+    color(0x483a1d,255);glVertex3f(a-.052,b-.032,-.03);glVertex3f(a+.052,b+.032,-.03);
+    color(0xa58c40,255);glVertex3f(a+.09+.11*sn(s.clock*2+a+b),b-.09,h*cap(range(a,b),.21,1));
+   }
+   glEnd();
+  }
+  glEnable(TEX);glBindTexture(TEX,5);glDepthMask(0);glBegin(7);
+  color(0x171420,170);tile(x-2,y+2,-.009,11,8);
+  tile(x-9*f-2,y-3*f,-.009,4.8,2.4);tile(x+1,y+9,-.009,4.8,2.4);
+  glEnd();glDepthMask(1);glDisable(TEX);
+  model(43+kind(i),x,y,0,r);
+  if(!(s.used[i]&1)){
+   glBegin(7);color(0x432d24,255);quad(x,y-4.9*f,1.25,1.2,0,1.25);
+   color(0x715548,255);for(int k=-3;k<=3;k++)quad(x+k*.33,y-4.915*f,1.25,.154,0,1.2);
+   color(0xe4be76,255);quad(x+.87,y-4.935*f,1,.14,0,.045);glEnd();
+  }
+  model(47+i%2,x-9*f,y-3*f,0,i*71);
+  model(47+(i/3)%2,x+3,y+9,0,i*37);
+  if(d>85)continue;
+  model(52,x-6*f,(i/20-2)*80+6*f,0,-90*f);
+  model(49,x+4,y-6*f,0,i*11);
+  model(49,x-7,y+6*f,0,i*87);
+  if(!(s.used[i]&2)&&d<22)model(5,x,y,0,r);
+  if(beacon(i))model(32,x+2.7,y+2*f,0,r);
+  float a=yardX(i),b=yardY(i);int type=amenity(i);
+  model(type==2?42:50+type,a,b,0,r);
+  if(type==1&&d<55){glEnable(TEX);glDepthMask(0);smoke(s.yaw,a,b,.12,gameTime+i,.45);glDepthMask(1);glDisable(TEX);}
+ }
+}

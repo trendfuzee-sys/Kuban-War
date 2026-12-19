@@ -1,0 +1,214 @@
+/* Fixed-function OpenGL path. Coordinates: X along street, Y left, Z up.
+   Interleaved packed mesh vertex: XYZ, UV, rgba8. */
+#define WHITE 0xf6f5eb
+#define GOLD 0xffb05c
+#define GREEN 0x65f4ff
+#define DARK 0x07121a
+static float opacity=1;static void color(U c,int a){a*=opacity;glColor4ub((B)(c>>16),(B)(c>>8),(B)c,(B)a);}
+static void model(int i,float x,float y,float z,float heading){
+ B *p=meshes[i];
+ ensure(i);
+ glPushMatrix();glTranslatef(x,y,z);glRotatef(heading,0,0,1);
+ if(i>=47&&i<=49)glRotatef((i==49?3:.82)*sn(s.clock*1.5+x*.34+y*.13),1,0,0);
+ int detailed=(i==0||i==1||i==2||i==6||i==9||(i>=26&&i<=31)||i==42);
+ if(detailed)ensure(i);
+ if(detailed||i<10||i==32||i==33||i>=43){
+  glEnable(TEX);glBindTexture(TEX,detailed?11+i:1);
+  glEnableClientState(32888);glTexCoordPointer(2,5126,24,p+12);
+ }
+ glEnableClientState(32884);glEnableClientState(32886);
+ glVertexPointer(3,5126,24,p);glColorPointer(4,5121,24,p+20);
+ if(detailed||i>=43)surface(i==29||i==9?2:0);
+ glDrawArrays(4,0,cnt[i]);if(detailed||i>=43)surface(-1);glDisableClientState(32884);glDisableClientState(32886);glDisableClientState(32888);glDisable(TEX);glPopMatrix();
+}
+static void rect(float a,float b,float w,float h,U c,int alpha){
+ color(c,alpha);glBegin(7);glVertex3f(a,b,0);glVertex3f(a+w,b,0);glVertex3f(a+w,b+h,0);glVertex3f(a,b+h,0);glEnd();
+}
+static void label(float a,float b,float h,U c,const W *str){
+ glEnable(TEX);glBindTexture(TEX,2);color(c,255);glBegin(7);
+ for(;*str;str++){
+  int ch=*str;
+  if(ch>=1040&&ch<=1103)ch-=848;
+  else if(ch==1105)ch=184;else if(ch==1025)ch=168;
+  else if(ch==8212||ch==8211)ch=45;else if(ch==8230)ch=133;
+  else if(ch==171||ch==187)ch=34;else if(ch>255)ch=63;
+  float l=(ch%16)/16.f,t=(ch/16)/16.f,r=l+.0625f,v=t+.0625f;
+  glTexCoord2f(l,t);glVertex3f(a,b,0);glTexCoord2f(r,t);glVertex3f(a+h,b,0);
+  glTexCoord2f(r,v);glVertex3f(a+h,b+h,0);glTexCoord2f(l,v);glVertex3f(a,b+h,0);
+  a+=h*(ch==32?.34f:.585f);
+ }glEnd();glDisable(TEX);
+}
+static void num(float a,float b,float h,U c,int n){
+ W buf[12];int i=11;buf[i]=0;if(n<0)n=0;
+ do{buf[--i]='0'+n%10;n/=10;}while(n);label(a,b,h,c,buf+i);
+}
+static void flat(){
+ glDisable(DEP);glDisable(FOG);glMatrixMode(5889);glLoadIdentity();glOrtho(0,1280,720,0,-1,1);glMatrixMode(5888);glLoadIdentity();
+}
+static void mark(float a,float b,float h,U c,const W *txt,float lens){
+ float d=(a-s.x)*cs(s.yaw)+(b-s.y)*sn(s.yaw),side=(a-s.x)*sn(s.yaw)-(b-s.y)*cs(s.yaw),up=h-s.z,front=d*cs(s.pitch)+up*sn(s.pitch);
+ float xx=cap(640+side*lens/(front>.1?front:.1),85,1195),yy=cap(360+(d*sn(s.pitch)-up*cs(s.pitch))*lens/(front>.1?front:.1),122,555);
+ if(front<=0){xx=side>0?1185:85;yy=360;}
+ if(!txt){if(front>0&&(!URBAN||s.hit>0)){rect(xx-11,yy-7,22,4,DARK,255);rect(xx-10,yy-6,20,2,c,255);}return;}
+ if(URBAN&&!PET&&yy<445)yy=445;
+ rect(xx-68,yy-26,141,26,DARK,200);label(xx-67,yy-25,17,c,txt);
+ num(xx+28,yy-25,17,WHITE,(int)range(a,b));rect(xx-3,yy,6,6,c,255);
+}
+static void quad(float x,float y,float z,float a,float b,float h){
+ glTexCoord2f(0,0);glVertex3f(x-a,y-b,z-h);glTexCoord2f(1,0);glVertex3f(x+a,y+b,z-h);
+ glTexCoord2f(1,1);glVertex3f(x+a,y+b,z+h);glTexCoord2f(0,1);glVertex3f(x-a,y-b,z+h);
+}
+static void tile(float x,float y,float z,float a,float b){
+ glTexCoord2f(0,0);glVertex3f(x-a,y-b,z);glTexCoord2f(1,0);glVertex3f(x+a,y-b,z);
+ glTexCoord2f(1,1);glVertex3f(x+a,y+b,z);glTexCoord2f(0,1);glVertex3f(x-a,y+b,z);
+}
+static void screenTex(int id,float top,float bottom,int alpha){
+ glEnable(TEX);glBindTexture(TEX,id);color(WHITE,alpha);glBegin(7);
+ glTexCoord2f(0,0);glVertex3f(0,top,0);glTexCoord2f(1,0);glVertex3f(1280,top,0);
+ glTexCoord2f(1,1);glVertex3f(1280,bottom,0);glTexCoord2f(0,1);glVertex3f(0,bottom,0);
+ glEnd();glDisable(TEX);
+}
+static float phase06(float a){return a-(int)a;}
+static const float fires[5][3]={{9.08,6.20,1.04},{13.58,-6.13,.91},{39.4,6.1,.91},{60.13,-6.23,1.04},{87.42,6.23,.91}};
+static void smoke(float ya,float x,float y,float z,float time,float factor){
+ float a=sn(ya),b=-cs(ya);
+ glBindTexture(TEX,3);glBegin(7);
+ for(int j=25;j>=0;j--){
+  float age=phase06(time*.128f+.03846*j),t=age*age*10+age*4,r=(.88+age*4.4)*factor;
+  float l=.39f+.32*age+.075*cs(17*j);
+  glColor4ub(198*l,183*l,173*l,cap((1-age)*190,0,167));
+  quad(x+(.28*sn(21*j)+t*.29)*factor,y+(.33*cs(8*j)-.11*t)*factor,z+(t+.8)*factor,a*r,b*r,r*.9);
+ }
+ glEnd();
+ glBlendFunc(770,1);glBindTexture(TEX,5);glBegin(7);
+ float glow=(2+.21*cs(time*25)+.12*cs(time*39))*factor;
+ color(0xff5609,145);quad(x,y,z+.38,a*glow,b*glow,glow);
+ color(0xff640c,120);tile(x,y*.7,.044,2.4*factor,2*factor);
+ glEnd();glBindTexture(TEX,4);glBegin(7);
+ for(int j=0;j<20;j++){
+  float age=phase06(time*(1.12+.31*sn(j))+.153*j),size=(.34+.23*cs(j*2.2))*(1-age*.74)*factor;
+  color(j%3==0?0xff880a:0xffe254,(1-age)*255);
+  quad(x+(.61*sn(j*23)+.4*age)*factor,y+.5*cs(j*9)*factor,z+(age*(1.3+.44*sn(j))+.13)*factor,a*size,b*size,size*1.7);
+ }
+ glEnd();glBindTexture(TEX,5);glBegin(7);
+ for(int i=0;i<17;i++){float u=phase06(time*.56+i*.178);
+  color(0xff9f30,245*(1-u));quad(x+sn(i*31)*.72+.75*u,y+cs(19*i)*.79,z+.36+u*3.1,a*.033,b*.033,.09);}
+ glEnd();glBlendFunc(770,771);
+}
+static void fireFX(float ya){
+ glDepthMask(0);glEnable(TEX);
+ if(URBAN)for(int j=0;j<5;j++)smoke(ya,fires[j][0],fires[j][1],fires[j][2],gameTime+3.1*j,1);
+ if(s.chapter==5)smoke(ya,28,-6,.4,gameTime,1.3);
+ for(int i=0;i<6;i++)if(blast[i]>0)smoke(ya,px(i),py(i),.18,gameTime,cap(blast[i],.1,1.3));
+ glDisable(TEX);glDepthMask(1);
+}
+static const W *caption(int k);
+#include "diary.h"
+static void spray(float yaw){
+ float t=gameTime,center=s.chapter==10?46:67;
+ glEnable(TEX);glBindTexture(TEX,3);glDepthMask(0);glBegin(7);
+ for(int j=0;j<20;j++){
+  float u=j*.82f+t*.17f; color(0xb7d3dd,69);
+  quad(center+sn(j*64)*25+sn(u)*4,8*sn(u*.71),1+.8*cs(u),8*sn(yaw),-8*cs(yaw),2.7);
+ }
+ glEnd();glDisable(TEX);
+ glBegin(1);
+ for(int j=0;j<470;j++){
+  float a=t*(1+(j%8)*.04f),b=(j*31%97)*.26f-a*.3f,h=(j*47%71)*.14f-a*6.5f;
+  b-=25*(int)(b/25);h-=10*(int)(h/10);if(h<0)h+=10;if(b<0)b+=25;
+  float x=s.x+b-12,y=s.y+(j*13%79)*.31f-12;
+  color(0xd5e9f1,88);glVertex3f(x,y,h);glVertex3f(x+.023,y+.019,h+.15);
+ }
+ glEnd();glDepthMask(1);
+}
+static void characters(void){
+ for(int i=0;i<36;i++){
+  Unit f=UTS[i];
+  if(range(f.x,f.y)<.53f)continue;
+  int index=((i<16&&s.chapter<10)?10:18);
+  if(f.hp<=0){
+   if(s.fall[i]<=0)continue;
+   float t=cap(s.fall[i]*1.7,0,1);
+   glPushMatrix();glTranslatef(f.x,f.y,.02+.24*t*t);glRotatef(f.face,0,0,1);glRotatef(-88*t*t,0,1,0);
+   model(index,0,0,0,0);glPopMatrix();
+   glEnable(TEX);glBindTexture(TEX,8);color(index==10?0x440d0a:0x154241,209);glBegin(7);
+   float q=cap(s.fall[i]*.32,0,.84);tile(f.x-cs(f.face*.017453)*1.12,f.y-sn(f.face*.017453)*1.12,.032,q,q*.74);glEnd();glDisable(TEX);
+   continue;
+  }
+  index+=(int)f.walk%8;
+  if(range(f.x,f.y)<38){
+   static const float projection[]={1,0,0,0, 0,1,0,0, -.576f,-.985f,0,0, 0,0,.026f,1};
+   glPushMatrix();glMultMatrixf(projection);glTranslatef(f.x,f.y,0);glRotatef(f.face,0,0,1);
+   glEnableClientState(32884);glVertexPointer(3,5126,24,meshes[index]);
+   color(0x141418,s.chapter>=10?58:123);glDrawArrays(4,0,cnt[index]);glDisableClientState(32884);glPopMatrix();
+  }
+  color(0x06121e,104);glBegin(6);glVertex3f(f.x,f.y,.028);
+  for(int j=0;j<=16;j++){float a=j*.3927f;glVertex3f(f.x-.34+.72*cs(a),f.y+.35*sn(a),.028);}glEnd();
+  model(index,f.x,f.y,.02,f.face);
+  if(!PET&&f.wait>1.55&&i<16&&range(f.x,f.y)<11){
+   glBegin(1);color(0xffc146,200);glVertex3f(f.x,f.y,1.35);glVertex3f(s.x+.5,s.y+.25,1.3);glEnd();
+  }
+ }
+}
+#include "district.h"
+#include "atmosphere.h"
+static void world(int width,int height){
+ int mist=s.chapter>=10,night=s.chapter==5||s.chapter==9;
+ glClearColor(.01,.02,.025,1);glClear(16640);flat();
+ float ya=page?s.yaw:(.22f+(opt[8]?.032f*sn(gameTime*.22f)-.061*parX:0)),pi=page?s.pitch:.027f-(opt[8]?.033*parY:0),lens=page?lensNow():670;
+ sky09(ya,pi,lens,night,mist);
+ glEnable(DEP);glEnable(FOG);
+ float fog[]={mist?.41f:night?.14f:.76f,mist?.55f:night?.19f:.73f,mist?.63f:night?.26f:.68f,1};
+ glFogfv(2918,fog);glFogi(2917,2048);glFogf(2914,mist?.043:night?.026:URBAN?.012:.008);
+ glMatrixMode(5889);glLoadIdentity();double w=.025*640/lens,t=w*.5625;glFrustum(-w,w,-t,t,.025,450);
+ glMatrixMode(5888);glLoadIdentity();glRotatef(-90,1,0,0);glRotatef(90,0,0,1);glPushMatrix();
+ glRotatef(page==1?m.roll:0,1,0,0);glRotatef(pi*57.29578,0,1,0);glRotatef(-ya*57.29578,0,0,1);float shift=page==1?m.cy:0;
+ glTranslatef(page?-s.x+sn(ya)*shift:opt[8]?.22*sn(gameTime*.26):0,page?-s.y-cs(ya)*shift:opt[8]?.21*parX:0,page?-s.z-(page==1?m.cz:0):-1.6f);
+ if(!page){
+  model(26,0,0,0,0);model(27,0,0,0,0);model(28,0,0,0,0);
+  model(30,9.5,-1.1,0,32);
+  glDepthMask(0);glEnable(TEX);smoke(ya,13,-6,1,gameTime,1.15);smoke(ya,9,6,1,gameTime,1);glDisable(TEX);glDepthMask(1);
+ }else if(PET)neighborhood();else if(URBAN){
+  model(26,0,0,0,0);model(27,0,0,0,0);model(28,0,0,0,0);
+  glDepthMask(0);glEnable(TEX);glBindTexture(TEX,10);color(0x121825,163);glBegin(7);tile(55,0,.022,64,16);glEnd();glDisable(TEX);glDepthMask(1);
+ }else if(ICE){
+  static const float stretch[]={1.85f,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
+  glPushMatrix();glMultMatrixf(stretch);model(6,0,0,0,0);glPopMatrix();
+ }else model(CAMP?2:s.chapter==10?1:0,0,0,0,0);
+ if(page){
+  if(PET)road();
+  else for(int i=0;i<6;i++)if(s.mag[i])model(3,px(i),py(i),0,0);
+  characters();
+  if(mist)spray(ya);climate(ya);
+ }
+ fireFX(ya);glPopMatrix();glDisable(FOG);
+ if(page==1&&(!PET||ARMED)){
+  glClear(256);glPushMatrix();
+  float handle=opt[18]*.25f,look=sn(3.141593*m.inspect),reach=sn(3.141593*m.reach),damp=(1-m.aim)*handle;
+  glTranslatef(-.055*m.wall,damp*(.012*m.twist-m.cy*.32),-.027*m.rush-.04*m.wall-.08*reach*handle-.36*m.cz*damp);
+  glRotatef(look*26*damp+4*m.lean*damp,1,0,0);glRotatef((look*31+12*m.wall)*damp,0,0,1);
+  float dip=s.reload>0?sn(s.reload*2.36):0;
+  if(change>0)dip+=sn(change*8.98f);
+  if(s.pistol){
+   float k=cap((s.cd-.108f)*7.58,0,1);
+   glPushMatrix();glTranslatef((.34+.04*m.aim)-.052*k,-.139*(1-m.aim),(-.235+.035*m.aim)+.004*sn(bob)*m.pace*damp-.21*dip);
+   glRotatef(5*(1-m.aim),0,0,1);glRotatef(-11*k+30*dip,0,1,0);glRotatef(48*dip,1,0,0);
+   model(29,0,0,0,0);glPopMatrix();
+  }else model(9,(.28f-.01*m.aim)-cap(s.cd,0,.125)*.32f,-.16*(1-m.aim),(-.26+.0564*m.aim)+.005*sn(bob)*m.pace*damp-.26*dip,-dip*25);
+  glPopMatrix();
+ }
+ flat();screenTex(6,0,720,126);
+ if(page){rect(0,0,1280,720,0x0b2333,26*(1-m.exposure)+rain*24);
+ if(m.exposure>.01)rect(0,0,1280,720,0xffdaae,18*m.exposure);
+ if(bolt>0)rect(0,0,1280,720,0xbce9ff,bolt*110);
+ }else{rect(0,0,1280,720,0x061526,72);halo(910,362,360,245,0x7cc9eb,41+12*sn(gameTime));}
+ temporal(width,height);
+ if(night)rect(0,0,1280,720,0x0b1626,92);
+ if(mist)rect(0,0,1280,720,0x102e3b,46);
+ if(page==1&&s.cd>(s.pistol?.18:.067)){
+  float x=ads?640:s.pistol?789:750,y=ads?385:s.pistol?445:443;
+  glEnable(TEX);glBindTexture(TEX,5);glBlendFunc(770,1);glBegin(7);color(0xff9f22,225);
+  glTexCoord2f(0,0);glVertex3f(x-95,y-95,0);glTexCoord2f(1,0);glVertex3f(x+95,y-95,0);
+  glTexCoord2f(1,1);glVertex3f(x+95,y+95,0);glTexCoord2f(0,1);glVertex3f(x-95,y+95,0);glEnd();glBlendFunc(770,771);glDisable(TEX);
+ }
+}

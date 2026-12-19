@@ -1,0 +1,19 @@
+static void storyTest(int route,int snaps){
+ page=0;prevPage=-1;syncUI();sel=1;press(13);if(sub==3){press(40);press(13);}
+ for(int i=0;i<8;i++){
+  assert(page==5&&s.scene==2*i+1&&s.chapter==i+4);
+  if(snaps&&i==0)frame("intro.ppm");
+  press(i==1?(route&1?'1':'2'):i==6?(route&2?'1':'2'):13);
+  assert(page==1);
+  if(snaps&&i==0)frame("danil.ppm");
+  for(int j=0;j<3&&page==1;j++){
+   hitguards();Goal g=goal();s.x=g.x;s.y=g.y;key['E']=1;
+   int t=s.stage;
+   for(int a=0;a<1400&&page==1&&s.stage==t;a++)update(.016);
+   key['E']=0;
+  }
+  assert(page==5&&s.scene==2*i+2);press(13);
+ }
+ assert(page==6&&s.route==route&&people()==8+(route&1)*3+(route&2));
+ press(13);assert(page==0);
+}
