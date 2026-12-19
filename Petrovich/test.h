@@ -15,6 +15,7 @@ static void hitguards(){for(int i=0;i<16;i++)UTS[i].hp=0;}
 #include "testopen.h"
 #include "testui.h"
 #include "test09.h"
+#include "test10.h"
 int main(){
  assets=mmap(0,1169389384,PROT_READ,MAP_PRIVATE,open("data",O_RDONLY),0);
  H d=eglGetDisplay(0),config;int count;
@@ -26,5 +27,5 @@ int main(){
  init();frame("menu.ppm");assert(shader);testUI();walkTest();
  for(int mode=0;mode<5;mode++)for(int k=0;k<4;k++){opt[0]=mode;storyTest(k,mode==1&&k==3);assert(diff==mode);}
  for(int j=4;j<=11;j++){char file[40];sprintf(file,"part%d.ppm",j);departure(j,0);press(j==5||j==10?'1':13);frame(file);save(1);load(1);assert(s.chapter==j);}
- regression09();puts("PASS");return 0;
+ navigation10();regression09();puts("PASS");return 0;
 }

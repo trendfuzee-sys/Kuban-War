@@ -4,10 +4,6 @@
 
 Код стратегии находится в корне репозитория. Все файлы этой версии FPS находятся в каталоге Petrovich.
 
-## Сборка
-
-В Linux x86-64 установите gcc, g++, binutils, xz-utils, Python 3 с numpy, scipy и Pillow, fonts-dejavu-core, libegl1, libgl1 и libgl1-mesa-dri. Из каталога Petrovich выполните `bash sourcebuild.sh`. Затем `bash check.sh` проверяет логику и отрисовку в EGL. Данные в Assets собираются автоматически. Для игры не нужно загружать их вручную.
-
 ## Версия 1.0
 
 [Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-1.0/KubanWar-1.0.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
@@ -24,3 +20,15 @@
 Управление описано в меню. Tab открывает карту, I показывает снаряжение, F5 и F9 сохраняют и загружают игру. Поддерживаются файлы сохранений 0.9. Перед переносом сохраните их копию. Сюжетная цель старого сохранения может измениться.
 
 Версия проверена в Linux через EGL с моделированием ввода. Проверки прохождения перемещают игрока к целям и снимают противников. Подписи Windows нет.
+
+![Квартал, канал, проспект и пристань](districts.jpg)
+
+## Сборка
+
+В Linux x86-64 установите gcc, g++, binutils, xz-utils, Python 3 с numpy, scipy и Pillow, fonts-dejavu-core, libegl1, libgl1 и libgl1-mesa-dri. Из каталога Petrovich выполните `bash sourcebuild.sh`. Затем `bash check.sh` проверяет логику и отрисовку в EGL. Данные в Assets собираются автоматически. Для игры не нужно загружать их вручную.
+
+### Проверка
+
+В Linux команда `bash check.sh` проверяет сюжет, интерфейс, движение и связность районов. Для отдельной проверки дискового кэша в пустом рабочем каталоге соберите `gcc -O3 cachetest.c -o cachetest` и выполните `./cachetest`. Утилита создаёт или заменяет восемь файлов Kuban10-XX.map в текущем каталоге. Требуется 8,59 ГБ свободного места. После этого повторите `bash check.sh` для проверки с дисковым кэшем.
+
+Для следующего релиза измените номер в VERSION и имя EXE в build.py в одном коммите. Сборка запускается на main при изменении Petrovich/VERSION. Релизы FPS получают отдельный тег petrovich-X.Y и не назначаются последним релизом стратегии.
