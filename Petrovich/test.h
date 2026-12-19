@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <sys/mman.h>
+#include <sys/stat.h>
 #include <fcntl.h>
 extern H eglGetDisplay(H),eglCreateContext(H,H,H,H),eglCreatePbufferSurface(H,H,H);
 extern int eglInitialize(H,H,H),eglBindAPI(int),eglChooseConfig(H,int*,H*,int,int*),eglMakeCurrent(H,H,H,H);
@@ -16,8 +17,10 @@ static void hitguards(){for(int i=0;i<16;i++)UTS[i].hp=0;}
 #include "testui.h"
 #include "test09.h"
 #include "test10.h"
+#include "test11.h"
 int main(){
- assets=mmap(0,1169389384,PROT_READ,MAP_PRIVATE,open("data",O_RDONLY),0);
+ int fd=open("data",O_RDONLY);struct stat dataFile;assert(fd>=0&&!fstat(fd,&dataFile));
+ assets=mmap(0,dataFile.st_size,PROT_READ,MAP_PRIVATE,fd,0);assert(assets!=MAP_FAILED);
  H d=eglGetDisplay(0),config;int count;
  if(!eglInitialize(d,0,0)||!eglBindAPI(0x30a2))return 1;
  int attr[]={0x3033,1,0x3040,8,0x3025,24,0x3024,8,0x3023,8,0x3022,8,0x3038};
@@ -27,5 +30,5 @@ int main(){
  init();frame("menu.ppm");assert(shader);testUI();walkTest();
  for(int mode=0;mode<5;mode++)for(int k=0;k<4;k++){opt[0]=mode;storyTest(k,mode==1&&k==3);assert(diff==mode);}
  for(int j=4;j<=11;j++){char file[40];sprintf(file,"part%d.ppm",j);departure(j,0);press(j==5||j==10?'1':13);frame(file);save(1);load(1);assert(s.chapter==j);}
- navigation10();regression09();puts("PASS");return 0;
+ navigation10();regression09();fieldTest();puts("PASS");return 0;
 }

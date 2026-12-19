@@ -1,7 +1,7 @@
 #define PAPER 0xfff4db
 #define INK 0x091519
-#define AMBER 0xffda49
-#define RED 0xff5960
+#define AMBER 0xffbe66
+#define RED 0xf47d60
 #define PALE 0xb9c9c7
 static void txt(float x,float y,float h,U c,const W *str,int bold,float scale){
  glEnable(TEX);glBindTexture(TEX,80+bold);color(c,255);glBegin(7);
@@ -34,10 +34,8 @@ static const W *setting(int i){
 static const W *level(int i){return i==0?L"Прогулка":i==1?L"Обычная":i==2?L"Тяжёлая":i==3?L"Выживание":L"Кошмар";}
 static void focusBar(){
  float y=topRow()+(opt[8]?slide:sel)*rowStep();
- rect(leftRow(),y,rowWidth(),rowStep()-4,0x102931,227);
- rect(leftRow(),y,3,rowStep()-4,GREEN,255);
- rect(leftRow(),y,rowWidth(),1,GREEN,240);rect(leftRow(),y+rowStep()-4,rowWidth(),1,GREEN,240);rect(leftRow()+rowWidth(),y,1,rowStep()-3,GREEN,240);
- grad(leftRow()+5,y,rowWidth()*.77,rowStep()-4,0x1d94aa,65,0,0);
+ grad(leftRow(),y,rowWidth(),rowStep()-4,0xa27d47,144,0,0);
+ rect(leftRow(),y+7,3,rowStep()-18,AMBER,255);
 }
 static const W *extra(int k){
  return k==11?L"Масштаб интерфейса":k==12?L"Непрозрачность интерфейса":k==13?L"Мини-карта":k==14?L"Покачивание при ходьбе":k==15?L"Наклон в поворотах":k==16?L"Прыжки и приземление":k==17?L"Дыхание":k==18?L"Движение рук и реакция на урон":k==19?L"Расширение обзора при беге":L"Размытие при повороте";
@@ -47,7 +45,7 @@ static void settings(){
  title(220,48,33,PAPER,advanced?L"КАМЕРА И ИНТЕРФЕЙС":L"НАСТРОЙКИ");title(815,65,14,GREEN,L"АВТОСОХРАНЕНИЕ");
  rect(220,99,840,1,RED,145);focusBar();
  for(int i=0;i<13;i++){
-  int y=topRow()+rowStep()*i+9,j=i+11*advanced;U c=sel==i?GREEN:PAPER;
+  int y=topRow()+rowStep()*i+9,j=i+11*advanced;U c=sel==i?AMBER:PAPER;
   title(245,y,18,c,i==12?L"Назад":i==11?(advanced?L"Основные настройки":L"Камера и интерфейс"):i==10?(advanced?L"Сбросить настройки":L"Качество окружения"):advanced?extra(j):setting(i));
   if(j>20||i>=11)continue;
   title(660,y,18,c,L"<");title(1010,y,18,c,L">");
@@ -69,7 +67,7 @@ static void helpRow(int j,const W *k,const W *t){
 static void controls(){
  rect(0,0,1280,720,INK,210);rect(123,59,1034,602,INK,240);
  title(176,85,36,PAPER,L"УПРАВЛЕНИЕ");rect(176,136,922,1,PALE,80);
- body(177,543,17,GREEN,L"I    Снаряжение       V    Осмотреть оружие");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
+ body(177,543,17,GREEN,L"I    Снаряжение       V    Осмотреть оружие       C    Рывок       L    Фонарь");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
  helpRow(4,L"E",L"Действие / удержать у цели");helpRow(5,L"H",L"Аптечка");helpRow(6,L"TAB",L"Удерживать карту");
  helpRow(7,L"ЛКМ / ПКМ",L"Огонь / прицеливание");helpRow(8,L"R / F",L"Перезарядка / оружие");helpRow(9,L"Q",L"Удар ключом");
  helpRow(10,L"F5",L"Быстрое сохранение");helpRow(11,L"F8 / F9",L"Контрольная точка / загрузка");helpRow(12,L"F1",L"Скрыть интерфейс");helpRow(13,L"ESC",L"Пауза");
@@ -86,20 +84,20 @@ static void home(){
  grad(0,0,1280,720,0x06161a,135,0,1);grad(0,410,1280,310,0x050e10,0,220,1);
  grad(0,0,945,720,0x051317,255,0,0);grad(0,0,595,720,0x051317,246,0,0);
  if(!page){
-  grad(52,0,520,720,0x420f22,151,0,0);rect(53,0,1,720,RED,95);
-  for(int j=0;j<22;j++)rect(57+j*21,19,10,1,RED,135);
+  for(int i=0;i<16;i++){
+   glBegin(3);color(AMBER,38);
+   for(int j=0;j<=145;j++){float y=j*5;glVertex3f(12+i*7+27*sn(y*.013+i*.07)+11*sn(y*.036+i*.13)-75,y,0);}glEnd();
+  }
   for(int j=0;j<52;j++){
    float t=phase06(j*.613f+(opt[8]?elapsed*.065f:0));
    rect(555+phase06(j*.756f)*688+18*sn(7*t+j),714-510*t,j%3+1,2,AMBER,140*sn(t*3.14));
   }
-  rect(75,58,50,3,RED,255);title(140,50,16,RED,L"ВОЙНА ЗА КУБАНЬ");
-  float skew[]={1,.025,0,0,-.17,1,0,0,0,0,1,0,28,-6,0,1};
-  glPushMatrix();glMultMatrixf(skew);
-  txt(72,86,86,0x73223b,L"БЕЗ НОМЕРА",1,.69);txt(68,82,86,AMBER,L"БЕЗ НОМЕРА",1,.69);
-  rect(74,164,437,3,AMBER,229);glPopMatrix();
+  rect(75,58,50,2,AMBER,255);title(140,50,16,AMBER,L"ВОЙНА ЗА КУБАНЬ");
+  txt(69,84,78,PAPER,L"БЕЗ НОМЕРА",1,.77);
+  rect(76,173,449,1,PALE,105);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.0");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.1");
  }else{
   title(75,63,17,AMBER,L"ИСТОРИЯ ПЕТРОВИЧА");title(70,101,63,PAPER,page==2?L"ПАУЗА":L"ВЫ ПОГИБЛИ");
   body(76,187,23,PAPER,episode(s.chapter));body(76,221,17,PALE,goal().text);
@@ -108,13 +106,13 @@ static void home(){
  for(int i=0;i<countRows();i++){
   int y=topRow()+i*56+14,disabled=(!page&&!i&&!available)||(i==(page==3?1:2)&&!quick);
   float x=98+(i==sel?10:0)-35*(1-intro(i*.025f));
-  title(x,y,22,disabled?0x809090:sel==i?GREEN:0xff7071,menuText(i));
+  title(x,y,22,disabled?0x809090:sel==i?AMBER:PAPER,menuText(i));
   if(sel==i)title(457,y,21,AMBER,L">");
  }
  if(!page){
- rect(600,550,604,61,INK,201);
+ grad(600,550,604,61,INK,0,148,0);
  title(617,563,16,GREEN,cacheJob?L"Подготовка районов     /     ESC    Остановить":cacheError==1?L"Нет места или доступа к папке. Проверьте диск.":cacheError==2?L"Все восемь районов подготовлены":L"P    Подготовить все районы на диске   /   +8,59 ГБ");
- rect(616,592,566,4,0x395055,255);rect(616,592,566*cacheDone/2048.f,4,AMBER,255);}
+ if(cacheJob)rect(616,592,566,4,0x395055,255);if(cacheJob)rect(616,592,566*cacheDone/2048.f,4,AMBER,255);}
  if(notice>0)body(75,611,18,AMBER,caption(info));
  body(75,657,16,PALE,L"W / S    Выбор       ENTER    Принять       ESC    Назад");
 }
@@ -159,15 +157,14 @@ static void ending(){
   rect(418,497,450*cap(s.hold/limit,0,1),3,AMBER,255);
  }
  if(gameTime<until&&feedback){rect(115,519,1050,42,INK,220);body(134,530,18,PAPER,feedback);}
- if(notice>0){rect(36,99,234,37,INK,195);title(52,110,15,GREEN,caption(info));}
+ if(notice>0){rect(36,125,234,37,INK,195);title(52,136,15,GREEN,caption(info));}
  if(s.hurt>0)rect(0,0,1280,720,0x990d05,s.hurt*260);
 }
 static void atlas(){
  if(key[9]){
   rect(0,0,1280,720,INK,245);rect(53,81,730,610,PALE,68);
   title(58,30,30,AMBER,episode(s.chapter));rect(58,86,720,600,0x263936,255);
-  for(int j=0;j<11;j++)if(lane(j-4))rect(58+72*j-3,86,6,600,0x526265,255);
-  for(int j=0;j<5;j++)rect(58,139+120*j,720,14,0x526265,255);
+  chart(346,386,1.5,0);
   if(channelY()<300){float y=386-channelY()*1.5;rect(58,y-8,720,16,0x32789f,255);
   for(int j=-4;j<=6;j++)if(lane(j))rect(341+j*72,y-9,11,18,0xc3a275,255);}
   body(820,517,18,GREEN,zone());

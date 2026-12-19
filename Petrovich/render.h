@@ -2,24 +2,34 @@
    Interleaved packed mesh vertex: XYZ, UV, rgba8. */
 #define WHITE 0xf6f5eb
 #define GOLD 0xffb05c
-#define GREEN 0x65f4ff
+#define GREEN 0xb6dfc7
 #define DARK 0x07121a
 static float opacity=1;static void color(U c,int a){a*=opacity;glColor4ub((B)(c>>16),(B)(c>>8),(B)c,(B)a);}
 static void model(int i,float x,float y,float z,float heading){
- B *p=meshes[i];
+ if(i==42)i=53;
+ if(i==34)i=58;
+ B *p=meshes[i];int smooth=i>=53,bytes=smooth?40:24;
  ensure(i);
+ if((i==53||i==54||i==55||i==58||(i==56&&s.chapter==4)||i==59||i==67)&&range(x,y)<33&&opt[10]){
+  float shadow[]={1,0,0,0, 0,1,0,0, -.84f,-.41f,0,0, 0,0,i==59||i==67?-.007f:.023f,1};
+  glPushMatrix();glMultMatrixf(shadow);glTranslatef(x,y,0);glRotatef(heading,0,0,1);
+  glEnableClientState(32884);glVertexPointer(3,5126,40,p);
+  color(0x17121b,i==59||i==67?71:s.chapter>=10?60:114);glDrawArrays(4,0,cnt[i]);glDisableClientState(32884);glPopMatrix();
+ }
  glPushMatrix();glTranslatef(x,y,z);glRotatef(heading,0,0,1);
  if(i>=47&&i<=49)glRotatef((i==49?3:.82)*sn(s.clock*1.5+x*.34+y*.13),1,0,0);
  int detailed=(i==0||i==1||i==2||i==6||i==9||(i>=26&&i<=31)||i==42);
  if(detailed)ensure(i);
  if(detailed||i<10||i==32||i==33||i>=43){
-  glEnable(TEX);glBindTexture(TEX,detailed?11+i:1);
-  glEnableClientState(32888);glTexCoordPointer(2,5126,24,p+12);
+  glEnable(TEX);if(smooth)ensure(42);
+  glBindTexture(TEX,smooth?53:detailed?11+i:1);
+  glEnableClientState(32888);glTexCoordPointer(smooth?3:2,5126,bytes,p+12);
  }
  glEnableClientState(32884);glEnableClientState(32886);
- glVertexPointer(3,5126,24,p);glColorPointer(4,5121,24,p+20);
- if(detailed||i>=43)surface(i==29||i==9?2:0);
- glDrawArrays(4,0,cnt[i]);if(detailed||i>=43)surface(-1);glDisableClientState(32884);glDisableClientState(32886);glDisableClientState(32888);glDisable(TEX);glPopMatrix();
+ if(smooth){glEnableClientState(32885);glNormalPointer(5126,40,p+28);}
+ glVertexPointer(3,5126,bytes,p);glColorPointer(4,5121,bytes,p+(smooth?24:20));
+ if(detailed||i>=43)surface(smooth?(i==53?4:3):i==29||i==9?2:0);
+ glDrawArrays(4,0,cnt[i]);if(smooth)glDisableClientState(32885);if(detailed||i>=43)surface(-1);glDisableClientState(32884);glDisableClientState(32886);glDisableClientState(32888);glDisable(TEX);glPopMatrix();
 }
 static void rect(float a,float b,float w,float h,U c,int alpha){
  color(c,alpha);glBegin(7);glVertex3f(a,b,0);glVertex3f(a+w,b,0);glVertex3f(a+w,b+h,0);glVertex3f(a,b+h,0);glEnd();
@@ -51,8 +61,13 @@ static void mark(float a,float b,float h,U c,const W *txt,float lens){
  if(front<=0){xx=side>0?1185:85;yy=360;}
  if(!txt){if(front>0&&(!URBAN||s.hit>0)){rect(xx-11,yy-7,22,4,DARK,255);rect(xx-10,yy-6,20,2,c,255);}return;}
  if(URBAN&&!PET&&yy<445)yy=445;
- rect(xx-68,yy-26,141,26,DARK,200);label(xx-67,yy-25,17,c,txt);
- num(xx+28,yy-25,17,WHITE,(int)range(a,b));rect(xx-3,yy,6,6,c,255);
+ for(int j=0;j<2;j++){
+  int r=10-j*2;color(j?c:DARK,245);glBegin(2);
+  glVertex3f(xx-r,yy,0);glVertex3f(xx,yy-r,0);glVertex3f(xx+r,yy,0);glVertex3f(xx,yy+r,0);glEnd();
+ }
+ rect(xx-2,yy-2,4,4,c,244);
+ int meters=range(a,b);float nx=xx-(meters>=100?14:meters>=10?9:5);
+ num(nx+1,yy-30,15,DARK,meters);num(nx,yy-31,15,WHITE,meters);
 }
 static void quad(float x,float y,float z,float a,float b,float h){
  glTexCoord2f(0,0);glVertex3f(x-a,y-b,z-h);glTexCoord2f(1,0);glVertex3f(x+a,y+b,z-h);
@@ -125,7 +140,7 @@ static void characters(void){
  for(int i=0;i<36;i++){
   Unit f=UTS[i];
   if(range(f.x,f.y)<.53f)continue;
-  int index=((i<16&&s.chapter<10)?10:18);
+  int index=s.chapter<10?56:57;
   if(f.hp<=0){
    if(s.fall[i]<=0)continue;
    float t=cap(s.fall[i]*1.7,0,1);
@@ -135,16 +150,16 @@ static void characters(void){
    float q=cap(s.fall[i]*.32,0,.84);tile(f.x-cs(f.face*.017453)*1.12,f.y-sn(f.face*.017453)*1.12,.032,q,q*.74);glEnd();glDisable(TEX);
    continue;
   }
-  index+=(int)f.walk%8;
+  stride11=f.stun>0?0:1;step11=f.walk*.85;flinch11=cap(f.stun*2,0,1);
   if(range(f.x,f.y)<38){
-   static const float projection[]={1,0,0,0, 0,1,0,0, -.576f,-.985f,0,0, 0,0,.026f,1};
+   static const float projection[]={1,0,0,0, 0,1,0,0, -.84f,-.41f,0,0, 0,0,.026f,1};
    glPushMatrix();glMultMatrixf(projection);glTranslatef(f.x,f.y,0);glRotatef(f.face,0,0,1);
-   glEnableClientState(32884);glVertexPointer(3,5126,24,meshes[index]);
+   glEnableClientState(32884);glVertexPointer(3,5126,40,meshes[index]);
    color(0x141418,s.chapter>=10?58:123);glDrawArrays(4,0,cnt[index]);glDisableClientState(32884);glPopMatrix();
   }
   color(0x06121e,104);glBegin(6);glVertex3f(f.x,f.y,.028);
   for(int j=0;j<=16;j++){float a=j*.3927f;glVertex3f(f.x-.34+.72*cs(a),f.y+.35*sn(a),.028);}glEnd();
-  model(index,f.x,f.y,.02,f.face);
+  model(index,f.x,f.y,.02,f.face);stride11=0;flinch11=0;step11=gameTime;
   if(!PET&&f.wait>1.55&&i<16&&range(f.x,f.y)<11){
    glBegin(1);color(0xffc146,200);glVertex3f(f.x,f.y,1.35);glVertex3f(s.x+.5,s.y+.25,1.3);glEnd();
   }
@@ -202,7 +217,7 @@ static void world(int width,int height){
  if(m.exposure>.01)rect(0,0,1280,720,0xffdaae,18*m.exposure);
  if(bolt>0)rect(0,0,1280,720,0xbce9ff,bolt*110);
  }else{rect(0,0,1280,720,0x061526,72);halo(910,362,360,245,0x7cc9eb,41+12*sn(gameTime));}
- temporal(width,height);
+ finishImage(width,height);temporal(width,height);
  if(night)rect(0,0,1280,720,0x0b1626,92);
  if(mist)rect(0,0,1280,720,0x102e3b,46);
  if(page==1&&s.cd>(s.pistol?.18:.067)){

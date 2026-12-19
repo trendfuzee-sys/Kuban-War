@@ -59,7 +59,7 @@ static void climate(float yaw){
  }
  glEnable(TEX);glBindTexture(TEX,5);glBlendFunc(770,1);glBegin(7);
  for(int i=0;i<100;i++){
-  Lot l=lots[i];float a=l.x-6*l.f,b=(i/20-2)*80+6*l.f;
+  Lot l=lots[i];float a=l.x-6*l.f,b=avenue(i/20-2,a)+6*l.f;
   if(range(a,b)>74)continue;
   float g=.95+.05*sn(t*4+i);
   color(0xffb453,100*g);quad(a,b-2*l.f,6.8,sn(yaw)*1.23,-cs(yaw)*1.23,1.24);
@@ -81,4 +81,17 @@ static void temporal(int w,int h){
  glTexParameteri(TEX,10241,9729);glTexParameteri(TEX,10240,9729);
  glCopyTexImage2D(TEX,0,6407,ox,oy,w,h,0);
  glDisable(TEX);oldw=w;oldh=h;oldyaw=s.yaw;
+}
+
+static void finishImage(int w,int h){
+ if(!finishProgram||opt[10]<2||w<1||h<1)return;
+ glEnable(TEX);glBindTexture(TEX,91);
+ glTexParameteri(TEX,10241,9729);glTexParameteri(TEX,10240,9729);
+ glTexParameteri(TEX,10242,33071);glTexParameteri(TEX,10243,33071);
+ glCopyTexImage2D(TEX,0,6407,ox,oy,w,h,0);
+ activate(finishProgram);set4(uPixel,1.f/w,1.f/h,0,0);
+ glBegin(7);
+ glTexCoord2f(0,1);glVertex3f(0,0,0);glTexCoord2f(1,1);glVertex3f(1280,0,0);
+ glTexCoord2f(1,0);glVertex3f(1280,720,0);glTexCoord2f(0,0);glVertex3f(0,720,0);glEnd();
+ activate(0);glDisable(TEX);
 }

@@ -23,12 +23,20 @@ static void locomotion(float dt){
  float a=key['W']-key['S'],b=key['A']-key['D'],co=cs(s.yaw),si=sn(s.yaw);
  ads=key[2]&&ARMED;int crouch=key[17],sprint=key[16]&&s.energy>1&&a>0&&!ads&&!crouch;
  if(m.chapter!=s.chapter){m=idle;m.chapter=s.chapter;m.life=s.hp;m.stam=s.energy;m.yaw=s.yaw;m.air=cap(s.z-1.62,0,1.1);m.duck=cap((1.62-s.z)/.55,0,1);}
+ s.cool[1]=cap(s.cool[1]-dt,0,3);s.cool[2]=cap(s.cool[2]-dt,0,2);
+ if(tap['C']&&s.energy>=26&&!s.cool[2]&&m.air<.01&&!crouch){
+  float k=16/(a&&b?1.414214:1);
+  if(!a&&!b)a=-1;
+  m.vx=k*(a*co-b*si);m.vy=k*(a*si+b*co);s.cool[2]=1.25;s.energy-=26;
+  m.lv=-.68;sound(28);
+ }
+ if(sprint||s.cool[2]>1.09)s.cool[1]=cap(s.cool[1],.55,3);
  float speed=(crouch?1.85:ads?2.45:sprint?7:a<0?3.7:4.3)/(a&&b?1.414214:1);
  float ax=(a*co-b*si)*speed,ay=(a*si+b*co)*speed;
  float dx=s.x,dy=s.y;
  int count=(int)(dt*180)+1;float h=dt/count;
  for(int k=0;k<count;k++){
-  float f=m.air>.02?7:19;
+  float f=s.cool[2]>1.11?2:m.air>.02?7:19;
   m.vx=blend(m.vx,ax,f,h);m.vy=blend(m.vy,ay,f,h);
   float x=cap(s.x+m.vx*h,-192,288),y=cap(s.y+m.vy*h,-200,200);
   if(!solid(x,s.y))s.x=x;else m.vx=0;

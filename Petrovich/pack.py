@@ -18,3 +18,4 @@ with open('data','wb') as out:
   out.write(p)
  out.write(Path('interface.bin').read_bytes())
  out.write(Path('weather.bin').read_bytes())
+ out.write(Path('atelier.bin').read_bytes())

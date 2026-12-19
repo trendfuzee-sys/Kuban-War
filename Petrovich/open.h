@@ -10,7 +10,12 @@ static void plan(){
  for(int i=0;i<100;i++){
   int f=i%2?-1:1;
   U h=(i+111*s.chapter)*2654435761u;h^=h>>16;
-  lots[i]=(Lot){-168+48*(i/2%10)+(int)(h%13)-6,(i/20-2)*80+f*(16+(int)((h>>8)%10)),f};
+  int row=i/20-2;float x=-168+48*(i/2%10)+(int)(h%15)-7;
+  float road=avenue(row,x);
+  float setback=(URBAN?13:15)+(int)((h>>8)%(URBAN?6:10));
+  float y=road+f*setback;
+  if(channelY()<300&&ab(y-channelY())<16)y=channelY()+(y<channelY()?-16:16);
+  lots[i]=(Lot){x,y,f};
  }
 }
 static int kind(int i){return (i*7+s.chapter*3+i/10)%4;}
@@ -36,7 +41,7 @@ static int solid(float x,float y){
    return a>4.52||b>3.65;
   }
   if(amenity(i)==2 ? (ab(x-yardX(i))<2.43&&ab(y-yardY(i))<1.38):dist(x-yardX(i),y-yardY(i))<.94)return 1;
-  if(dist(x-l.x+6*l.f,y-(i/20-2)*80-6*l.f)<.38)return 1;
+  if(dist(x-l.x+6*l.f,y-avenue(i/20-2,l.x-6*l.f)-6*l.f)<.38)return 1;
   if(dist(x-l.x+9*l.f,b+3)<.52||dist(x-l.x-3,b-9)<.52)return 1;
  }
  return 0;
@@ -109,4 +114,12 @@ static const W *useLot(int act){
  }
  if(s.x<-190||s.x>286||ab(s.y)>198)return L"Край района. Дальше дорога перекрыта.";
  return 0;
+}
+
+static void recoverPosition(){
+ plan();if(!solid(s.x,s.y))return;
+ for(int r=1;r<80;r++)for(int j=0;j<32;j++){
+  float x=cap(s.x+.42*r*cs(j*.19635),-192,288),y=cap(s.y+.42*r*sn(j*.19635),-200,200);
+  if(!solid(x,y)){s.x=x;s.y=y;return;}
+ }
 }

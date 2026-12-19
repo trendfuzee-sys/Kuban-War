@@ -10,7 +10,7 @@ static void walkers(int n,float x,float y){
  sound(7);
 }
 static void departure(int chapter,int route){
- mReset=1;s=empty;page=1;s.chapter=chapter;s.route=route;s.level=diff;s.z=1.62;s.hp=130;s.energy=100;s.pistol=1;
+ torch=0;mReset=1;s=empty;page=1;s.chapter=chapter;s.route=route;s.level=diff;s.z=1.62;s.hp=130;s.energy=100;s.pistol=1;
  s.ammo=ARMED?12:0;s.spare=ARMED?24:0;s.kits=1+!!(route&1);s.fort=-1;ads=0;change=0;hideHUD=0;
  for(int i=0;i<6;i++)blast[i]=0;
  if(chapter==11)walkers(5,42,0);
@@ -86,7 +86,11 @@ static void survival(float dt){
   for(int i=0;i<16;i++){
    Unit *f=UTS+i;if(f->hp<=0)continue;f->stun-=dt;if(f->stun>0)continue;
    f->wait-=dt;float d=range(f->x,f->y);
-   if(d>(s.chapter>=10?28:22)||!clearLine(f->x,f->y))continue;
+   float sight=s.chapter>=10?28:22;
+   if(s.cool[1]>0)sight=42;
+   else if(torch)sight=35;
+   else if(key[17]&&!(s.chapter==10&&s.stage==1))sight=8;
+   if(d>sight||!clearLine(f->x,f->y))continue;
    f->face=angle(s.x-f->x,s.y-f->y)*57.29578f;
    if(d>1.45){float speed=1.5+i%3*.21+s.level*.1+(i%4==2&&d<5?.98:0);
    float t=dt*speed/d,strafe=d>4?(i%2?.32:-.32):0;

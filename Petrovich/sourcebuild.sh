@@ -8,6 +8,7 @@ python3 homes.py
 python3 nature.py
 python3 font.py
 python3 weather.py
+python3 atelier.py
 (cd Textures && g++ -O3 -std=c++17 -fopenmp finish.cpp -o finish && OMP_NUM_THREADS=2 ./finish)
 python3 Music/compose.py
 python3 pack.py
