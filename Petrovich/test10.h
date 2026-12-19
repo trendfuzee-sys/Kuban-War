@@ -15,7 +15,7 @@ static void navigation10(){
     seen[v]=1;queue[tail++]=v;
    }
   }
-  for(int i=0;i<100;i++){Lot l=lots[i];assert(seen[(int)(l.y-7*l.f+200)*481+(int)l.x+192]==1);}
+  for(int i=0;i<100;i++){Lot l=lots[i];assert(seen[(int)(entryY(l,7)+200)*481+(int)entryX(l,7)+192]==1);}
   for(int j=0;j<3;j++){
    s.stage=j;
    int count=(chapter==7&&j==0)?3:(chapter==8&&j==1)?2:1;

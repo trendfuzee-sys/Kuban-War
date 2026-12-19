@@ -52,7 +52,11 @@ static void setupSurface(){
  "if(lamp.x>.5&&p.z<-.6&&abs(prop.x-2.)>.1){float q=length(p.xy)/(-p.z);"
  "float beam=1.-smoothstep(.10,.39,q);c+=base*vec3(1.,.92,.74)*beam*(.42+nv)*2.1/(1.+dot(p,p)*.011);}"
  "float fog=abs(prop.x-2.)<.1?1.:clamp(exp(-gl_Fog.density*max(0.,-p.z)),0.,1.);"
- "gl_FragColor=vec4(mix(gl_Fog.color.rgb,c,fog),tint.a);}";
+ "float alpha=tint.a;"
+ "if(lamp.w>.5)alpha*=.84*(1.-smoothstep(12.,32.,length(p)));"
+ "if(road>.5){float grit=texture2D(albedo,uv*3.9).g;"
+ "c*=mix(.88,1.08,grit);c+=vec3(.17,.18,.21)*moisture*pow(1.-nv,2.);}"
+ "gl_FragColor=vec4(mix(gl_Fog.color.rgb,c,fog),alpha);}";
  U v=create(35633),f=create(35632),program=make();int ok=0;
  if(!v||!f||!program)return;
  source(v,1,&vert,0);source(f,1,&frag,0);compile(v);compile(f);attach(program,v);attach(program,f);link(program);check(program,35714,&ok);
@@ -76,9 +80,9 @@ static void setupSurface(){
 static void surface(int kind){
  if(!shader||!opt[10])return;
  if(kind<0){activate(0);return;}
- activate(shader);set4(uTorch,torch&&page==1,kind>=3,kind==4,0);
- float a=page?s.yaw-.24f:0;
+ activate(shader);set4(uTorch,torch&&page==1,kind==3||kind==4,kind==4,kind==5);
+ float a=page?s.yaw-.24f-(s.chapter-4)*.076f:0;
  set4(uLight,sn(a),.4,-cs(a),(s.chapter==5||s.chapter==9?.27f:s.chapter>=10?.46f:1)+bolt*.6);
- set4(uPose,kind>=3,step11,stride11,flinch11);
- set4(uProps,kind==3?0:kind,wet,s.clock,opt[10]*(kind>=3?.15f:.42f));
+ set4(uPose,kind==3||kind==4,step11,stride11,flinch11);
+ set4(uProps,kind==3||kind==5?0:kind,wet,s.clock,opt[10]*(kind>=3?.15f:.42f));
 }

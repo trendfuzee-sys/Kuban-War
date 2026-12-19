@@ -31,7 +31,7 @@ static const W *zone(){
 }
 // Road centre lines are shared by the map, the simulation and the mesh.
 static float avenue(int j,float x){
- float b=j*80,gate=cap((ab(x)-12)/27,0,1);
+ float b=j*80,gate=j?1:cap((ab(x)-12)/27,0,1);
  if(URBAN&&!j&&x>0&&x<110)return b;
  float t=x*.025+j*.93;
  float dy=s.chapter==4?11*sn(t)+4*sn(t*1.72):s.chapter==5?12*sn(t*1.19-.53):
@@ -40,15 +40,50 @@ static float avenue(int j,float x){
  if(!j&&s.chapter==10)gate*=cap((ab(x)-52)/18,0,1);
  if(!j&&s.chapter==11)gate*=cap(ab(x-94)/30,0,1);
  if(URBAN&&!j&&x>0)gate=cap((x-110)/30,0,1);
+ if(j)dy+=7*sn(.014*x+j*1.73+s.chapter)+4*cs(.032*x+.71*s.chapter);
+ if(!j&&!URBAN&&s.chapter!=10)dy+=6*sn(.042*x+s.chapter);
  return b+gate*dy;
 }
 static float sideStreet(int j,float y){
- float width=URBAN?3:6.4;
+ float width=URBAN?8:16;
  if(channelY()<300)width*=cap((ab(y-channelY())-6)/18,0,1);
- return j*48+width*sn(y*.039+j*1.31+s.chapter)*sn(y*.03927);
+ return j*48+width*(.69*sn(y*.027+j*1.31+s.chapter)+.31*cs(y*.043-j))*sn(y*.03927);
 }
 static float laneWidth(int j){return j?3.43:URBAN?5.28:s.chapter==8?3.71:4.85;}
 static int roadside(int j,float x){
  float y=avenue(j,x);int k=(int)((x+504)/48)-10;
  return !lane(k)||ab(x-sideStreet(k,y))>5.1;
+}
+// Spurs and short roads end inside districts. Shared with the paper map.
+static int link13(int vertical,int n,float t){
+ if(!n)return 1;
+ if(!vertical){
+  if(s.chapter==8&&n==-2)return t<56;
+  if(s.chapter==4&&n==2)return t>-116;
+  if(s.chapter==7&&n==1)return t<160;
+  if(s.chapter==10&&n==-1)return t>-94;
+  if(s.chapter==11&&n==2)return t<-12||t>84;
+  if(s.chapter==5&&n==-1)return t>-72;
+  return 1;
+ }
+ if(channelY()<300&&ab(t-channelY())<28)return 1;
+ if(n==-2||n==2)return 1;
+ U h=mixBits((n+8)*151+s.chapter*713);
+ return h%4==0?t<84:h%4==1?t>-78:h%4==2?ab(t)<157:1;
+}
+static float relief[237][281];
+static float altitude(float x,float y){
+ float u=cap(x*.5+116,0,279.99),v=cap(y*.5+118,0,235.99);
+ int i=u,j=v;u-=i;v-=j;
+ float *p=&relief[j][i],*q=&relief[j+1][i];
+ return (p[0]+u*(p[1]-p[0]))*(1-v)+(q[0]+u*(q[1]-q[0]))*v;
+}
+static float smooth13(float a){a=cap(a,0,1);return a*a*(3-2*a);}
+static float hillside(float x,float y){
+ float c=s.chapter;
+ float a=CAMP?7.3:URBAN?2.45:s.chapter==11?5.3:4.7;
+ float z=a*(.78*sn(x*.028+c)+.54*cs(y*.036+c*.8)+.39*sn(x*.047-y*.023+c*2))+.42*sn(.083*y+.071*x);
+ if(channelY()<300)z*=smooth13((ab(y-channelY())-8)/42);
+ float k=URBAN?dist(x-cap(x,0,101),y):dist(x,y);
+ return z*smooth13((k-14)/(URBAN?43:32));
 }

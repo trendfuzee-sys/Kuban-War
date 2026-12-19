@@ -4,6 +4,7 @@ static void chart(float cx,float cy,float z,int dial){
   if(v&&!lane(j))continue;
   color(j?0x778580:0xafa995,177);
   for(int t=v?-200:-192;t<(v?200:288);t+=4){
+   if(!link13(v,j,t+2))continue;
    float a=v?sideStreet(j,t):avenue(j,t),b=v?sideStreet(j,t+4):avenue(j,t+4);
    float x=cx+z*(v?a:t),y=cy-z*(v?t:a),u=cx+z*(v?b:t+4),w=cy-z*(v?t+4:b);
    if(dial&&dist(x-1158,y-115)>77)continue;
@@ -22,7 +23,8 @@ static void ring(float x,float y,float r,float width,float part,U c,int alpha){
 }
 static void radar(){
  float x=1158,y=115,z=1.65;
- ring(x,y,84,84,1,0x101b19,189);
+ ring(x+2,y+4,91,91,1,INK,108);ring(x,y,91,91,1,0x101b19,205);
+ brassDial(x,y,88);
  chart(x-s.x*z,y+s.y*z,z,1);
  float cy=(s.y-channelY())*z;
  if(ab(cy)<78)for(int j=-77;j<=77;j+=2)if(dist(j,cy)<75){
@@ -34,7 +36,7 @@ static void radar(){
  }
  for(int j=0;j<16;j++)if(UTS[j].hp>0&&range(UTS[j].x,UTS[j].y)<46)
  ring(x+(UTS[j].x-s.x)*z,y-(UTS[j].y-s.y)*z,3,3,1,RED,255);
- ring(x,y,85,1,1,PAPER,145);
+ ring(x,y,84,1,1,AMBER,146);
  glBegin(1);for(int i=0;i<60;i++){
   float a=i*.10472,r=i%5?88:92;color(PAPER,i%5?130:240);
   glVertex3f(x+86*sn(a),y+86*cs(a),0);glVertex3f(x+r*sn(a),y+r*cs(a),0);
@@ -46,7 +48,7 @@ static void radar(){
  color(PAPER,255);glBegin(4);glVertex3f(10,0,0);glVertex3f(-6,6,0);glVertex3f(-6,-6,0);glEnd();glPopMatrix();
 }
 static void inventory(){
- rect(0,0,1280,720,INK,212);rect(104,67,1072,586,INK,235);
+ rect(0,0,1280,720,INK,212);plate(104,67,1072,586,0x182528,250);
  title(149,103,34,PAPER,L"МАСТЕРСКАЯ");title(893,115,17,AMBER,L"ДЕТАЛИ");figure(1038,104,30,AMBER,BTL.parts);
  rect(150,165,978,1,AMBER,135);
  for(int i=0;i<3;i++){
@@ -54,7 +56,7 @@ static void inventory(){
   title(x,194,20,i==BTL.gun?AMBER:PALE,gunName(i));
   figure(x,227,29,PAPER,i==BTL.gun?s.ammo:BTL.clip[i]);title(x+56,235,17,PALE,L"/");figure(x+81,235,18,PALE,i==BTL.gun?s.spare:BTL.box[i]);
   int price=4+BTL.up[i]*4;
-  grad(x,304,298,173,0x243633,230,75,1);rect(x,304,298,2,BTL.parts>=price?AMBER:PALE,190);
+  plate(x,304,298,173,BTL.parts>=price?0x493a28:0x253332,249);
   figure(x+15,323,21,AMBER,i+1);
   title(x+49,324,19,PAPER,i==0?L"УСИЛЕНИЕ":i==1?L"ПОДАЧА":L"БРОНЕЖИЛЕТ");
   body(x+15,363,16,PALE,i==0?L"+20% урона оружия":i==1?BTL.up[i]?L"Перезарядка быстрее на 38%":L"Увеличенные магазины":L"–9% урона от врагов");
@@ -103,12 +105,15 @@ static void hud(){
  float tr[]={scale,0,0,0,0,scale,0,0,0,0,1,0,640*(1-scale),360*(1-scale),0,1};
  glPushMatrix();glMultMatrixf(tr);
  halo(0,43,675,134,INK,224);halo(95,54,480,88,INK,128);
+ fabric13(25,21,423,69,8,0x102124,154,1);
  rect(35,34,2,47,AMBER,235);
  title(51,32,14,AMBER,L"0");figure(61,32,14,AMBER,s.chapter-3);
  rect(83,40,28,1,AMBER,212);title(123,30,17,PAPER,episode(s.chapter));
  body(51,60,17,PAPER,g.text);
  if(opt[13]&&m.aim<.7)radar();
  grad(0,579,1280,141,INK,0,191,1);
+ plate(68,610,266,67,0x152322,204);
+ ring(76,646,44,44,1,INK,252);brassDial(76,646,45);
  ring(76,646,37,4,1,PALE,76);ring(76,646,37,4,cap(m.life/130,0,1),s.hp<38?RED:PAPER,250);
  figure(s.hp>=100?54:s.hp>=10?61:68,635,23,PAPER,cap(s.hp,0,130));
  rect(131,629,14,4,RED,255);rect(136,624,4,14,RED,255);figure(155,621,18,PAPER,s.kits);
@@ -119,7 +124,7 @@ static void hud(){
  if(s.cool[1]>0)title(221,667,12,RED,L"ШУМ");
  else if(key[17]&&!torch)title(221,667,12,GREEN,L"ТИХО");
  if(ARMED){
-  combatHUD();title(1080,607,15,PALE,gunName(BTL.gun));title(1217,607,13,AMBER,L"F");
+  plate(1056,594,200,101,0x152022,210);plate(874,619,170,54,0x152022,188);combatHUD();title(1080,607,15,PALE,gunName(BTL.gun));title(1217,607,13,AMBER,L"F");
   figure(1077,627,37,s.ammo<4?AMBER:PAPER,s.ammo);rect(1141,635,1,26,PALE,172);figure(1155,636,23,PALE,s.spare);
   float cell=156.f/capacity(BTL.gun);for(int j=0;j<capacity(BTL.gun);j++)rect(1080+cell*j,676,cell-1,3,j<s.ammo?PAPER:INK,225);
   if(s.reload>0){rect(1080,676,153*cap(1-s.reload/reloadTime(),0,1),3,AMBER,255);title(1080,573,15,PAPER,L"Перезарядка");}

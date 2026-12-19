@@ -34,7 +34,7 @@ static void combatTest(){
     best=range(UTS[i].x,UTS[i].y);nearest=i;}
    if(nearest>=0){
     Unit f=UTS[nearest];s.yaw=angle(f.x-s.x,f.y-s.y);
-    s.pitch=angle(best,1.58*sizeOfFoe(BTL.ai[nearest].role)-s.z);
+    s.pitch=angle(best,1.58*sizeOfFoe(BTL.ai[nearest].role)-s.z+altitude(f.x,f.y)-altitude(s.x,s.y));
    }
    key[1]=nearest>=0;update(.033333f);key[1]=0;
    if(s.hp<55&&s.kits)press('H');

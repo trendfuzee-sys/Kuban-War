@@ -1,13 +1,14 @@
 #include "terrain_draw.h"
 #include "landmarks.h"
 #include "boulevard.h"
+#include "meadow.h"
 static void ground(int id,U shade,int streets){
  surface(streets);ensure(id);glEnable(TEX);glBindTexture(TEX,11+id);glBegin(7);
- for(int i=-20;i<=26;i++)for(int j=-18;j<=18;j++){
-  float x=i*16,y=j*16;if(range(x,y)>182)continue;
+ for(int i=-28;i<=35;i++)for(int j=-28;j<=28;j++){
+  float x=i*16,y=j*16;if(range(x,y)>282)continue;
   color(shade,255);
   if(streets&&wet>.05){float k=1-.29*wet;glColor4ub((B)(shade>>16)*k,(B)(shade>>8)*k,(B)shade*k,255);}
-  if(!streets)tile(x,y,-.035,8,8);
+  if(!streets){int n=range(x,y)<120?8:range(x,y)<180?4:2;fieldMesh(x-8,y-8,16,16,-.184,n,n);}
   else{
    if(!(j%5))tile(x,y,0,8,5.1);
    if(!(i%3)&&lane(i/3))tile(x,y,-.018,3.8,8);
@@ -19,7 +20,7 @@ static void neighborhood(){
  plan();int night=s.chapter==5||s.chapter==9;
  ground(ICE?6:CAMP?2:s.chapter==10?1:0,night?0x393e43:ICE?0xa9ada7:URBAN?0x827561:s.chapter>=10?0x515f67:0x9a8b55,0);
  terrainDetail();landmarks();
- boulevard();skyline();
+ boulevard();skyline();meadow();
  glEnable(TEX);glBindTexture(TEX,5);glDepthMask(0);glBegin(7);
  for(int j=0;j<16;j++)if(UTS[j].hp>0){color(0x130e09,205);tile(UTS[j].x,UTS[j].y,.026,1.3,.81);}
  color(0x100b06,231);
@@ -33,9 +34,10 @@ static void neighborhood(){
  for(int i=0;i<100;i++){
   Lot l=lots[i];float x=l.x,y=l.y,f=l.f,d=range(x,y),r=f>0?0:180;
   if(d>84+20*opt[10]||(d>22&&(x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw)<-16))continue;
-  glBegin(7);color(0x362b21,114);tile(x-1,y+1,-.013,7.6,6.1);
+  glBegin(7);block10(x-5.7,y-4.7,-.53,11.4,9.4,.51,0x4c4237);color(0x362b21,114);tile(x-1,y+1,-.013,7.6,6.1);
   color(0x352c21,94);tile(x-9*f,y-3*f,-.012,2.1,1.6);
-  color(0x917456,170);tile(x,(y+avenue(i/20-2,x))*.5,-.022,1.45,ab(y-avenue(i/20-2,x))*.5);
+  float edge=avenue(l.row,x)+f*(laneWidth(l.row)+.2);
+  color(0x776553,145);fieldMesh(x-1.42,edge,2.84,y-edge,-.071,2,18);
   glEnd();
   if(d<32+9*opt[10]){
    glBegin(4);
@@ -54,10 +56,12 @@ static void neighborhood(){
   color(0x171420,170);tile(x-2,y+2,-.009,11,8);
   tile(x-9*f-2,y-3*f,-.009,4.8,2.4);tile(x+1,y+9,-.009,4.8,2.4);
   glEnd();glDepthMask(1);glDisable(TEX);
+  glPushMatrix();glTranslatef(x,y,0);glRotatef(l.deg,0,0,1);glTranslatef(-x,-y,0);
   if(URBAN&&(s.chapter==6?i%3!=1:i%4!=0))tower10(x,y,3+(i*7+s.chapter)%6);
-  if(s.chapter==4&&d<61)for(int j=0;j<3;j++)model(47,x+(j-1)*6,y+f*10,0,i*21+j*30);
-  if(s.chapter==8&&d<80)for(int j=0;j<4;j++)model(49,x-9+j*4,y+10*f,0,i*31+j*61);
-  model(43+kind(i),x,y,0,r);
+  if(s.chapter==4&&d<61&&i%3)for(int j=0;j<3;j++)model(47,x+(j-1)*6,y+f*10,0,i*21+j*30);
+  if(s.chapter==8&&d<80&&i%2)for(int j=0;j<4;j++)model(49,x-9+j*4,y+10*f,0,i*31+j*61);
+  int style=mixBits(i*1543+s.chapter)%5;
+  model((style?75+4*(style-1):43)+kind(i),x,y,0,r);
   if((s.chapter==4&&i==50)||(s.chapter==5&&i==31)||(s.chapter==8&&i==68))model(62,x,y,0,r);
   else if((s.chapter>=9||s.chapter==6)&&i%4==0)model(63,x,y,0,r);
   else if(!URBAN&&kind(i)&&((i+s.chapter)%3==0||s.chapter==10))model(64,x,y,.43,r);
@@ -67,11 +71,12 @@ static void neighborhood(){
    color(0x715548,255);for(int k=-3;k<=3;k++)quad(x+k*.33,y-4.915*f,1.25,.154,0,1.2);
    color(0xe4be76,255);quad(x+.87,y-4.935*f,1,.14,0,.045);glEnd();
   }
+  glPopMatrix();
   model(d<62?(i%3?59:67):47,x-9*f,y-3*f,0,i*71);
   model(d<65?67:48,x+3,y+9,0,i*37);
   if(d>85)continue;
-  if(i%20<18){
-   float a=x-6*f,b=lots[i+2].x-6*f,h=avenue(i/20-2,a)+6*f,k=avenue(i/20-2,b)+6*f;
+  if(l.wire>=0){
+   float a=x-6*f,b=lots[l.wire].x-6*f,h=avenue(l.row,a)+6*f,k=avenue(l.row,b)+6*f;
    for(int l=0;l<2;l++){
     glBegin(3);color(0x2c2523,181);
     for(int q=0;q<=24;q++){
@@ -80,7 +85,7 @@ static void neighborhood(){
     }glEnd();
    }
   }
-  model(52,x-6*f,avenue(i/20-2,x-6*f)+6*f,0,-90*f);
+  model(52,x-6*f,avenue(l.row,x-6*f)+6*f,0,-90*f);
   model(49,x+4,y-6*f,0,i*11);
   model(49,x-7,y+6*f,0,i*87);
   if(!(s.used[i]&2)&&d<22)model(5,x,y,0,r);

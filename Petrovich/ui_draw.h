@@ -23,6 +23,7 @@ static void grad(float x,float y,float w,float h,U c,int a,int b,int vertical){
  glBegin(7);color(c,a);glVertex3f(x,y,0);color(c,vertical?a:b);glVertex3f(x+w,y,0);
  color(c,b);glVertex3f(x+w,y+h,0);color(c,vertical?b:a);glVertex3f(x,y+h,0);glEnd();
 }
+#include "brass.h"
 static float intro(float delay){return opt[8]?ease((age-delay)*4.5f):1;}
 static const W *menuText(int i){
  if(page==3)return i==0?L"С контрольной точки":i==1?L"Быстрая загрузка":i==2?L"Главное меню":L"Выйти на рабочий стол";
@@ -34,14 +35,14 @@ static const W *setting(int i){
 static const W *level(int i){return i==0?L"Прогулка":i==1?L"Обычная":i==2?L"Тяжёлая":i==3?L"Выживание":L"Кошмар";}
 static void focusBar(){
  float y=topRow()+(opt[8]?slide:sel)*rowStep();
- grad(leftRow(),y,rowWidth(),rowStep()-4,0xa27d47,144,0,0);
+ plate(leftRow(),y,rowWidth(),rowStep()-5,0x59402b,245);
  rect(leftRow(),y+7,3,rowStep()-18,AMBER,255);
 }
 static const W *extra(int k){
  return k==11?L"Масштаб интерфейса":k==12?L"Непрозрачность интерфейса":k==13?L"Мини-карта":k==14?L"Покачивание при ходьбе":k==15?L"Наклон в поворотах":k==16?L"Прыжки и приземление":k==17?L"Дыхание":k==18?L"Движение рук и реакция на урон":k==19?L"Расширение обзора при беге":L"Размытие при повороте";
 }
 static void settings(){
- rect(0,0,1280,720,INK,201);rect(178,26,924,669,INK,240);
+ rect(0,0,1280,720,INK,201);plate(178,26,924,669,0x172327,240);
  title(220,48,33,PAPER,advanced?L"КАМЕРА И ИНТЕРФЕЙС":L"НАСТРОЙКИ");title(815,65,14,GREEN,L"АВТОСОХРАНЕНИЕ");
  rect(220,99,840,1,RED,145);focusBar();
  for(int i=0;i<13;i++){
@@ -65,7 +66,7 @@ static void helpRow(int j,const W *k,const W *t){
  title(x,y,17,AMBER,k);body(x+144,y,18,PAPER,t);
 }
 static void controls(){
- rect(0,0,1280,720,INK,210);rect(123,59,1034,602,INK,240);
+ rect(0,0,1280,720,INK,210);plate(123,59,1034,602,0x172327,240);
  title(176,85,36,PAPER,L"УПРАВЛЕНИЕ");rect(176,136,922,1,PALE,80);
  body(177,543,17,GREEN,L"I    Мастерская       V    Осмотреть оружие       C    Рывок       L    Фонарь");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
  helpRow(4,L"E",L"Действие / удержать у цели");helpRow(5,L"H",L"Аптечка");helpRow(6,L"TAB",L"Удерживать карту");
@@ -74,7 +75,7 @@ static void controls(){
  focusBar();title(194,602,20,AMBER,L"Назад");
 }
 static void modal(){
- rect(0,0,1280,720,INK,184);rect(310,213,660,310,INK,249);rect(310,213,660,3,AMBER,255);
+ rect(0,0,1280,720,INK,184);plate(310,213,660,310,0x172327,249);rect(310,213,660,3,AMBER,255);
  title(355,255,31,PAPER,confirm==1?L"Новая игра?":confirm==2?L"Вернуться в меню?":L"Завершить игру?");
  body(355,313,18,PALE,confirm==1?L"Контрольная точка будет заменена.":!page?L"Игра закроется.":L"Несохранённый прогресс будет потерян.");
  focusBar();title(380,389,20,sel?PAPER:AMBER,L"Отмена");
@@ -83,21 +84,21 @@ static void modal(){
 static void home(){
  grad(0,0,1280,720,0x06161a,135,0,1);grad(0,410,1280,310,0x050e10,0,220,1);
  grad(0,0,945,720,0x051317,255,0,0);grad(0,0,595,720,0x051317,246,0,0);
+ fabric13(0,0,550,720,0,0x1e2d2b,109,1);
+ grad(465,0,150,720,INK,120,0,0);embroidery(17,0,720);
  if(!page){
-  for(int i=0;i<16;i++){
-   glBegin(3);color(AMBER,38);
-   for(int j=0;j<=145;j++){float y=j*5;glVertex3f(12+i*7+27*sn(y*.013+i*.07)+11*sn(y*.036+i*.13)-75,y,0);}glEnd();
-  }
   for(int j=0;j<52;j++){
    float t=phase06(j*.613f+(opt[8]?elapsed*.065f:0));
    rect(555+phase06(j*.756f)*688+18*sn(7*t+j),714-510*t,j%3+1,2,AMBER,140*sn(t*3.14));
   }
-  rect(75,58,50,2,AMBER,255);title(140,50,16,AMBER,L"ВОЙНА ЗА КУБАНЬ");
+  chapterBadge(97,57);title(131,49,17,AMBER,L"ВОЙНА ЗА КУБАНЬ");
+  txt(72,89,78,0x100d0b,L"БЕЗ НОМЕРА",1,.77);
+  txt(69,87,78,0x8c633c,L"БЕЗ НОМЕРА",1,.77);
   txt(69,84,78,PAPER,L"БЕЗ НОМЕРА",1,.77);
-  rect(76,173,449,1,PALE,105);
+  rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.2");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.3");
  }else{
   title(75,63,17,AMBER,L"ИСТОРИЯ ПЕТРОВИЧА");title(70,101,63,PAPER,page==2?L"ПАУЗА":L"ВЫ ПОГИБЛИ");
   body(76,187,23,PAPER,episode(s.chapter));body(76,221,17,PALE,goal().text);
@@ -110,7 +111,7 @@ static void home(){
   if(sel==i)title(457,y,21,AMBER,L">");
  }
  if(!page){
- grad(600,550,604,61,INK,0,148,0);
+ plate(592,546,617,56,0x16221f,185);
  title(617,563,16,GREEN,cacheJob?L"Подготовка районов     /     ESC    Остановить":cacheError==1?L"Нет места или доступа к папке. Проверьте диск.":cacheError==2?L"Все восемь районов подготовлены":L"P    Подготовить все районы на диске   /   +8,59 ГБ");
  if(cacheJob)rect(616,592,566,4,0x395055,255);if(cacheJob)rect(616,592,566*cacheDone/2048.f,4,AMBER,255);}
  if(notice>0)body(75,611,18,AMBER,caption(info));
@@ -120,11 +121,11 @@ static void dialogue(){
  int id=s.scene-1;
  grad(0,0,1280,270,INK,219,0,1);
  if(!(id%2)){
-  rect(79,35,1120,155,INK,215);
+  plate(79,35,1120,155,0x172327,215);
   title(104,51,16,AMBER,id?L"ТЕМ ВРЕМЕНЕМ НА КУБАНИ":L"НОВОТИТАРОВСКАЯ   /   ПЕТРОВИЧ, МЕХАНИК");
   for(int j=0;j<4;j++)body(104,82+24*j,17,PAPER,contextLine(id/2,j));
  }
- grad(0,202,1280,130,INK,0,239,1);rect(0,332,1280,388,INK,239);
+ grad(0,202,1280,130,INK,0,239,1);fabric13(0,332,1280,388,0,0x101d20,249,1);embroidery(18,332,388);
  rect(80,292,5,39,AMBER,255);title(102,292,34,PAPER,line(id,0));
  for(int i=0;i<3;i++){
   float x=82-(1-intro(.045f*i))*42;
@@ -154,26 +155,36 @@ static void ending(){
  if(seals())for(int i=0;i<3;i++)if(!(BTL.final&(1<<i)))mark(runeX(i),runeY(i),2.6,0xe29cff,L"",lensNow());
  if(!locked()&&!seals()&&d<=3.1&&puzzle())for(int i=0;i<3;i++)rect(419+150*i,448,145,5,i<s.pending?GREEN:INK,255);
  if(p){
-  rect(418,456,450,44,INK,215);title(445,469,18,PAPER,p);
+  plate(418,456,450,44,0x172327,215);title(445,469,18,PAPER,p);
   float limit=beaconNow?20:s.chapter==4&&s.stage==2?4:s.stage==1?2:.65f;
   rect(418,497,450*cap(s.hold/limit,0,1),3,AMBER,255);
  }
- if(gameTime<until&&feedback){rect(115,519,1050,42,INK,220);body(134,530,18,PAPER,feedback);}
+ if(gameTime<until&&feedback){plate(115,519,1050,42,0x172327,220);body(134,530,18,PAPER,feedback);}
  if(notice>0){rect(36,125,234,37,INK,195);title(52,136,15,GREEN,caption(info));}
  if(s.hurt>0)rect(0,0,1280,720,0x990d05,s.hurt*260);
 }
 static void atlas(){
  if(key[9]){
-  rect(0,0,1280,720,INK,245);rect(53,81,730,610,PALE,68);
+  rect(0,0,1280,720,INK,245);plate(49,77,738,618,0x93724b,245);
   title(58,30,30,AMBER,episode(s.chapter));rect(58,86,720,600,0x263936,255);
+  fabric13(58,86,720,600,0,0x405549,226,1);
+  // One-metre elevation contours in the same coordinates as the roads.
+  glBegin(1);color(0xdbbf87,68);
+  for(int j=-198;j<200;j+=3)for(int i=-190;i<287;i+=3){
+   float a=altitude(i,j)+30,b=altitude(i+3,j)+30,c=altitude(i,j+3)+30;
+   float x=346+i*1.5,y=386-j*1.5;
+   if((int)a!=(int)b){glVertex3f(x,y,0);glVertex3f(x,y-4.5,0);}
+   if((int)a!=(int)c){glVertex3f(x,y,0);glVertex3f(x+4.5,y,0);}
+  }glEnd();
   chart(346,386,1.5,0);
   if(channelY()<300){float y=386-channelY()*1.5;rect(58,y-8,720,16,0x32789f,255);
   for(int j=-4;j<=6;j++)if(lane(j))rect(341+j*72,y-9,11,18,0xc3a275,255);}
   body(820,517,18,GREEN,zone());
   for(int i=0;i<100;i++){
    Lot l=lots[i];float x=346+l.x*1.5,y=386-l.y*1.5;
+   glPushMatrix();glTranslatef(x,y,0);glRotatef(-l.deg,0,0,1);glTranslatef(-x,-y,0);
    rect(x-9,y-7,18,14,(s.used[i]&2)?0x516259:0xb9ae8e,255);
-   rect(x-2,y+7*l.f-1,4,3,DARK,255);
+   rect(x-2,y+7*l.f-1,4,3,DARK,255);glPopMatrix();
    rect(344+1.5*yardX(i),384-1.5*yardY(i),5,5,amenity(i)==0?0x57b8ff:amenity(i)==1?0xf0874b:WHITE,255);
    if(beacon(i)&&!(s.used[i]&4))rect(x-6,y-6,12,12,0xd18aff,255);
   }

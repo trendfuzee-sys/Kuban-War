@@ -8,7 +8,7 @@ static float blend(float v,float target,float f,float dt){
  return target+(v-target)/(1+t+t*t*(.5f+t*.16667f));
 }
 static int indoors(){
- for(int i=0;i<100;i++)if(ab(s.x-lots[i].x)<5.9&&ab(s.y-lots[i].y)<4.9)return 1;
+ for(int i=0;i<100;i++)if(ab(localX(lots[i],s.x,s.y))<5.9&&ab(localY(lots[i],s.x,s.y))<4.9)return 1;
  return 0;
 }
 static float rain,wet,bolt,parX,parY;

@@ -5,13 +5,20 @@
 #define GREEN 0xb6dfc7
 #define DARK 0x07121a
 static float opacity=1;static void color(U c,int a){a*=opacity;glColor4ub((B)(c>>16),(B)(c>>8),(B)c,(B)a);}
+static int terrainView;
+static void terrainVertex(float x,float y,float z){
+ glVertex3f(x,y,z+(terrainView?altitude(x,y):0));
+}
+#define glVertex3f terrainVertex
 static void model(int i,float x,float y,float z,float heading){
+ float base=terrainView&&(x||y)?altitude(x,y):0;
+ z+=base;
  if(i==42)i=53;
  if(i==34)i=58;
- B *p=meshes[i];int smooth=i>=53,bytes=smooth?40:24;
+ B *p=meshes[i];int smooth=i>=53&&i<75,bytes=smooth?40:24;
  ensure(i);
  if((i==53||i==54||i==55||i==58||(i==56&&s.chapter==4)||i==59||i==67)&&range(x,y)<33&&opt[10]){
-  float shadow[]={1,0,0,0, 0,1,0,0, -.84f,-.41f,0,0, 0,0,i==59||i==67?-.007f:.023f,1};
+  float shadow[]={1,0,0,0, 0,1,0,0, -.84f,-.41f,0,0, 0,0,base+(i==59||i==67?-.007f:.023f),1};
   glPushMatrix();glMultMatrixf(shadow);glTranslatef(x,y,0);glRotatef(heading,0,0,1);
   glEnableClientState(32884);glVertexPointer(3,5126,40,p);
   color(0x17121b,i==59||i==67?71:s.chapter>=10?60:114);glDrawArrays(4,0,cnt[i]);glDisableClientState(32884);glPopMatrix();
@@ -56,7 +63,7 @@ static void flat(){
  glDisable(DEP);glDisable(FOG);glMatrixMode(5889);glLoadIdentity();glOrtho(0,1280,720,0,-1,1);glMatrixMode(5888);glLoadIdentity();
 }
 static void mark(float a,float b,float h,U c,const W *txt,float lens){
- float d=(a-s.x)*cs(s.yaw)+(b-s.y)*sn(s.yaw),side=(a-s.x)*sn(s.yaw)-(b-s.y)*cs(s.yaw),up=h-s.z,front=d*cs(s.pitch)+up*sn(s.pitch);
+ float d=(a-s.x)*cs(s.yaw)+(b-s.y)*sn(s.yaw),side=(a-s.x)*sn(s.yaw)-(b-s.y)*cs(s.yaw),up=h+altitude(a,b)-s.z-altitude(s.x,s.y),front=d*cs(s.pitch)+up*sn(s.pitch);
  float xx=cap(640+side*lens/(front>.1?front:.1),85,1195),yy=cap(360+(d*sn(s.pitch)-up*cs(s.pitch))*lens/(front>.1?front:.1),122,555);
  if(front<=0){xx=side>0?1185:85;yy=360;}
  if(!txt){if(front>0&&(!URBAN||s.hit>0)){rect(xx-11,yy-7,22,4,DARK,255);rect(xx-10,yy-6,20,2,c,255);}return;}
@@ -76,6 +83,14 @@ static void quad(float x,float y,float z,float a,float b,float h){
 static void tile(float x,float y,float z,float a,float b){
  glTexCoord2f(0,0);glVertex3f(x-a,y-b,z);glTexCoord2f(1,0);glVertex3f(x+a,y-b,z);
  glTexCoord2f(1,1);glVertex3f(x+a,y+b,z);glTexCoord2f(0,1);glVertex3f(x-a,y+b,z);
+}
+static void fieldMesh(float x,float y,float width,float height,float z,int nx,int ny){
+ for(int i=0;i<nx;i++)for(int j=0;j<ny;j++){
+  float u=(float)i/nx,v=(float)j/ny,t=(float)(i+1)/nx,w=(float)(j+1)/ny;
+  float a=x+width*u,b=x+width*t,c=y+height*v,d=y+height*w;
+  glTexCoord2f(u,v);glVertex3f(a,c,z);glTexCoord2f(t,v);glVertex3f(b,c,z);
+  glTexCoord2f(t,w);glVertex3f(b,d,z);glTexCoord2f(u,w);glVertex3f(a,d,z);
+ }
 }
 static void screenTex(int id,float top,float bottom,int alpha){
  glEnable(TEX);glBindTexture(TEX,id);color(WHITE,alpha);glBegin(7);
@@ -145,7 +160,7 @@ static void characters(void){
   if(f.hp<=0){
    if(s.fall[i]<=0)continue;
    float t=cap(s.fall[i]*1.7,0,1);
-   glPushMatrix();glTranslatef(f.x,f.y,.02+.24*t*t);glRotatef(f.face,0,0,1);glRotatef(-88*t*t,0,1,0);
+   glPushMatrix();glTranslatef(f.x,f.y,altitude(f.x,f.y)+.02+.24*t*t);glRotatef(f.face,0,0,1);glRotatef(-88*t*t,0,1,0);
    model(index,0,0,0,0);glPopMatrix();
    glEnable(TEX);glBindTexture(TEX,8);color(index==10?0x440d0a:0x154241,209);glBegin(7);
    float q=cap(s.fall[i]*.32,0,.84);tile(f.x-cs(f.face*.017453)*1.12,f.y-sn(f.face*.017453)*1.12,.032,q,q*.74);glEnd();glDisable(TEX);
@@ -154,7 +169,7 @@ static void characters(void){
   stride11=f.stun>0?0:1;step11=f.walk*.85;flinch11=cap(f.stun*2,0,1);
   if(range(f.x,f.y)<38){
    static const float projection[]={1,0,0,0, 0,1,0,0, -.84f,-.41f,0,0, 0,0,.026f,1};
-   glPushMatrix();glMultMatrixf(projection);glTranslatef(f.x,f.y,0);glRotatef(f.face,0,0,1);
+   glPushMatrix();glTranslatef(0,0,altitude(f.x,f.y));glMultMatrixf(projection);glTranslatef(f.x,f.y,0);glRotatef(f.face,0,0,1);
    glEnableClientState(32884);glVertexPointer(3,5126,40,meshes[index]);
    color(0x141418,s.chapter>=10?58:123);glDrawArrays(4,0,cnt[index]);glDisableClientState(32884);glPopMatrix();
   }
@@ -172,14 +187,15 @@ static void world(int width,int height){
  int mist=s.chapter>=10,night=s.chapter==5||s.chapter==9;
  glClearColor(.01,.02,.025,1);glClear(16640);flat();
  float ya=page?s.yaw:(.22f+(opt[8]?.032f*sn(gameTime*.22f)-.061*parX:0)),pi=page?s.pitch:.027f-(opt[8]?.033*parY:0),lens=page?lensNow():670;
- sky09(ya,pi,lens,night,mist);
+
  glEnable(DEP);glEnable(FOG);
  float fog[]={mist?.41f:night?.14f:.76f,mist?.55f:night?.19f:.73f,mist?.63f:night?.26f:.68f,1};
  glFogfv(2918,fog);glFogi(2917,2048);glFogf(2914,mist?.043:night?.026:URBAN?.012:.008);
  glMatrixMode(5889);glLoadIdentity();double w=.025*640/lens,t=w*.5625;glFrustum(-w,w,-t,t,.025,450);
  glMatrixMode(5888);glLoadIdentity();glRotatef(-90,1,0,0);glRotatef(90,0,0,1);glPushMatrix();
  glRotatef(page==1?m.roll:0,1,0,0);glRotatef(pi*57.29578,0,1,0);glRotatef(-ya*57.29578,0,0,1);float shift=page==1?m.cy:0;
- glTranslatef(page?-s.x+sn(ya)*shift:opt[8]?.22*sn(gameTime*.26):0,page?-s.y-cs(ya)*shift:opt[8]?.21*parX:0,page?-s.z-(page==1?m.cz:0):-1.6f);
+ sky13(night,mist);terrainView=page&&PET;if(terrainView)plan();glEnable(DEP);glEnable(FOG);
+ glTranslatef(page?-s.x+sn(ya)*shift:opt[8]?.22*sn(gameTime*.26):0,page?-s.y-cs(ya)*shift:opt[8]?.21*parX:0,page?-s.z-altitude(s.x,s.y)-(page==1?m.cz:0):-1.6f);
  if(!page){
   model(26,0,0,0,0);model(27,0,0,0,0);model(28,0,0,0,0);
   model(30,9.5,-1.1,0,32);
@@ -197,7 +213,7 @@ static void world(int width,int height){
   characters();
   if(mist)spray(ya);climate(ya);
  }
- fireFX(ya);glPopMatrix();glDisable(FOG);
+ fireFX(ya);terrainView=0;glPopMatrix();glDisable(FOG);
  if(page==1&&(!PET||ARMED)){
   glClear(256);glPushMatrix();
   float handle=opt[18]*.25f,look=sn(3.141593*m.inspect),reach=sn(3.141593*m.reach),damp=(1-m.aim)*handle;
@@ -235,3 +251,5 @@ static void world(int width,int height){
   glTexCoord2f(1,1);glVertex3f(x+95,y+95,0);glTexCoord2f(0,1);glVertex3f(x-95,y+95,0);glEnd();glBlendFunc(770,771);glDisable(TEX);
  }
 }
+
+#undef glVertex3f

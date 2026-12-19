@@ -1,27 +1,76 @@
-// One lot on each side of the road, five east-west roads.
-typedef struct {float x,y,f;} Lot;
+// Lots follow local street tangents. World/local transforms also serve doors and collision.
+typedef struct {float x,y,f,c,t,deg;int row,wire;} Lot;
 static Lot lots[100];
 static int district;
 static const W *feedback;
 static float until;
+static float localX(Lot l,float x,float y){return (x-l.x)*l.c+(y-l.y)*l.t;}
+static float localY(Lot l,float x,float y){return (y-l.y)*l.c-(x-l.x)*l.t;}
+static float entryX(Lot l,float d){return l.x+d*l.f*l.t;}
+static float entryY(Lot l,float d){return l.y-d*l.f*l.c;}
+static float poleY(Lot l){return avenue(l.row,l.x-6*l.f)+6*l.f;}
+static void grade13(){
+ for(int j=0;j<237;j++)for(int i=0;i<281;i++)relief[j][i]=hillside(i*2-232,j*2-236);
+ for(int n=0;n<100;n++){
+  Lot l=lots[n];float z=hillside(l.x,l.y);
+  for(int j=(int)((l.y+236)/2)-9;j<=(int)((l.y+236)/2)+9;j++)
+  for(int i=(int)((l.x+232)/2)-9;i<=(int)((l.x+232)/2)+9;i++){
+   float x=i*2-232,y=j*2-236;
+   float a=ab(localX(l,x,y))-8,b=ab(localY(l,x,y))-7;
+   float w=smooth13((a>b?a:b)/8);
+   relief[j][i]=relief[j][i]*w+z*(1-w);
+  }
+ }
+}
+static int reserved13(float x,float y){
+ if(ab(y-channelY())<21)return 1;
+ if(ab(y)<14&&x>-18&&x<121)return 1;
+ if(ab(y+40)<13&&ab(x)<32)return 1;
+ if(ab(y+80)<13&&ab(x-96)<32)return 1;
+ if(ab(y-80)<13&&ab(x)<32)return 1;
+ for(int k=-3;k<=5;k++)if(ab(x-48*k)<15){
+  for(int j=-1;j<=2;j++)if(ab(y-80*j)<14)return 1;
+ }
+ return 0;
+}
 static void plan(){
  if(district==s.chapter)return;
  district=s.chapter;
  for(int i=0;i<100;i++){
-  int f=i%2?-1:1;
-  U h=(i+111*s.chapter)*2654435761u;h^=h>>16;
-  int row=i/20-2;float x=-168+48*(i/2%10)+(int)(h%15)-7;
-  float road=avenue(row,x);
-  float setback=(URBAN?13:15)+(int)((h>>8)%(URBAN?6:10));
-  float y=road+f*setback;
-  if(channelY()<300&&ab(y-channelY())<16)y=channelY()+(y<channelY()?-16:16);
-  lots[i]=(Lot){x,y,f};
+  U h=mixBits(109*s.chapter+i*2371);
+  for(int attempt=0;;attempt++){
+   h=mixBits(h+113+attempt);int f=h&1?1:-1,row=(h>>2)%5-2;
+   float x=-173+(int)((h>>6)%442);
+   int side=(h>>20)%10;
+   float setback=(URBAN?13:15)+((h>>16)%(URBAN?13:20));
+   if(side<2)setback+=9;
+   float y=avenue(row,x)+f*setback;
+   if(attempt<110&&(!link13(0,row,x)||(!i&&row!=0)))continue;
+   if(ab(y)>183||reserved13(x,y))continue;
+   int ok=1;
+   for(int k=-4;k<=6;k++)if(lane(k)&&link13(1,k,y)&&ab(x-sideStreet(k,y))<11){ok=0;break;}
+   if(!ok)continue;
+   for(int k=0;k<i;k++)if(ab(x-lots[k].x)<(attempt<900?29:26)&&ab(y-lots[k].y)<(attempt<900?24:21)){ok=0;break;}
+   if(!ok)continue;
+   float a=cap(angle(10,avenue(row,x+5)-avenue(row,x-5)), -.31,.31)+((int)(h%13)-6)*.012;
+   if(i==42)a=0;
+   lots[i]=(Lot){x,y,f,cs(a),sn(a),a*57.29578,row,-1};
+   break;
+  }
  }
+ for(int i=0;i<100;i++){
+  Lot *l=&lots[i];float best=72;
+  for(int j=0;j<100;j++){
+   float d=lots[j].x-l->x;
+   if(d>0&&d<best&&lots[j].row==l->row&&lots[j].f==l->f){l->wire=j;best=d;}
+  }
+ }
+ grade13();
 }
-static int kind(int i){return (i*7+s.chapter*3+i/10)%4;}
+static int kind(int i){return mixBits(i+917*s.chapter)%4;}
 static int beacon(int i){return i==14||i==63||i==89;}
 static int stations(){return !!(s.used[14]&4)+!!(s.used[63]&4)+!!(s.used[89]&4);}
-static int amenity(int i){return (i/2+i+s.chapter)%3;}
+static int amenity(int i){return mixBits(i*17+s.chapter*23)%3;}
 static float yardX(int i){return lots[i].x+10*lots[i].f;}
 static float yardY(int i){return lots[i].y-4*lots[i].f;}
 static void say(const W *str){feedback=str;until=gameTime+3.4f;}
@@ -36,19 +85,24 @@ static int solid(float x,float y){
  for(int i=0;i<100;i++){
   Lot l=lots[i];float a=ab(x-l.x),b=(y-l.y)*l.f;
   if(a>14||ab(b)>13)continue;
+  a=ab(localX(l,x,y));b=localY(l,x,y)*l.f;
   if(a<6.26&&b>-5.26&&b<5.26){
    if(b<-4.48)return a>.89||!(s.used[i]&1);
    return a>4.52||b>3.65;
   }
   if(amenity(i)==2 ? (ab(x-yardX(i))<2.43&&ab(y-yardY(i))<1.38):dist(x-yardX(i),y-yardY(i))<.94)return 1;
-  if(dist(x-l.x+6*l.f,y-avenue(i/20-2,l.x-6*l.f)-6*l.f)<.38)return 1;
-  if(dist(x-l.x+9*l.f,b+3)<.52||dist(x-l.x-3,b-9)<.52)return 1;
+  if(dist(x-l.x+6*l.f,y-poleY(l))<.38)return 1;
+  if(dist(x-l.x+9*l.f,(y-l.y)*l.f+3)<.52||dist(x-l.x-3,b-9)<.52)return 1;
  }
  return 0;
 }
 static int clearLine(float x,float y){
+ float z=altitude(s.x,s.y)+s.z,end=altitude(x,y)+1.4;
  float dx=x-s.x,dy=y-s.y;int n=1+(int)(dist(dx,dy)*3);
- for(int j=1;j<n;j++)if(solid(s.x+dx*j/n,s.y+dy*j/n))return 0;
+ for(int j=1;j<n;j++){
+  float t=(float)j/n,u=s.x+dx*t,v=s.y+dy*t;
+  if(solid(u,v)||altitude(u,v)>z+(end-z)*t)return 0;
+ }
  return 1;
 }
 static const W *scrap(int i){
@@ -68,9 +122,9 @@ static const W *useLot(int act){
  for(int i=0;i<100;i++){
   Lot l=lots[i];B *v=s.used+i;
   if(ab(s.x-l.x)>14||ab(s.y-l.y)>9)continue;
-  if(range(l.x,l.y-4.9*l.f)<2.45){
+  if(range(entryX(l,4.9),entryY(l,4.9))<2.45){
    if(act){
-    if((*v&1)&&ab(s.y-l.y+4.9*l.f)<.55)say(L"Отойди от порога на шаг.");
+    if((*v&1)&&ab(localY(l,s.x,s.y)+4.9*l.f)<.55)say(L"Отойди от порога на шаг.");
     else {*v^=1;sound(2);}
    }
    return *v&1?L"E    Закрыть дверь":L"E    Открыть дверь";
@@ -92,7 +146,7 @@ static const W *useLot(int act){
    }
    return L"E    Настроить передатчик";
   }
-  if(ab(s.x-l.x)<4.65&&ab(s.y-l.y)<3.8&&ab(s.x-l.x)>3.1){
+  if(ab(localX(l,s.x,s.y))<4.65&&ab(localY(l,s.x,s.y))<3.8&&ab(localX(l,s.x,s.y))>3.1){
    if(act)say(scrap(i));
    return L"E    Прочитать записку на полке";
   }

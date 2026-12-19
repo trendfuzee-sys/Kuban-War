@@ -46,13 +46,24 @@ iron=0x393735
 white=0xf5ecd1
 dark=0x201e1c
 wood=0x8e5732
-for kind in range(4):
-    rng=random.Random(kind)
+names=['САДОВАЯ  7','АМБУЛАТОРИЯ','ПРОДУКТЫ','АВТОСЕРВИС',
+       'ЮЖНАЯ  18','АПТЕКА','ПЕКАРНЯ','ЭЛЕВАТОР',
+       'ТИХАЯ  4','МЕДПУНКТ','ПОЧТА','ЛОДОЧНАЯ',
+       'ПОЛЕВАЯ  25','ФЕЛЬДШЕР','КООПЕРАТИВ','ДЕПО',
+       'САДОВАЯ  12','ПОЛИКЛИНИКА','РЫНОК','ЦЕХ  3']
+for variant in range(20):
+    kind=variant%4
+    style=variant//4
+    rng=random.Random(variant)
     buf=bytearray()
     H=[3.35,3.8,3.65,4.55][kind]
     wall=[0xe8c698,0xe6e1d3,0xba7450,0x93928d][kind]
     trim=[0x408783,0x429096,0xa52217,0x47535b][kind]
     roof=[0x94432b,0x486367,0x4d4640,0x673d2e][kind]
+    if style:
+        wall=[wall,0xcac1a3,0xacc5c0,0x99553c,0xe6ca96][style]
+        trim=[trim,0x557759,0x366477,0x6a2c20,0x4e5353][style]
+        roof=[roof,0x394b48,0x664941,0x683328,0x384551][style]
     side=0
     box(-6,-5,-.17,6,5,.018,[0x947657,0xb6b5a7,0x947567,0x655e52][kind])
     for i in range(1,20):
@@ -141,7 +152,7 @@ for kind in range(4):
     side=0
     box(-6.27,-5.34,H,6.27,5.34,H+.17,roof)
     if kind in (0,3):
-        rise=2.04 if kind==0 else 1.21
+        rise=(2.04 if kind==0 else 1.21)+[0,.65,.25,.5,-.17][style]
         for x in (-6,6):
             face((x,-5,H+.165),(x,5,H+.165),(x,0,H+rise+.17),(x,0,H+rise+.17),shade(wall,.7))
         for d in (-1,1):
@@ -166,7 +177,7 @@ for kind in range(4):
     z=[2.91,3.18,3.16,3.32][kind]
     box(-board-.08,-5.28,z-.36,board+.08,-5.1,z+.36,iron)
     box(-board,-5.3,z-.32,board,-5.27,z+.32,trim)
-    label(['САДОВАЯ  7','АМБУЛАТОРИЯ','ПРОДУКТЫ','АВТОСЕРВИС'][kind],0,-5.31,z,[1.92,4.32,4.58,4.49][kind],white)
+    label(names[variant],0,-5.31,z,[1.92,4.32,4.58,4.49][kind],white)
     if kind==1:
         box(-.49,-5.24,3.62,.49,-5.06,4.6,white)
         box(-.13,-5.28,3.7,.13,-5.24,4.52,0xc53129)
@@ -178,6 +189,40 @@ for kind in range(4):
     for x in (-3.82,0,3.82):
         box(x-.68,-.14,H-.16,x+.68,.14,H,iron)
         box(x-.62,-.09,H-.18,x+.62,.09,H-.16,0xfff6cf)
-    with open(f'home{kind}.bin','wb') as f:
+    if style==1:
+        # Painted veranda with a corrugated roof and pierced valance
+        for i in range(42):
+            x=-5.88+i*.28
+            face((x,-7.13,2.52),(x+.28,-7.13,2.52),(x+.28,-5.22,2.86),(x,-5.22,2.86),shade(roof,1.24 if i%2 else .98))
+            box(x,-7.13,2.39+(i%2)*.07,x+.23,-7.04,2.53,white)
+        for x in [-5.68,-2.14,2.14,5.68]:
+            box(x-.056,-7.04,-.22,x+.056,-6.93,2.53,white)
+            box(x-.11,-7.11,.04,x+.11,-6.87,.69,trim)
+        for k in [-1,1]:
+            for i in range(17):
+                x=k*(2.18+.206*i)
+                box(x-.049,-7,-.14,x+.049,-6.93,.89,trim)
+            x=-5.74 if k<0 else 2.1
+            box(x,-7.07,.87,x+3.64,-6.9,.95,white)
+    elif style==2:
+        for i in range(33):
+            x=-5.775+i*.35
+            c=trim if i%2 else white
+            face((x,-6.56,2.33),(x+.35,-6.56,2.33),(x+.35,-5.31,2.63),(x,-5.31,2.63),c)
+            box(x,-6.57,2.17,x+.35,-6.5,2.35,c)
+    elif style==3:
+        for k in [-1,1]:
+            x=k*4.82
+            box(x-.24,-5.27,-.15,x+.24,-5,H+.1,0x653d30)
+            for i in range(12):box(x-.28,-5.31,i*.27,x+.28,-5.24,i*.27+.058,0xb48261)
+        for i in range(24):box(-6+i*.5,-5.17,H-.38,-5.77+i*.5,-5,H-.22,0xc7a384)
+    elif style==4:
+        box(-5.83,-5.69,H-.14,5.83,-5,H+.08,trim)
+        for i in range(12):
+            x=-5.6+i*.99
+            box(x,-5.61,H-.27,x+.07,-5.09,H,iron)
+        box(-4,1,H-.1,-3.93,1.06,H+3.02,iron)
+        for i in range(6):box(-4.42,.97,H+1.73+i*.2,-3.44,1.04,H+1.76+i*.2,iron)
+    with open(f'home{variant}.bin' ,'wb') as f:
         f.write(struct.pack('<I',len(buf)//24)+buf)
     print(kind,len(buf)//72,'triangles')

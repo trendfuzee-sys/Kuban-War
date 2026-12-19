@@ -3,8 +3,12 @@ static void roadVertex(int v,float t,float k,float off,float z,float uv,float s0
 }
 static void ribbon(int v,int n,float t,float a,float b,float z){
  float d=v?sideStreet(n,t):avenue(n,t),e=v?sideStreet(n,t+3):avenue(n,t+3);
- roadVertex(v,t,d,a,z,t/8,0);roadVertex(v,t+3,e,a,z,(t+3)/8,0);
- roadVertex(v,t+3,e,b,z,(t+3)/8,1);roadVertex(v,t,d,b,z,t/8,1);
+ int count=1+(int)(ab(b-a)/1.85);
+ for(int j=0;j<count;j++){
+  float s0=(float)j/count,s1=(float)(j+1)/count,p=a+(b-a)*s0,q=a+(b-a)*s1;
+  roadVertex(v,t,d,p,z,t/8,s0);roadVertex(v,t+3,e,p,z,(t+3)/8,s0);
+  roadVertex(v,t+3,e,q,z,(t+3)/8,s1);roadVertex(v,t,d,q,z,t/8,s1);
+ }
 }
 static void boulevard(){
  ensure(26);int night=s.chapter==5||s.chapter==9;
@@ -13,11 +17,15 @@ static void boulevard(){
   if(v&&!lane(n))continue;
   float r=v?3.41:laneWidth(n);
   for(int t=-216;t<(v?216:306);t+=3){
+   if(!link13(v,n,t+1))continue;
    float d=v?sideStreet(n,t):avenue(n,t);
    if(range(v?d:t,v?t:d)>176)continue;
    color(night?0x49505d:s.chapter==8?0x98805f:URBAN?0x88847e:0x968b79,255);
    ribbon(v,n,t,-r,r,v?-.009:0);
+   int cross=0;
+   if(v)for(int j=-2;j<=2;j++)if(ab(t+1.5-avenue(j,d))<7)cross=1;
    for(int k=-1;k<=1;k+=2){
+    if(cross||(!v&&!roadside(n,t+1.5)))continue;
     color(night?0x363438:0x685342,255);ribbon(v,n,t,k*r,k*(r+1.48),-.021);
     if(!v&&roadside(n,t+1.5)){
      color(night?0x586073:0xbdb7a4,255);ribbon(v,n,t,k*r,k*(r+.24),.108);
@@ -34,7 +42,7 @@ static void boulevard(){
  // Broken shoulders, ochre leaf litter, loose gravel, oil and tyre tracks.
  glDepthMask(0);glEnable(TEX);glBindTexture(TEX,8);glBegin(7);
  for(int j=-2;j<=2;j++)for(int x=-192;x<289;x+=4){
-  float y=avenue(j,x);if(range(x,y)>68)continue;
+  float y=avenue(j,x);if(!link13(0,j,x)||range(x,y)>68)continue;
   U h=mixBits((x+467)*(j+5)*s.chapter);
   color(0x211c18,117);tile(x,y+(int)(h%7)-3,.015,.25+(h%22)*.064,.16+(h%19)*.04);
   for(int k=-1;k<=1;k+=2){color(0x29211b,175);tile(x,y+k*(laneWidth(j)+.8),.042,2.85,1.04);}
@@ -42,7 +50,7 @@ static void boulevard(){
  glEnd();glDisable(TEX);glDepthMask(1);
  glBegin(4);
  for(int j=-2;j<=2;j++)for(int x=-192;x<=288;x+=3){
-  float y=avenue(j,x);if(range(x,y)>54)continue;
+  float y=avenue(j,x);if(!link13(0,j,x)||range(x,y)>54)continue;
   U h=mixBits((x+467)*(j+5)*s.chapter);
   for(int k=0;k<88;k++){
    h=h*1664525u+1013904223u;
@@ -53,7 +61,7 @@ static void boulevard(){
  }
  glEnd();
  for(int j=-2;j<=2;j++)for(int x=-190;x<=286;x+=5){
-  if(!roadside(j,x))continue;
+  if(!link13(0,j,x)||!roadside(j,x))continue;
   float y=avenue(j,x);
   if(range(x,y)>24+opt[10]*9)continue;
   for(int k=-1;k<=1;k+=2)model(65,x,y+k*(laneWidth(j)+.93),.04,21*cs(x));

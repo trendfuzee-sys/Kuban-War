@@ -9,7 +9,7 @@ static H music;static struct {H buf;U size,recorded;L user;U flags,loops;L next,
 static int opt[21]={1,5,3,4,0,1,1,0,1,1,2,2,4,1,3,3,3,3,3,3,0};
 static const int defaults[21]={1,5,3,4,0,1,1,0,1,1,2,2,4,1,3,3,3,3,3,3,0};
 static B *widths[2];
-static B *snd[29],*meshes[75],*hd[75]; static int cnt[75],loaded[75],song=-1;
+static B *snd[29],*meshes[91],*hd[91]; static int cnt[91],loaded[91],song=-1;
 static void sound(int i){
 #ifdef _WIN32
  if(opt[6])PlaySoundW(snd[i],0,5);
@@ -50,6 +50,7 @@ static void init(){
  for(int j=0;j<2;j++){texture(82+j,2048,1024,6406,p,0);p+=2097152;}
  for(int j=17;j<29;j++){U size=*(U*)p;p+=4;snd[j]=p;p+=size;}
  for(int i=53;i<75;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*40;}
+ for(int i=75;i<91;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*24;}
  glBlendFunc(770,771);glEnable(3042);
 }
 float sn(float a){float x;__asm__("fsin":"=t"(x):"0"(a));return x;}

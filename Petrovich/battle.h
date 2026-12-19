@@ -55,7 +55,7 @@ static int breakSeal(float dx,float dy,float pitch,float near){
  if(!seals())return 0;
  for(int j=0;j<3;j++)if(!(BTL.final&(1<<j))){
   float x=runeX(j)-s.x,y=runeY(j)-s.y,t=x*dx+y*dy;
-  if(t>.02&&t<near&&ab(x*dy-y*dx)<.7&&ab(s.z+t*sn(pitch)/cs(pitch)-1.62)<.74&&clearLine(runeX(j),runeY(j))){
+  if(t>.02&&t<near&&ab(x*dy-y*dx)<.7&&ab(s.z+altitude(s.x,s.y)-altitude(runeX(j),runeY(j))+t*sn(pitch)/cs(pitch)-1.62)<.74&&clearLine(runeX(j),runeY(j))){
    BTL.final|=1<<j;BTL.parts++;BTL.blastTime=.39;BTL.bx=runeX(j);BTL.by=runeY(j);s.hit=.2;
    if(!seals())say(L"Связь с подвалом оборвана. Запускай генератор!");
    return 1;
@@ -70,7 +70,7 @@ static void shoot(){
   float yaw=s.yaw+r*sn(k*2.4),pitch=s.pitch+r*cs(k*2.4);
   float dx=cs(yaw),dy=sn(yaw),near=g==BUCK?27:110;int target=-1,head=0;
   for(int i=0;i<16;i++)if(UTS[i].hp>0){
-   float a=UTS[i].x-s.x,b=UTS[i].y-s.y,d=a*dx+b*dy,h=s.z+d*sn(pitch)/cs(pitch);
+   float a=UTS[i].x-s.x,b=UTS[i].y-s.y,d=a*dx+b*dy,h=s.z+altitude(s.x,s.y)-altitude(UTS[i].x,UTS[i].y)+d*sn(pitch)/cs(pitch);
    float scale=sizeOfFoe(BTL.ai[i].role);
    if(d>0&&d<near&&ab(a*dy-b*dx)<.4*scale&&h>0&&h<1.92*scale&&clearLine(UTS[i].x,UTS[i].y)){
     target=i;near=d;head=h>1.47*scale;}
@@ -80,7 +80,7 @@ static void shoot(){
    int type=BTL.ai[target].role;
    float dmg=(g==0?49:g==1?28:20)*(1+.2*BTL.up[0]);
    if(head)dmg*=g==2?1.32:2.22;else if(type==GUARD||type==CAPTAIN)dmg*=.58;
-   strike(target,dmg,0);BTL.spark=.13;BTL.sx=s.x+dx*near;BTL.sy=s.y+dy*near;BTL.sz=s.z+near*sn(pitch)/cs(pitch);
+   strike(target,dmg,0);BTL.spark=.13;BTL.sx=s.x+dx*near;BTL.sy=s.y+dy*near;BTL.sz=s.z+altitude(s.x,s.y)-altitude(BTL.sx,BTL.sy)+near*sn(pitch)/cs(pitch);
   }
  }
  s.cool[1]=3;s.ammo--;s.cd=g==0?.23:g==1?.086:.68;BTL.burst=.074;
@@ -100,7 +100,7 @@ static void weapons(float dt){
  if(tap['G']&&BTL.grenades&&BTL.blastTime<=0){
   float t=0;
   for(float u=.2;u<=21;u+=.2){
-   if(solid(s.x+cs(s.yaw)*u,s.y+sn(s.yaw)*u)||s.z+u*sn(s.pitch)-.004*u*u<0)break;
+   if(solid(s.x+cs(s.yaw)*u,s.y+sn(s.yaw)*u)||s.z+altitude(s.x,s.y)-altitude(s.x+cs(s.yaw)*u,s.y+sn(s.yaw)*u)+u*sn(s.pitch)-.004*u*u<0)break;
    t=u;
    int found=0;for(int i=0;i<16;i++)if(UTS[i].hp>0&&dist(UTS[i].x-s.x-cs(s.yaw)*t,UTS[i].y-s.y-sn(s.yaw)*t)<.8)found=1;
    if(found)break;

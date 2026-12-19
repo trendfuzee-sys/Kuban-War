@@ -1,7 +1,7 @@
 static void shootSeals(){
  if(!seals())return;
  float yaw=s.yaw,pitch=s.pitch;
- for(int i=0;i<3;i++){s.pitch=0;s.yaw=angle(runeX(i)-s.x,runeY(i)-s.y);shoot();}
+ for(int i=0;i<3;i++){s.pitch=angle(range(runeX(i),runeY(i)),altitude(runeX(i),runeY(i))-altitude(s.x,s.y));s.yaw=angle(runeX(i)-s.x,runeY(i)-s.y);shoot();}
  assert(!seals());s.pitch=pitch;s.yaw=yaw;
 }
 static void storyTest(int route,int snaps){
