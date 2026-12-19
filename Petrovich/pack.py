@@ -21,3 +21,4 @@ with open('data','wb') as out:
  out.write(Path('atelier.bin').read_bytes())
  for v in range(4,20):
   out.write(Path(f'home{v}.bin').read_bytes())
+ out.write(Path('visual17.bin').read_bytes())

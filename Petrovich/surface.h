@@ -10,6 +10,7 @@ static U shader,finishProgram;static int uPixel,uTorch;
 static int uLight,uProps,uPose;static float stride11,step11,flinch11;
 static void (*activate)(U),(*set4)(int,float,float,float,float);
 #include "sunlight.h"
+#include "shaders17.h"
 static void setupSurface(){
  U (*create)(U),(*make)(void);void (*source)(U,int,const char**,int*),(*compile)(U),(*attach)(U,U),(*link)(U),(*check)(U,U,int*);int (*uniform)(U,const char*);
 #define RES(var,name) var=(void*)resolve("gl" #name);if((L)var<=3)return
@@ -31,7 +32,7 @@ static void setupSurface(){
  "vec4 eye=vec4(p,1.);float height=dot(rowZ,eye);"
  "sunCoord=vec3(.5+(vec2(dot(rowX,eye),dot(rowY,eye))-shadow.xy*height)*shadow.z,.5-height/160.);local=v.xyz;uv=gl_MultiTexCoord0.xy;tint=gl_Color;gl_Position=gl_ModelViewProjectionMatrix*v;}";
  const char *frag="#version 120\nvarying vec3 smoothN;uniform vec4 lamp;uniform sampler2D albedo;uniform vec4 light;uniform vec4 prop;"
- "uniform vec4 shadow;uniform sampler2D depthMap;varying vec3 sunCoord;"
+ "uniform vec4 skyAxis;uniform sampler2D skyEnv;uniform vec4 shadow;uniform sampler2D depthMap;varying vec3 sunCoord;"
  "varying vec3 p;varying vec3 local;varying vec2 uv;varying vec4 tint;"
  "void main(){vec3 sampleC=texture2D(albedo,uv).rgb;vec3 base=sampleC*tint.rgb;"
  "vec3 V=normalize(-p),N=normalize(cross(dFdx(p),dFdy(p)));"
@@ -51,7 +52,11 @@ static void setupSurface(){
  "vec3 sky=mix(vec3(.49,.65,.88),vec3(.86,.95,1.),light.w);"
  "vec3 c=base*sky*(.81+.13*N.y)*shade*(1.-.19*moisture);"
  "c+=(base*.49+min(vec3(.84),spec*F))*nl*vec3(1.,.79,.59)*light.w;"
- "c+=vec3(.28,.42,.49)*pow(1.-nv,3.)*moisture;"
+ "if(skyAxis.w>0.&&(moisture>.01||lamp.z>.5)){vec3 R=reflect(-V,N);"
+ "float alt=R.y*cos(skyAxis.y)-R.z*sin(skyAxis.y);"
+ "float az=atan(-R.x,-R.z*cos(skyAxis.y)-R.y*sin(skyAxis.y))+skyAxis.x;"
+ "vec3 refl=texture2D(skyEnv,vec2(.5+az*.159155,.5-asin(clamp(alt,-1.,1.))*.31831),3.7).rgb;"
+ "c+=min(vec3(1.6),refl)*(.04+.36*pow(1.-nv,3.))*max(moisture,lamp.z*.44)*skyAxis.z;}"
  "if(lamp.y>.5){float rim=pow(1.-clamp(nv,0.,1.),3.);float broad=.74+.32*max(0.,dot(N,normalize(vec3(.65,.55,.41))));"
  "c=c*(.55+.45*broad)+vec3(.102,.083,.061)*rim*(.44+nl)*light.w;"
  "float grime=texture2D(albedo,uv*2.77).r;c*=clamp(.24+.87*grime,.69,1.09);"
@@ -86,7 +91,12 @@ static void setupSurface(){
  "vec2 g=vec2(l(a-b),l(e-d));float contrast=length(g);vec2 dir=vec2(g.y,-g.x)/max(.001,contrast);"
  "vec3 mean=(a+b+d+e)*.25;vec3 edge=(sampleAt(.65*dir)+sampleAt(-.65*dir))*.5;"
  "c=mix(c,edge*.76+mean*.24,.73*smoothstep(.04,.31,contrast));"
- "c+=.08*max(vec3(0.),mean-.72);c+=.026*(1.-c);c=mix(c,c*c*(3.-2.*c),.19);"
+ "vec3 glow=vec3(0.);for(int i=0;i<8;i++){float q=float(i)*2.39996;vec2 v=vec2(cos(q),sin(q));"
+ "glow+=max(vec3(0.),sampleAt(v*(3.+float(i)*1.85))-.69);}"
+ "vec3 x=pow(max(c,vec3(0.)),vec3(2.2))*.79+.034*glow;"
+ "vec3 film=x*(2.51*x+.03)/(x*(2.43*x+.59)+.14);"
+ "c=mix(c,pow(clamp(film,0.,1.),vec3(.4545)),.67);"
+ "vec2 q=t-.5;c*=1.-.28*dot(q,q);"
  "c+=vec3(.018,.006,-.013)*smoothstep(.35,.8,l(c));"
  "c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))))-.5)*.014;gl_FragColor=vec4(c,1.);}";
  v=create(35633);f=create(35632);program=make();ok=0;
@@ -96,7 +106,27 @@ static void setupSurface(){
  RES(allocate,GenFramebuffers);RES(bindPanel,BindFramebuffer);RES(attachPanel,FramebufferTexture2D);
  RES(checkPanel,CheckFramebufferStatus);RES(blendPanel,BlendFuncSeparate);
 #undef RES
- setupSun(allocate,uniform);allocate(1,&panelFBO);if(!panelFBO)return;
+ setupSun(allocate,uniform);
+ if(sunPanel){
+  const char *fx[]={gunFS17,skyFS17,depthFS17};U *targets[]={&hands17,&sky17,&depth17};
+  U g=create(35633);source(g,1,&vertex17,0);compile(g);
+  for(int i=0;i<3;i++){
+   U fragment=create(35632),pg=make();int success=0;
+   source(fragment,1,&fx[i],0);compile(fragment);attach(pg,g);attach(pg,fragment);link(pg);check(pg,35714,&success);
+   if(success)*targets[i]=pg;
+  }
+  if(hands17){
+   activate(hands17);sampler16(uniform(hands17,"specTex"),1);sampler16(uniform(hands17,"normTex"),2);
+   sampler16(uniform(hands17,"env"),3);uScene17=uniform(hands17,"scene");uView17=uniform(hands17,"view");activate(0);
+  }
+  if(sky17)uSky17=uniform(sky17,"light");
+  activate(shader);sampler16(uniform(shader,"skyEnv"),3);uWorld17=uniform(shader,"skyAxis");activate(0);
+  if(depth17){
+   activate(depth17);sampler16(uniform(depth17,"sunMap"),1);activate(0);
+   uLightSpace17=uniform(depth17,"lightSpace");uOrigin17=uniform(depth17,"origin");uAxes17=uniform(depth17,"axes");
+   uAO17=uniform(depth17,"pixel");uAir17=uniform(depth17,"air");}
+ }
+ allocate(1,&panelFBO);if(!panelFBO)return;
  f=create(35632);program=make();ok=0;
  source(f,1,&glassFragment,0);compile(f);attach(program,v);attach(program,f);link(program);check(program,35714,&ok);
  if(ok){glassProgram=program;uGlass=uniform(program,"lens");uTexel=uniform(program,"pixel");}
@@ -106,6 +136,7 @@ static void surface(int kind){
  if(kind<0){activate(0);return;}
  activate(shader);set4(uTorch,torch&&page==1,kind==3||kind==4,kind==4,kind==5);
  float a=page?s.yaw-.24f-(s.chapter-4)*.076f:0;
+ if(sunPanel)set4(uWorld17,a,s.pitch,(s.chapter==5||s.chapter==9?.16:1),page?1:0);
  set4(uLight,sn(a),sn(elevation16())/cs(elevation16()),-cs(a),(s.chapter==5||s.chapter==9?.27f:s.chapter>=10?.46f:1)+bolt*.6);
  set4(uPose,kind==3||kind==4,step11,stride11,flinch11);
  set4(uProps,kind==3||kind==5?0:kind,wet,s.clock,opt[10]*(kind>=3?.15f:.42f));

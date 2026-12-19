@@ -1,6 +1,6 @@
 typedef unsigned int U;typedef unsigned char B;typedef long long L;typedef void* H;typedef unsigned short W;
 #define GL(n,...) extern void gl##n(__VA_ARGS__)
-GL(GetFloatv,U,float*);GL(CopyTexImage2D,U,int,U,int,int,int,int,int);GL(NormalPointer,U,int,H);GL(DepthMask,B);GL(MultMatrixf,const float*);GL(Begin,U);GL(End,void);GL(Color4ub,B,B,B,B);GL(Vertex3f,float,float,float);GL(TexCoord2f,float,float);GL(Enable,U);GL(Disable,U);GL(MatrixMode,U);GL(LoadIdentity,void);GL(Frustum,double,double,double,double,double,double);GL(Ortho,double,double,double,double,double,double);GL(Rotatef,float,float,float,float);GL(Translatef,float,float,float);GL(PushMatrix,void);GL(PopMatrix,void);GL(Clear,U);GL(ClearColor,float,float,float,float);GL(Viewport,int,int,int,int);GL(BlendFunc,U,U);GL(BindTexture,U,U);GL(TexParameteri,U,U,int);GL(TexImage2D,U,int,int,int,int,int,U,U,const void*);GL(PixelStorei,U,int);GL(DrawArrays,U,int,int);GL(Fogfv,U,const float*);GL(Fogf,U,float);GL(Fogi,U,int);GL(EnableClientState,U);GL(DisableClientState,U);GL(VertexPointer,int,U,int,H);GL(ColorPointer,int,U,int,H);GL(TexCoordPointer,int,U,int,H);
+GL(DrawElements,U,int,U,H);GL(GetFloatv,U,float*);GL(CopyTexImage2D,U,int,U,int,int,int,int,int);GL(NormalPointer,U,int,H);GL(DepthMask,B);GL(MultMatrixf,const float*);GL(Begin,U);GL(End,void);GL(Color4ub,B,B,B,B);GL(Vertex3f,float,float,float);GL(TexCoord2f,float,float);GL(Enable,U);GL(Disable,U);GL(MatrixMode,U);GL(LoadIdentity,void);GL(Frustum,double,double,double,double,double,double);GL(Ortho,double,double,double,double,double,double);GL(Rotatef,float,float,float,float);GL(Translatef,float,float,float);GL(PushMatrix,void);GL(PopMatrix,void);GL(Clear,U);GL(ClearColor,float,float,float,float);GL(Viewport,int,int,int,int);GL(BlendFunc,U,U);GL(BindTexture,U,U);GL(TexParameteri,U,U,int);GL(TexImage2D,U,int,int,int,int,int,U,U,const void*);GL(PixelStorei,U,int);GL(DrawArrays,U,int,int);GL(Fogfv,U,const float*);GL(Fogf,U,float);GL(Fogi,U,int);GL(EnableClientState,U);GL(DisableClientState,U);GL(VertexPointer,int,U,int,H);GL(ColorPointer,int,U,int,H);GL(TexCoordPointer,int,U,int,H);
 extern B assets[];
 #ifdef _WIN32
 extern int PlaySoundW(H,H,U),waveOutOpen(H,U,H,L,L,U),waveOutPrepareHeader(H,H,U),waveOutWrite(H,H,U),waveOutReset(H),waveOutUnprepareHeader(H,H,U),waveOutClose(H);
@@ -34,6 +34,7 @@ static void texture(int id,int width,int h,int fmt,B*p,int mip){
  for(int j=0;width;width/=2,h/=2,j++){glTexImage2D(TEX,j,fmt,width,h,0,fmt,5121,p);if(!mip)break;p+=width*h*(fmt==6407?3:1);}
 }
 static void ensure(int i){if(hd[i]&&!loaded[i]){texture(11+i,4096,4096,6407,hd[i],1);loaded[i]=1;}}
+#include "camera17.h"
 static void setupSurface();
 static void init(){
  setupSurface();
@@ -52,7 +53,7 @@ static void init(){
  for(int i=53;i<75;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*40;}
  for(int i=91;i<=92;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*40;}
  for(int i=75;i<91;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*24;}
- glBlendFunc(770,771);glEnable(3042);
+ init17(p);glBlendFunc(770,771);glEnable(3042);
 }
 float sn(float a){float x;__asm__("fsin":"=t"(x):"0"(a));return x;}
 float cs(float a){return sn(a+1.57079633f);}

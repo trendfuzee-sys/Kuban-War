@@ -218,6 +218,8 @@ static void characters(void){
 #include "district.h"
 #include "atmosphere.h"
 #include "shade16.h"
+#include "viewmodel17.h"
+#include "depth17.h"
 static void world(int width,int height){
  int mist=s.chapter>=10,night=s.chapter==5||s.chapter==9;
  glClearColor(.01,.02,.025,1);glClear(16640);flat();
@@ -232,6 +234,7 @@ static void world(int width,int height){
  sky13(night,mist);terrainView=page&&PET;if(terrainView)plan();glEnable(DEP);glEnable(FOG);
  glTranslatef(page?-s.x+sn(ya)*shift:opt[8]?.22*sn(gameTime*.26):0,page?-s.y-cs(ya)*shift:opt[8]?.21*parX:0,page?-s.z-altitude(s.x,s.y)-(page==1?m.cz:0):-1.6f);
  shadowPass(width,height);
+ if(sunPanel){activeTex(33987);glBindTexture(TEX,136);activeTex(33984);}
  if(!page){
   model(26,0,0,0,0);model(27,0,0,0,0);model(28,0,0,0,0);
   model(30,9.5,-1.1,0,32);
@@ -251,6 +254,7 @@ static void world(int width,int height){
  }
  if(shadowReady){activate(shader);set4(uShadow,0,0,0,0);activate(0);}
  fireFX(ya);terrainView=0;glPopMatrix();glDisable(FOG);
+ ambient17(width,height,lens,ya,pi);
  if(page==1&&(!PET||ARMED)){
   glClear(256);glPushMatrix();
   float handle=opt[18]*.25f,look=sn(3.141593*m.inspect),reach=sn(3.141593*m.reach),damp=(1-m.aim)*handle;
@@ -261,7 +265,7 @@ static void world(int width,int height){
   glRotatef(96*sideKick+1.5*sn(s.clock*6)*sway,1,0,0);
   glRotatef(-82*kick,0,1,0);
   float phase=s.reload>0?cap(1-s.reload/reloadTime(),0,1):0;
-  if(phase>0){
+  if(phase>0&&!s.pistol){
    float rack=sn(3.14159*cap((phase-.56)*3.2,0,1));
    glTranslatef(-.049*rack,.03*sn(6.283*phase),.05*rack);
    glRotatef(24*sn(phase*3.14159)-9*rack,1,0,0);
@@ -277,10 +281,7 @@ static void world(int width,int height){
    glTranslatef(.367-.08*t,-.158*(1-m.aim),-.214+.119*m.aim-.29*dip);
    glRotatef(-10*t+29*dip,0,1,0);glRotatef(-41*dip,1,0,0);model(68,0,0,0,0);
   }else if(s.pistol){
-   float k=cap((s.cd-.108f)*7.58,0,1);
-   glPushMatrix();glTranslatef((.34+.04*m.aim)-.052*k,-.139*(1-m.aim),(-.235+.035*m.aim)+.004*sn(bob)*m.pace*damp-.21*dip);
-   glRotatef(5*(1-m.aim),0,0,1);glRotatef(-11*k+30*dip,0,1,0);glRotatef(48*dip,1,0,0);
-   model(29,0,0,0,0);glPopMatrix();
+   drawHands17(phase,lens);
   }else model(9,(.28f-.01*m.aim)-cap(s.cd,0,.125)*.32f,-.16*(1-m.aim),(-.26+.0564*m.aim)+.005*sn(bob)*m.pace*damp-.26*dip,-dip*25);
   glPopMatrix();
  }
@@ -293,7 +294,7 @@ static void world(int width,int height){
  if(night)rect(0,0,1280,720,0x0b1626,92);
  if(mist)rect(0,0,1280,720,0x102e3b,46);
  if(page==1&&BTL.burst>0){
-  float x=ads?640:s.pistol?789:750,y=ads?385:s.pistol?445:443;
+  float x=s.pistol?flashX17:ads?640:750,y=s.pistol?flashY17:ads?385:443;
   glEnable(TEX);glBindTexture(TEX,5);glBlendFunc(770,1);glBegin(7);color(0xff9f22,225);
   glTexCoord2f(0,0);glVertex3f(x-95,y-95,0);glTexCoord2f(1,0);glVertex3f(x+95,y-95,0);
   glTexCoord2f(1,1);glVertex3f(x+95,y+95,0);glTexCoord2f(0,1);glVertex3f(x-95,y+95,0);glEnd();glBlendFunc(770,771);glDisable(TEX);

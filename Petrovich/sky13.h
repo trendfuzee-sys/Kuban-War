@@ -14,7 +14,20 @@ static void sky13(int night,int mist){
  float X=cs(az)*cs(e),Y=sn(az)*cs(e),Z=sn(e);
  glDisable(DEP);glDisable(FOG);glDepthMask(0);glDisable(TEX);
  float dx[97],dy[97];for(int i=0;i<=96;i++){dx[i]=cs(i*.06544984695f);dy[i]=sn(i*.06544984695f);}
- for(int layer=0;layer<3;layer++){
+ if(sky17&&opt[10]){
+  activate(sky17);glEnable(TEX);glBindTexture(TEX,136);
+  set4(uSky17,night?.064:mist?.58:1.10,night?.85:mist?.82:rain*.64,night,0);
+  for(int j=-24;j<24;j++){
+   glBegin(8);
+   for(int i=0;i<=96;i++)for(int k=0;k<2;k++){
+    float a=(j+k)*.06544984695f;
+    glTexCoord2f(.5+i/96.f-az*.15915494,.5-a*.31830989);
+    glVertex3f(260*dx[i]*cs(a),260*dy[i]*cs(a),260*sn(a));
+   }
+   glEnd();
+  }
+  activate(0);
+ }else for(int layer=0;layer<3;layer++){
   if(layer){glEnable(TEX);glBindTexture(TEX,81+layer);}
   for(int j=layer?0:-6;j<24;j++){
    float z[2],r[2];for(int k=0;k<2;k++){
@@ -46,7 +59,7 @@ static void sky13(int night,int mist){
   }
  }
  glDisable(TEX);
- for(int j=0;j<3;j++){
+ if(!sky17||!opt[10])for(int j=0;j<3;j++){
   float r=j==0?44:j==1?16:4.1;
   glBegin(6);color(night?0xc2e4ff:0xfff6cb,j==2?255:178);glVertex3f(160*X,160*Y,160*Z);
   color(night?0xbde9ff:0xffedb5,j==2?251:0);

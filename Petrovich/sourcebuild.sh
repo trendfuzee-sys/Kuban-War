@@ -11,5 +11,6 @@ python3 weather.py
 python3 atelier.py
 (cd Textures && g++ -O3 -std=c++17 -fopenmp finish.cpp -o finish && OMP_NUM_THREADS=2 ./finish)
 python3 Music/compose.py
+python3 import17.py
 python3 pack.py
 python3 build.py

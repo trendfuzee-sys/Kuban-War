@@ -4,11 +4,17 @@
 
 Код стратегии находится в корне репозитория. Все файлы этой версии FPS находятся в каталоге Petrovich.
 
-## Версия 1.6
+## Версия 1.7
 
-[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-1.6/KubanWar-1.6.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
+[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-1.7/KubanWar-1.7.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
 
 Сохраните EXE в отдельную папку с правом записи. Первый запуск возможен без дополнительных загрузок. Нажмите **P** в главном меню, чтобы заранее создать покрытия всех восьми районов. Подготовка добавит 8,59 ГБ к EXE и ускорит подгрузку участков. Esc прерывает подготовку после текущего участка. Повторный запуск пропускает готовые районы. Игра без кэша создаёт те же участки по мере движения. В низком режиме графики детальные покрытия не используются. Для освобождения места закройте игру и удалите только файлы Kuban10-04.map … Kuban10-11.map.
+
+### Пистолет и освещение в версии 1.7
+
+Пистолет получил двуручный хват и пять скелетных анимаций. Для обычной перезарядки нажмите **R**, пока в магазине есть патроны. С пустым магазином проигрывается полная перезарядка. В игре появились HDR-панорама, отражения и объёмная дымка. На двух верхних уровнях графики включены затенение по глубине и цветокоррекция.
+
+[Ассеты, лицензии, исходный код и ограничения](Visual17.md)
 
 ### Транспорт и тени в версии 1.6
 
@@ -85,7 +91,7 @@
 
 ## Сборка
 
-В Linux x86-64 установите gcc, g++, binutils, xz-utils, Python 3 с numpy, scipy и Pillow, fonts-dejavu-core, libegl1, libgl1 и libgl1-mesa-dri. Из каталога Petrovich выполните `bash sourcebuild.sh`. Затем `bash check.sh` проверяет логику и отрисовку в EGL. Данные в Assets собираются автоматически. Для игры не нужно загружать их вручную.
+В Linux x86-64 установите gcc, g++, binutils, xz-utils, curl, Python 3 с numpy, scipy и Pillow, fonts-dejavu-core, libegl1, libgl1 и libgl1-mesa-dri. Из каталога Petrovich выполните `bash sourcebuild.sh`. Затем `bash check.sh` проверяет логику и отрисовку в EGL. Данные в Assets собираются автоматически. Для игры не нужно загружать их вручную.
 
 ### Проверка
 
