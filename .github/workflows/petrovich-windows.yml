@@ -1,0 +1,50 @@
+name: Petrovich Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['Petrovich/VERSION']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-numpy python3-scipy python3-pil fonts-dejavu-core libegl1 libgl1 libgl1-mesa-dri
+          export PATH=/usr/bin:$PATH
+          cd Petrovich
+          bash sourcebuild.sh
+          bash check.sh
+          sha256sum KubanWar-*.exe > SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            Petrovich/KubanWar-*.exe
+            Petrovich/SHA256.txt
+            Petrovich/VERSION
+          compression-level: 0
+          retention-days: 2
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]]
+          sha256sum -c SHA256.txt
+          gh release create "petrovich-$version" "KubanWar-$version.exe" SHA256.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --latest=false --title "Без номера · Петрович $version" --notes "Windows x64. Скачайте EXE в отдельную папку с правом записи. P в главном меню готовит детальные покрытия всех районов. Для полной установки нужно около 10 ГБ."
