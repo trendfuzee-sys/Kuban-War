@@ -144,7 +144,7 @@ static void update(float dt){
  household(dt);locomotion(dt);
  if(tap['H']&&s.hp<130&&s.kits){s.kits--;s.hp=cap(s.hp+70,0,130);sound(4);}
  weapons(dt);
- survival(dt);
+ survival(dt);passenger15(dt);
 }
 static int ox,oy;
 #include "surface.h"

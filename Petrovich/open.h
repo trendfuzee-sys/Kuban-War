@@ -10,7 +10,8 @@ static float entryX(Lot l,float d){return l.x+d*l.f*l.t;}
 static float entryY(Lot l,float d){return l.y-d*l.f*l.c;}
 static float poleY(Lot l){return avenue(l.row,l.x-6*l.f)+6*l.f;}
 static void grade13(){
- for(int j=0;j<237;j++)for(int i=0;i<281;i++)relief[j][i]=hillside(i*2-232,j*2-236);
+ static float weight[237][281];
+ for(int j=0;j<237;j++)for(int i=0;i<281;i++){weight[j][i]=0;relief[j][i]=hillside(i*2-232,j*2-236);}
  for(int n=0;n<100;n++){
   Lot l=lots[n];float z=hillside(l.x,l.y);
   for(int j=(int)((l.y+236)/2)-9;j<=(int)((l.y+236)/2)+9;j++)
@@ -18,7 +19,12 @@ static void grade13(){
    float x=i*2-232,y=j*2-236;
    float a=ab(localX(l,x,y))-8,b=ab(localY(l,x,y))-7;
    float w=smooth13((a>b?a:b)/8);
-   relief[j][i]=relief[j][i]*w+z*(1-w);
+   // An overlapping yard may blend shoulders but never displace a foundation.
+   if(w>=1||weight[j][i]>=1)continue;
+   float t=(1-w)*(1-w),prev=weight[j][i];
+   relief[j][i]=(1-t)*relief[j][i]+t*(z*(1-prev)+relief[j][i]*prev);
+   weight[j][i]=prev+(1-prev)*t;
+   if(w<=0)relief[j][i]=z;
   }
  }
 }
@@ -33,6 +39,10 @@ static int reserved13(float x,float y){
   for(int j=-1;j<=2;j++)if(ab(y-80*j)<14)return 1;
  }
  return 0;
+}
+static float core15(float x,float y){
+ float dx=(x-48)*.84;
+ return dx*dx+y*y;
 }
 static void plan(){
  if(district==s.chapter)return;
@@ -51,12 +61,14 @@ static void plan(){
     if(attempt>350){x=-174+(int)((h>>6)%440);setback=13+((h>>16)%18);}
    }
    float y=avenue(row,x)+f*setback;
+   if(i<48&&attempt<240&&core15(x,y)>13900)continue;
    if(attempt<110&&(!link13(0,row,x)||(!i&&row!=0)))continue;
    if(x< -177||x>273||ab(y)>183||reserved13(x,y))continue;
    int ok=1;
    for(int k=-4;k<=6;k++)if(attempt<2500&&lane(k)&&link13(1,k,y)&&ab(x-sideStreet(k,y))<11){ok=0;break;}
    if(!ok)continue;
-   for(int k=0;k<i;k++)if(ab(x-lots[k].x)<(s.chapter==4?22:attempt<900?29:26)&&ab(y-lots[k].y)<(s.chapter==4?19:attempt<900?24:21)){ok=0;break;}
+   int center=core15(x,y)<14500;
+   for(int k=0;k<i;k++)if(ab(x-lots[k].x)<(center||s.chapter==4?22:attempt<900?29:26)&&ab(y-lots[k].y)<(center||s.chapter==4?19:attempt<900?24:21)){ok=0;break;}
    if(!ok)continue;
    float a=cap(angle(10,avenue(row,x+5)-avenue(row,x-5)), -.31,.31)+((int)(h%13)-6)*.012;
    if(i==42)a=0;
@@ -73,7 +85,12 @@ static void plan(){
  }
  grade13();
 }
-static int kind(int i){return mixBits(i+917*s.chapter)%4;}
+static int kind(int i){
+ U seed=mixBits(i+917*s.chapter);float d=core15(lots[i].x,lots[i].y);
+ if(d>20800&&seed%6!=1)return 0;
+ if(d<11200)return 1+seed%3;
+ return seed%4;
+}
 static int beacon(int i){return i==14||i==63||i==89;}
 static int stations(){return !!(s.used[14]&4)+!!(s.used[63]&4)+!!(s.used[89]&4);}
 static int amenity(int i){return mixBits(i*17+s.chapter*23)%3;}
@@ -100,7 +117,7 @@ static int structure14(float x,float y){
   }
   if(amenity(i)==2 ? (ab(x-yardX(i))<2.43&&ab(y-yardY(i))<1.38):dist(x-yardX(i),y-yardY(i))<.94)return 1;
   if(dist(x-l.x+6*l.f,y-poleY(l))<.38)return 1;
-  if(dist(x-l.x+9*l.f,(y-l.y)*l.f+3)<.52||dist(x-l.x-3,b-9)<.52)return 1;
+  if(dist(x-l.x+9*l.f,(y-l.y)*l.f+3)<.52||dist(x-l.x-3,y-l.y-9)<.52)return 1;
  }
  return 0;
 }
@@ -114,7 +131,9 @@ static int clearLine(float x,float y){
  }
  return 1;
 }
+#include "life15.h"
 static const W *scrap(int i){
+ if(beacon(i)||i%3==0)return paper15();
  switch((i+s.chapter)%8){
  case 0:return L"Записка. «Коля, ключ у соседей. Соседи уехали. Не знаю, что ещё сказать»."; 
  case 1:return L"На чеке за хлеб чужим почерком дописано «Двое до поворота. Денег не брать».";
@@ -155,7 +174,7 @@ static const W *useLot(int act){
    }
    return occupied(i)?L"E    Забрать чужое     T    Помочь хозяйке":L"E    Обыскать ящик";
   }
-  if(beacon(i)&&range(l.x+2.7,l.y+2*l.f)<2.3){
+  if(beacon(i)&&dist(localX(l,s.x,s.y)-2.7,localY(l,s.x,s.y)-2*l.f)<2.3){
    if(*v&4)return L"Сигнал передан";
    if(act){*v|=4;sound(4);
     if(stations()==3){s.route|=1<<(s.chapter-2);say(L"Нина приняла координаты. Ещё один человек в автобусе.");}

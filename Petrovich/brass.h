@@ -19,14 +19,11 @@ static void fabric13(float x,float y,float w,float h,float radius,U tint,int a,i
  }glEnd();glDisable(TEX);
 }
 static void plate(float x,float y,float w,float h,U paint,int a){
- float r=h<65?6:11;
- fabric13(x+2,y+5,w,h,r,0x030605,a*.67,0);
- fabric13(x,y,w,h,r,0x987653,a*.92,0);
- fabric13(x+1,y+1,w-2,h-2,r,0x141819,a,0);
- fabric13(x+3,y+3,w-6,h-6,r-1,paint,a,1);
- grad(x+r,y+3,w-r*2,h*.46,0xffe6c1,a*.09,0,1);
- grad(x+r,y+h*.54,w-r*2,h*.46-3,0x030506,0,a*.33,1);
- rect(x+r,y,w-2*r,1,0xffdfaa,a*.74);rect(x+r,y+h-2,w-2*r,1,0x090d10,a);
+ fabric13(x+1,y+3,w,h,3,0x030605,a*.36,0);
+ fabric13(x,y,w,h,3,paint,a,1);
+ grad(x,y,w,h,0x060b0d,0,a*.33,1);
+ rect(x+2,y,w-4,1,0xeed6aa,a*.32);
+ rect(x+2,y+h-1,w-4,1,0x020303,a*.72);
 }
 static void brassDial(float x,float y,float r){
  glBegin(8);

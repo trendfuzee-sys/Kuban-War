@@ -101,3 +101,11 @@ static void survival(float dt){
  }
  scene(2*(s.chapter-4)+1);save(0);notice=0;
 }
+// The odometer for the current conversation travels with the save.
+static float until;
+static void passenger15(float dt){
+ if(page!=1||s.progress[2]>=13||s.hurt>0||s.hold>0||gameTime<until)return;
+ int c=s.chapter;
+ if((c==4&&s.stage<2)||((c==7||c==8||c==9)&&!s.stage)||(c==11&&s.stage<2))return;
+ s.progress[2]+=dt;
+}

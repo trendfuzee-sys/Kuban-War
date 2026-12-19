@@ -1,6 +1,6 @@
 #define PAPER 0xfff4db
-#define INK 0x091519
-#define AMBER 0xffbe66
+#define INK 0x0a1013
+#define AMBER 0xeeb873
 #define RED 0xf47d60
 #define PALE 0xb9c9c7
 static void txt(float x,float y,float h,U c,const W *str,int bold,float scale){
@@ -35,7 +35,8 @@ static const W *setting(int i){
 static const W *level(int i){return i==0?L"Прогулка":i==1?L"Обычная":i==2?L"Тяжёлая":i==3?L"Выживание":L"Кошмар";}
 static void focusBar(){
  float y=topRow()+(opt[8]?slide:sel)*rowStep();
- plate(leftRow(),y,rowWidth(),rowStep()-5,0x59402b,245);
+ grad(leftRow(),y,rowWidth(),rowStep()-5,0xb68049,132,0,0);
+ grad(leftRow(),y,rowWidth(),1,AMBER,180,0,0);
  rect(leftRow(),y+7,3,rowStep()-18,AMBER,255);
 }
 static const W *extra(int k){
@@ -85,8 +86,8 @@ static void modal(){
 static void home(){
  grad(0,0,1280,720,0x06161a,135,0,1);grad(0,410,1280,310,0x050e10,0,220,1);
  grad(0,0,945,720,0x051317,255,0,0);grad(0,0,595,720,0x051317,246,0,0);
- fabric13(0,0,550,720,0,0x1e2d2b,109,1);
- grad(465,0,150,720,INK,120,0,0);embroidery(17,0,720);
+ grad(0,0,610,720,0x071010,190,0,0);
+ grad(465,0,150,720,INK,120,0,0);embroidery(26,0,720);
  if(!page){
   for(int j=0;j<52;j++){
    float t=phase06(j*.613f+(opt[8]?elapsed*.065f:0));
@@ -99,7 +100,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.4");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.5");
  }else{
   title(75,63,17,AMBER,L"ИСТОРИЯ ПЕТРОВИЧА");title(70,101,63,PAPER,page==2?L"ПАУЗА":L"ВЫ ПОГИБЛИ");
   body(76,187,23,PAPER,episode(s.chapter));body(76,221,17,PALE,goal().text);
@@ -109,7 +110,7 @@ static void home(){
   int y=topRow()+i*56+14,disabled=(!page&&!i&&!available)||(i==(page==3?1:2)&&!quick);
   float x=98+(i==sel?10:0)-35*(1-intro(i*.025f));
   title(x,y,22,disabled?0x809090:sel==i?AMBER:PAPER,menuText(i));
-  if(sel==i)title(457,y,21,AMBER,L">");
+  if(sel==i)rect(84,y+10,9,2,AMBER,233);
  }
  if(!page){
  plate(592,546,617,56,0x16221f,185);
@@ -122,15 +123,17 @@ static void dialogue(){
  int id=s.scene-1;
  grad(0,0,1280,270,INK,219,0,1);
  if(!(id%2)){
-  plate(79,35,1120,155,0x172327,215);
-  title(104,51,16,AMBER,id?L"ТЕМ ВРЕМЕНЕМ НА КУБАНИ":L"НОВОТИТАРОВСКАЯ   /   ПЕТРОВИЧ, МЕХАНИК");
+  grad(0,0,1160,182,INK,235,0,0);rect(82,53,2,93,AMBER,198);
+  title(104,51,16,AMBER,place15(id/2));
   for(int j=0;j<4;j++)body(104,82+24*j,17,PAPER,contextLine(id/2,j));
  }
- grad(0,202,1280,130,INK,0,239,1);fabric13(0,332,1280,388,0,0x101d20,249,1);embroidery(18,332,388);
+ grad(0,202,1280,130,INK,0,239,1);fabric13(0,332,1280,388,0,0x0e1618,249,1);embroidery(27,332,388);grad(80,332,1100,1,AMBER,172,0,0);
  rect(80,292,5,39,AMBER,255);title(102,292,34,PAPER,line(id,0));
  for(int i=0;i<3;i++){
   float x=82-(1-intro(.045f*i))*42;
-  title(x,356+67*i,16,AMBER,line(id,2*i+1));body(x,378+67*i,21,PAPER,line(id,i*2+2));
+  title(x,371+67*i,16,AMBER,line(id,2*i+1));
+  body(x+209,367+67*i,21,PAPER,spoken15(id,i*2+2));
+  grad(x+209,408+67*i,867,1,PALE,52,0,0);
  }
  focusBar();
  if(choices())for(int i=0;i<2;i++){figure(99,587+51*i,19,AMBER,i+1);title(139,587+51*i,19,i==sel?AMBER:PAPER,line(id,7+i));}
@@ -164,6 +167,11 @@ static void ending(){
   plate(418,456,450,44,0x172327,215);title(445,469,18,PAPER,p);
   float limit=beaconNow?20:s.chapter==4&&s.stage==2?4:s.stage==1?2:.65f;
   rect(418,497,450*cap(s.hold/limit,0,1),3,AMBER,255);
+ }
+ if(gameTime>=until&&s.progress[2]>=1&&s.progress[2]<13&&s.hurt<=0&&s.hold<=0){
+  int j=1+2*(int)((s.progress[2]-1)*.25f);
+  grad(146,516,991,61,INK,234,157,0);rect(146,516,2,61,AMBER,222);
+  title(166,524,14,AMBER,talk15(s.chapter-4,j));body(166,546,19,PAPER,talk15(s.chapter-4,j+1));
  }
  if(gameTime<until&&feedback){plate(115,519,1050,42,0x172327,220);body(134,530,18,PAPER,feedback);}
  if(notice>0){rect(36,125,234,37,INK,195);title(52,136,15,GREEN,caption(info));}
@@ -221,7 +229,7 @@ static void interface(){
  if(wasMap!=map){mapTime=elapsed;wasMap=map;}
  float k=intro(0);
  if(opt[8]&&page==1&&mapTime>0)k*=ease((elapsed-mapTime)*7);
- glPushMatrix();glTranslatef(0,(1-k)*22,0);
+ glPushMatrix();glTranslatef(0,map?0:(1-k)*5,0);
  if(sub==1){settings();if(notice>0&&info==3)body(670,663,15,AMBER,caption(3));}
  else if(sub==2)controls();
  else if(sub==3)modal();

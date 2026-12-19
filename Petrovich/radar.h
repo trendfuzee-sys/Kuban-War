@@ -31,7 +31,7 @@ static void ring(float x,float y,float r,float width,float part,U c,int alpha){
 static void radar(){
  float x=1158,y=115,z=1.65;
  ring(x+2,y+4,91,91,1,INK,108);ring(x,y,91,91,1,0x101b19,205);
- brassDial(x,y,88);
+ ring(x,y,89,1.4,1,PALE,167);
  chart(x-s.x*z,y+s.y*z,z,1);
  float cy=(s.y-channelY())*z;
  if(ab(cy)<78)for(int j=-77;j<=77;j+=2)if(dist(j,cy)<75){
@@ -48,7 +48,7 @@ static void radar(){
   float a=i*.10472,r=i%5?88:92;color(PAPER,i%5?130:240);
   glVertex3f(x+86*sn(a),y+86*cs(a),0);glVertex3f(x+r*sn(a),y+r*cs(a),0);
  }glEnd();
- title(x-5,6,14,PAPER,L"С");
+ title(x-5,33,14,PAPER,L"С");
  Goal g=goal();float dx=g.x-s.x,dy=s.y-g.y,k=cap(75/(.01+dist(dx,dy)),0,z);
  ring(x+dx*k,y+dy*k,6+sn(gameTime*4),1.6,1,AMBER,255);
  glPushMatrix();glTranslatef(x,y,0);glRotatef(-s.yaw*57.29578,0,0,1);
@@ -120,16 +120,16 @@ static void hud(){
  float scale=.8+.1*opt[11];
  float tr[]={scale,0,0,0,0,scale,0,0,0,0,1,0,640*(1-scale),360*(1-scale),0,1};
  glPushMatrix();glMultMatrixf(tr);
- halo(0,43,675,134,INK,224);halo(95,54,480,88,INK,128);
- fabric13(25,21,423,69,8,0x102124,154,1);
+ halo(0,25,576,142,INK,243);
+ grad(20,21,450,69,INK,180,0,0);
  rect(35,34,2,47,AMBER,235);
  title(51,32,14,AMBER,L"0");figure(61,32,14,AMBER,s.chapter-3);
  rect(83,40,28,1,AMBER,212);title(123,30,17,PAPER,episode(s.chapter));
  body(51,60,17,PAPER,g.text);
  if(opt[13]&&m.aim<.7)radar();
  grad(0,579,1280,141,INK,0,191,1);
- plate(68,610,266,67,0x152322,204);
- ring(76,646,44,44,1,INK,252);brassDial(76,646,45);
+ halo(80,650,358,98,INK,219);
+ ring(76,646,44,44,1,INK,252);ring(76,646,44,1,1,AMBER,151);
  ring(76,646,37,4,1,PALE,76);ring(76,646,37,4,cap(m.life/130,0,1),s.hp<38?RED:PAPER,250);
  figure(s.hp>=100?54:s.hp>=10?61:68,635,23,PAPER,cap(s.hp,0,130));
  rect(131,629,14,4,RED,255);rect(136,624,4,14,RED,255);figure(155,621,18,PAPER,s.kits);
@@ -140,7 +140,7 @@ static void hud(){
  if(s.cool[1]>0)title(221,667,12,RED,L"ШУМ");
  else if(key[17]&&!torch)title(221,667,12,GREEN,L"ТИХО");
  if(ARMED){
-  plate(1056,594,200,101,0x152022,210);plate(874,619,170,54,0x152022,188);combatHUD();title(1080,607,15,PALE,gunName(BTL.gun));title(1217,607,13,AMBER,L"F");
+  halo(1240,653,497,112,INK,228);rect(1050,627,1,41,PALE,125);combatHUD();title(1080,607,15,PALE,gunName(BTL.gun));title(1217,607,13,AMBER,L"F");
   figure(1077,627,37,s.ammo<4?AMBER:PAPER,s.ammo);rect(1141,635,1,26,PALE,172);figure(1155,636,23,PALE,s.spare);
   float cell=156.f/capacity(BTL.gun);for(int j=0;j<capacity(BTL.gun);j++)rect(1080+cell*j,676,cell-1,3,j<s.ammo?PAPER:INK,225);
   if(s.reload>0){rect(1080,676,153*cap(1-s.reload/reloadTime(),0,1),3,AMBER,255);title(1080,573,15,PAPER,L"Перезарядка");}

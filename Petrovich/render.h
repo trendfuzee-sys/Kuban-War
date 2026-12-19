@@ -10,15 +10,18 @@ static void terrainVertex(float x,float y,float z){
  glVertex3f(x,y,z+(terrainView?altitude(x,y):0));
 }
 #define glVertex3f terrainVertex
+#include "model15.h"
 static void model(int i,float x,float y,float z,float heading){
  float base=terrainView&&(x||y)?altitude(x,y):0;
  z+=base;
  if(i==42)i=53;
  if(i==34)i=58;
  B *p=meshes[i];int smooth=i>=53&&i<75,bytes=smooth?40:24;
+ int count=cnt[i];
+ if(((i>=43&&i<=46)||i>=75)&&range(x,y)>30+opt[10]*6)p=outside15(i,p,&count);
  ensure(i);
- if((i==53||i==54||i==55||i==58||(i==56&&s.chapter==4)||i==59||i==67)&&range(x,y)<33&&opt[10]){
-  float shadow[]={1,0,0,0, 0,1,0,0, -.84f,-.41f,0,0, 0,0,base+(i==59||i==67?-.007f:.023f),1};
+ if((x||y)&&(i==53||i==54||i==55||i==58||(i==56&&s.chapter==4)||i==59||i==67)&&range(x,y)<33&&opt[10]){
+  float shadow[]={1,0,0,0, 0,1,0,0, -cs(.24+(s.chapter-4)*.076),-sn(.24+(s.chapter-4)*.076),0,0, 0,0,base+(i==59||i==67?-.007f:.023f),1};
   glPushMatrix();glMultMatrixf(shadow);glTranslatef(x,y,0);glRotatef(heading,0,0,1);
   glEnableClientState(32884);glVertexPointer(3,5126,40,p);
   color(0x17121b,i==59||i==67?71:s.chapter>=10?60:114);glDrawArrays(4,0,cnt[i]);glDisableClientState(32884);glPopMatrix();
@@ -36,7 +39,7 @@ static void model(int i,float x,float y,float z,float heading){
  if(smooth){glEnableClientState(32885);glNormalPointer(5126,40,p+28);}
  glVertexPointer(3,5126,bytes,p);glColorPointer(4,5121,bytes,p+(smooth?24:20));
  if(detailed||i>=43)surface(smooth?(i==53?4:3):i==29||i==9?2:0);
- glDrawArrays(4,0,cnt[i]);if(smooth)glDisableClientState(32885);if(detailed||i>=43)surface(-1);glDisableClientState(32884);glDisableClientState(32886);glDisableClientState(32888);glDisable(TEX);glPopMatrix();
+ glDrawArrays(4,0,count);if(smooth)glDisableClientState(32885);if(detailed||i>=43)surface(-1);glDisableClientState(32884);glDisableClientState(32886);glDisableClientState(32888);glDisable(TEX);glPopMatrix();
 }
 static void rect(float a,float b,float w,float h,U c,int alpha){
  color(c,alpha);glBegin(7);glVertex3f(a,b,0);glVertex3f(a+w,b,0);glVertex3f(a+w,b+h,0);glVertex3f(a,b+h,0);glEnd();
@@ -167,9 +170,10 @@ static void characters(void){
    continue;
   }
   stride11=f.stun>0?0:1;step11=f.walk*.85;flinch11=cap(f.stun*2,0,1);
-  if(range(f.x,f.y)<38){
-   static const float projection[]={1,0,0,0, 0,1,0,0, -.84f,-.41f,0,0, 0,0,.026f,1};
+  if(opt[10]&&range(f.x,f.y)<38){
+   const float projection[]={1,0,0,0, 0,1,0,0, -cs(.24+(s.chapter-4)*.076),-sn(.24+(s.chapter-4)*.076),0,0, 0,0,.026f,1};
    glPushMatrix();glTranslatef(0,0,altitude(f.x,f.y));glMultMatrixf(projection);glTranslatef(f.x,f.y,0);glRotatef(f.face,0,0,1);
+   float k=sizeOfFoe(BTL.ai[i].role),scl[]={k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1};glMultMatrixf(scl);
    glEnableClientState(32884);glVertexPointer(3,5126,40,meshes[index]);
    color(0x141418,s.chapter>=10?58:123);glDrawArrays(4,0,cnt[index]);glDisableClientState(32884);glPopMatrix();
   }

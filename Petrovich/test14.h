@@ -1,9 +1,10 @@
 static void regression14(){
  assert(glassProgram&&!flatUI);
- int x=52,y=48;mapPointer(&x,&y);assert(x>52&&y>48);
+ int x=52,y=48;mapPointer(&x,&y);assert(x<52&&y<48);
+ for(int i=0;i<4;i++){x=(i&1)*1280;y=(i>>1)*720;mapPointer(&x,&y);assert(x==(i&1)*1280&&y==(i>>1)*720);}
  x=640;y=360;mapPointer(&x,&y);assert(x==640&&y==360);
  press(113);assert(flatUI);x=52;y=48;mapPointer(&x,&y);assert(x==52&&y==48);press(113);
- page=0;s=empty;syncUI();x=79;y=447;mapPointer(&x,&y);clickAt(x,y);assert(sub==1);
+ page=0;s=empty;syncUI();x=96;y=447;mapPointer(&x,&y);clickAt(x,y);assert(sub==1);
  x=1051;y=164;mapPointer(&x,&y);int old=opt[1];clickAt(x,y);assert(opt[1]==old+1);press(27);
  departure(4,0);press(13);update(.016);elapsed+=1;age=1;notice=0;
  key[9]=1;draw(1280,720);elapsed+=1;frame("stanitsa.ppm");key[9]=0;draw(1280,720);elapsed+=1;

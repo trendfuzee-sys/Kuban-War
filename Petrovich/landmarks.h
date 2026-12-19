@@ -10,13 +10,25 @@ static void block10(float x,float y,float z,float a,float b,float h,U shade){
 }
 static void tower10(float x,float y,int floors){
  glBegin(7);
- block10(x-6,y-5,3,12,10,floors*3.1,0x897e70);
+ U clay=(int)ab(x)%3==0?0xaf8a72:(int)ab(y)%2?0xa9a496:0x807d72;
+ block10(x-6,y-5,3.83,12,10,floors*3.1,clay);
+ block10(x-6.18,y-5.18,3.83+floors*3.1,12.36,10.36,.21,0x504b43);
  for(int j=0;j<floors;j++){
-  float z=3.4+j*3.1;
+  float z=3.85+j*3.1;
   block10(x-6.2,y-5.2,z,12.4,10.4,.22,0x574e48);
   for(int i=0;i<5;i++){
    U c=((int)x+(int)y+i*13+j*3)%7==0?0xffc073:0x273342;
    block10(x-5.4+2.35*i,y-5.09,z+.72,1.35,10.18,1.54,c);
+   if(range(x,y)<72)for(int side=-1;side<=1;side+=2){
+    float a=x-5.4+2.35*i,b=y+5.14*side;
+    block10(a+.65,b,z+.71,.055,.06,1.56,0xcac8b5);
+    block10(a-.05,b,z+.64,1.46,.11,.08,0xede0c3);
+    if(i==1||i==3){
+     float t=side==1?b:b-.79;
+     block10(a-.27,t,z+.29,1.89,.83,.15,0x584d44);
+     block10(a-.27,b+side*.74,z+.43,1.89,.065,.75,side>0?0x54625e:0x7f6050);
+    }
+   }
    if(i<4)block10(x-6.06,y-4.37+i*2.35,z+.72,12.12,1.32,1.54,c);
   }
  }

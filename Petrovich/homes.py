@@ -10,11 +10,14 @@ def face(a,b,c,d,col,light=1):
     u,v,w=[abs(c[i]-a[i]) for i in range(3)]
     def vertex(pt):
         x,y,z=pt
+        # Choose texture axes from the actual plane, before rotation.
+        dx,dy,dz=[abs(c[i]-a[i]) for i in range(3)]
+        tu,tv=(x,y) if dz<.001 or (dx>.001 and dy>.001) else ((x if dx>dy else y),z)
         if side==1:x,y=-y,x
         elif side==2:x,y=-x,-y
         elif side==3:x,y=y,-x
         rgb=shade(col,light*(.66+.34*min(1,max(0,z)*2)) if w else light)
-        return struct.pack('<5f4B',x,y,z,(x if u and side%2==0 or not u and side%2 else y)/3,(z if w else y if side%2==0 else x)/3,rgb>>16,rgb>>8&255,rgb&255,255)
+        return struct.pack('<5f4B',x,y,z,tu/2.1,tv/2.1,rgb>>16,rgb>>8&255,rgb&255,255)
     A,B,C,D=map(vertex,p)
     buf.extend(A+B+C+A+C+D)
 def box(x,y,z,X,Y,Z,col):
@@ -151,7 +154,23 @@ for variant in range(20):
                     box(x-.96,t+.32,top+.37,x-.29,t+.85,top+.43,wood)
     side=0
     box(-6.27,-5.34,H,6.27,5.34,H+.17,roof)
-    if kind in (0,3):
+    if kind==0 and style in (2,3,4):
+        # Four hipped pitches, folded metal ridges and brick flue.
+        low=H+.18
+        high=low+[0,0,2.1,2.55,1.88][style]
+        for d in (-1,1):
+            for i in range(36):
+                a,b=i/36,(i+1)/36
+                def point(u,v):
+                    return ((2*u-1)*(6.43-4.47*v),d*5.42*(1-v),low+(high-low)*v)
+                face(point(a,0),point(b,0),point(b,1),point(a,1),shade(roof,1.09 if i%2 else .97))
+                def hip(u,v):
+                    return (d*(6.43-4.47*v),5.42*(2*u-1)*(1-v),low+(high-low)*v)
+                face(hip(a,0),hip(b,0),hip(b,1),hip(a,1),shade(roof,.79 if i%2 else .72))
+        box(-2,-.08,high-.03,2,.08,high+.11,iron)
+        box(-2.6,.6,H,-2.05,1.3,high+.47,0x854234)
+        box(-2.68,.54,high+.47,-1.98,1.36,high+.61,iron)
+    elif kind in (0,3):
         rise=(2.04 if kind==0 else 1.21)+[0,.65,.25,.5,-.17][style]
         for x in (-6,6):
             face((x,-5,H+.165),(x,5,H+.165),(x,0,H+rise+.17),(x,0,H+rise+.17),shade(wall,.7))
@@ -223,6 +242,18 @@ for variant in range(20):
             box(x,-5.61,H-.27,x+.07,-5.09,H,iron)
         box(-4,1,H-.1,-3.93,1.06,H+3.02,iron)
         for i in range(6):box(-4.42,.97,H+1.73+i*.2,-3.44,1.04,H+1.76+i*.2,iron)
+    # Angled rain streaks under sills, cable conduit and wall-mounted lamp
+    for d in [-1,1]:
+        z=[1,1.18,.79,2.39][kind]-.13
+        for j in range(11):
+            x=3.65*d+rng.uniform(-.88,.88)
+            y=-5.052
+            face((x,y,z),(x+.045,y,z),(x+.03,y,z-rng.uniform(.09,.54)),(x+.016,y,z-.11),shade(wall,.79))
+    box(-1.59,-5.17,.23,-1.55,-5.12,2.26,iron)
+    box(-1.72,-5.23,1.4,-1.43,-5.1,1.79,0x656452)
+    box(-1.68,-5.24,1.54,-1.47,-5.22,1.73,0x222120)
+    box(-1.71,-5.36,2.06,-1.43,-5.11,2.28,0xffdb94)
+    box(-1.77,-5.42,2.28,-1.37,-5.1,2.34,iron)
     with open(f'home{variant}.bin' ,'wb') as f:
         f.write(struct.pack('<I',len(buf)//24)+buf)
     print(kind,len(buf)//72,'triangles')
