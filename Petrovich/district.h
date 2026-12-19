@@ -66,10 +66,28 @@ static void neighborhood(){
   else if((s.chapter>=9||s.chapter==6)&&i%4==0)model(63,x,y,0,r);
   else if(!URBAN&&kind(i)&&((i+s.chapter)%3==0||s.chapter==10))model(64,x,y,.43,r);
   if(s.chapter==7&&i%9==0)model(61,x,y,4.7,r);
-  if(!(s.used[i]&1)){
+  if(d<32){
+   glBegin(7);
+   block10(x-3.98,y+1.6*f,.02,1.12,.91,.08,0x684d34);
+   block10(x-3.98,y+1.6*f,.1,1.12,.91,.51,0x392d25);
+   block10(x-4,y+1.6*f,.61,1.17,.95,.085,0x9b7750);
+   block10(x-3.62,y+1.83*f,.7,.32,.32,.43,0x64786b);
+   block10(x+3.46,y-.27,.02,.56,1.51,1.92,0x4c3730);
+   for(int j=0;j<4;j++)block10(x+3.4,y-.25,j*.45+.09,.08,1.46,.375,0x825c40);
+   glEnd();
+   if(occupied(i))model(58,x-2.37,y+1.27*f,.03,r-42);
+  }
+  if(d<55){
+   glPushMatrix();glTranslatef(x-1.2,y-4.9*f,0);
+   glRotatef(hinge14[i]*-96*f,0,0,1);glTranslatef(-x+1.2,-y+4.9*f,0);
    glBegin(7);color(0x432d24,255);quad(x,y-4.9*f,1.25,1.2,0,1.25);
    color(0x715548,255);for(int k=-3;k<=3;k++)quad(x+k*.33,y-4.915*f,1.25,.154,0,1.2);
-   color(0xe4be76,255);quad(x+.87,y-4.935*f,1,.14,0,.045);glEnd();
+   color(0xe4be76,255);quad(x+.87,y-4.935*f,1,.14,0,.045);glEnd();glPopMatrix();
+  }
+  if(d<18&&!(s.used[i]&32)){
+   glDepthMask(0);glEnable(TEX);glBindTexture(TEX,5);glBlendFunc(770,1);glBegin(7);
+   color(0xffbf77,120);tile(x,y,.069,4.7,4.2);quad(x,y,2.77,.8*sn(s.yaw),-.8*cs(s.yaw),.66);
+   glEnd();glBlendFunc(770,771);glDisable(TEX);glDepthMask(1);
   }
   glPopMatrix();
   model(d<62?(i%3?59:67):47,x-9*f,y-3*f,0,i*71);

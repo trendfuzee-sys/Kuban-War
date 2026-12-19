@@ -38,6 +38,12 @@ static void fighter(int i,int id){
  glDepthMask(1);
 }
 static void impactFX(){
+ for(int i=0;i<20;i++){
+  Brass14 b=cases14[i];if(b.t<=0||range(b.x,b.y)>11)continue;
+  float spin=b.t*29,dx=.031*cs(spin),dy=.031*sn(spin),z=b.z-altitude(b.x,b.y);
+  glBegin(7);color(b.shell?0xa73118:0xe9ad45,255);quad(b.x,b.y,z,dx,dy,.009);
+  color(0xffdb88,255);quad(b.x+.86*dx,b.y+.86*dy,z,dx*.14,dy*.14,.0095);glEnd();
+ }
  if(seals())for(int i=0;i<3;i++)if(!(BTL.final&(1<<i))){
   float x=runeX(i),y=runeY(i),r=.56+.07*sn(gameTime*4+i);
   warningRing(x,y,1,0xaa58ee);

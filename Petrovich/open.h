@@ -23,6 +23,7 @@ static void grade13(){
  }
 }
 static int reserved13(float x,float y){
+ if(s.chapter==4)return ab(y-ponura(x))<bank(x)+15||(ab(y+80)<13&&ab(x-96)<16)||(ab(y)<13&&x>-14&&x<26);
  if(ab(y-channelY())<21)return 1;
  if(ab(y)<14&&x>-18&&x<121)return 1;
  if(ab(y+40)<13&&ab(x)<32)return 1;
@@ -44,13 +45,18 @@ static void plan(){
    int side=(h>>20)%10;
    float setback=(URBAN?13:15)+((h>>16)%(URBAN?13:20));
    if(side<2)setback+=9;
+   if(s.chapter==4){
+    x=-169+24*(int)((h>>7)%19)+(int)(h%5)-2;
+    setback=14+(h>>13)%7;
+    if(attempt>350){x=-174+(int)((h>>6)%440);setback=13+((h>>16)%18);}
+   }
    float y=avenue(row,x)+f*setback;
    if(attempt<110&&(!link13(0,row,x)||(!i&&row!=0)))continue;
-   if(ab(y)>183||reserved13(x,y))continue;
+   if(x< -177||x>273||ab(y)>183||reserved13(x,y))continue;
    int ok=1;
-   for(int k=-4;k<=6;k++)if(lane(k)&&link13(1,k,y)&&ab(x-sideStreet(k,y))<11){ok=0;break;}
+   for(int k=-4;k<=6;k++)if(attempt<2500&&lane(k)&&link13(1,k,y)&&ab(x-sideStreet(k,y))<11){ok=0;break;}
    if(!ok)continue;
-   for(int k=0;k<i;k++)if(ab(x-lots[k].x)<(attempt<900?29:26)&&ab(y-lots[k].y)<(attempt<900?24:21)){ok=0;break;}
+   for(int k=0;k<i;k++)if(ab(x-lots[k].x)<(s.chapter==4?22:attempt<900?29:26)&&ab(y-lots[k].y)<(s.chapter==4?19:attempt<900?24:21)){ok=0;break;}
    if(!ok)continue;
    float a=cap(angle(10,avenue(row,x+5)-avenue(row,x-5)), -.31,.31)+((int)(h%13)-6)*.012;
    if(i==42)a=0;
@@ -74,8 +80,7 @@ static int amenity(int i){return mixBits(i*17+s.chapter*23)%3;}
 static float yardX(int i){return lots[i].x+10*lots[i].f;}
 static float yardY(int i){return lots[i].y-4*lots[i].f;}
 static void say(const W *str){feedback=str;until=gameTime+3.4f;}
-static int solid(float x,float y){
- if(water(x,y))return 1;
+static int structure14(float x,float y){
  if((s.chapter==7&&ab(x-144)<1.2&&ab(y+71)<1.2)||(s.chapter==10&&ab(x-46)<1.2&&ab(y-9)<1.2))return 1;
  if(s.chapter==5||s.chapter==8||s.chapter==11){
   float a=ab(x-(s.chapter==11?96:0)),b=ab(y-(s.chapter==8?80:s.chapter==11?-80:-40));
@@ -88,6 +93,9 @@ static int solid(float x,float y){
   a=ab(localX(l,x,y));b=localY(l,x,y)*l.f;
   if(a<6.26&&b>-5.26&&b<5.26){
    if(b<-4.48)return a>.89||!(s.used[i]&1);
+   float u=localX(l,x,y);
+   if(u>3.15&&u<4.37&&ab(b)<1.64)return 1;
+   if(u< -2.63&&u> -4.18&&ab(b-1.6)<1.27)return 1;
    return a>4.52||b>3.65;
   }
   if(amenity(i)==2 ? (ab(x-yardX(i))<2.43&&ab(y-yardY(i))<1.38):dist(x-yardX(i),y-yardY(i))<.94)return 1;
@@ -96,12 +104,13 @@ static int solid(float x,float y){
  }
  return 0;
 }
+static int solid(float x,float y){return water(x,y)||structure14(x,y);}
 static int clearLine(float x,float y){
  float z=altitude(s.x,s.y)+s.z,end=altitude(x,y)+1.4;
  float dx=x-s.x,dy=y-s.y;int n=1+(int)(dist(dx,dy)*3);
  for(int j=1;j<n;j++){
   float t=(float)j/n,u=s.x+dx*t,v=s.y+dy*t;
-  if(solid(u,v)||altitude(u,v)>z+(end-z)*t)return 0;
+  if(structure14(u,v)||altitude(u,v)>z+(end-z)*t)return 0;
  }
  return 1;
 }
@@ -117,12 +126,15 @@ static const W *scrap(int i){
  default:return L"Под стопкой газет лежит старый билет. Маршрут тот же, что у Нины.";
  }
 }
+#include "cabin14.h"
+static int darkCabin(){int i=cabin();return i>=0&&(s.used[i]&32);}
 static const W *useLot(int act){
  Goal g=goal();if(range(g.x,g.y)<=3.1)return 0;
  for(int i=0;i<100;i++){
   Lot l=lots[i];B *v=s.used+i;
   if(ab(s.x-l.x)>14||ab(s.y-l.y)>9)continue;
   if(range(entryX(l,4.9),entryY(l,4.9))<2.45){
+   if(*v&16)return L"B    Снять засов";
    if(act){
     if((*v&1)&&ab(localY(l,s.x,s.y)+4.9*l.f)<.55)say(L"Отойди от порога на шаг.");
     else {*v^=1;sound(2);}
@@ -133,10 +145,15 @@ static const W *useLot(int act){
    if(*v&2)return L"Ящик пуст";
    if(act){
     *v|=2;sound(4);
+    if(occupied(i)){
+     *v|=64;s.mag[1]++;supplies(12);s.cool[1]=3;
+     say(L"Хозяйка. Там всё, что у меня было! Соседи уже позвали охрану.");
+     return L"Припасы забраны";
+    }
     if(ARMED&&kind(i)>=2){s.spare+=18;say(L"Нашёл в ящике 18 патронов.");}
     else{s.kits+=1+(kind(i)==1);say(kind(i)==1?L"Медпункт. Взял две аптечки.":L"Взял аптечку. Для лечения нажми H.");}
    }
-   return L"E    Обыскать ящик";
+   return occupied(i)?L"E    Забрать чужое     T    Помочь хозяйке":L"E    Обыскать ящик";
   }
   if(beacon(i)&&range(l.x+2.7,l.y+2*l.f)<2.3){
    if(*v&4)return L"Сигнал передан";

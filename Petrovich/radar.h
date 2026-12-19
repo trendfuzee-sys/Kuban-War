@@ -1,5 +1,12 @@
 static void chart(float cx,float cy,float z,int dial){
  glBegin(7);
+ if(s.chapter==4){
+  for(int t=-192;t<288;t+=2){
+   float x=cx+z*t,y=cy-z*ponura(t),v=cy-z*ponura(t+2),w=z*bank(t),b=z*bank(t+2);
+   if(dial&&dist(x-1158,y-115)>69)continue;
+   color(0x41879e,246);glVertex3f(x,y-w,0);glVertex3f(x+2*z,v-b,0);glVertex3f(x+2*z,v+b,0);glVertex3f(x,y+w,0);
+  }
+ }
  for(int v=0;v<=1;v++)for(int j=v?-4:-2;j<=(v?6:2);j++){
   if(v&&!lane(j))continue;
   color(j?0x778580:0xafa995,177);
@@ -54,7 +61,8 @@ static void inventory(){
  for(int i=0;i<3;i++){
   int x=150+i*335;
   title(x,194,20,i==BTL.gun?AMBER:PALE,gunName(i));
-  figure(x,227,29,PAPER,i==BTL.gun?s.ammo:BTL.clip[i]);title(x+56,235,17,PALE,L"/");figure(x+81,235,18,PALE,i==BTL.gun?s.spare:BTL.box[i]);
+  if(!unlocked(i)){body(x,229,15,AMBER,i==BUCK?L"Найти в мастерской":L"Спасти людей или завести тягач");}
+  else{figure(x,227,29,PAPER,i==BTL.gun?s.ammo:BTL.clip[i]);title(x+56,235,17,PALE,L"/");figure(x+81,235,18,PALE,i==BTL.gun?s.spare:BTL.box[i]);}
   int price=4+BTL.up[i]*4;
   plate(x,304,298,173,BTL.parts>=price?0x493a28:0x253332,249);
   figure(x+15,323,21,AMBER,i+1);
@@ -88,7 +96,14 @@ static void combatHUD(){
   }
   if(d<near&&x*cs(s.yaw)+y*sn(s.yaw)>0&&ab(y*cs(s.yaw)-x*sn(s.yaw))<.55&&clearLine(f.x,f.y)){near=d;aim=i;}
  }
- if(n){title(52,90,14,AMBER,L"ЗАЧИСТКА");figure(157,88,17,PAPER,n);}
+ if(n&&range(goal().x,goal().y)<43){title(52,90,14,AMBER,L"ЗАЧИСТКА");figure(157,88,17,PAPER,n);}
+ if(n&&range(goal().x,goal().y)<4&&aim<0){
+  float nearest=100;int k=-1;
+  for(int j=0;j<16;j++)if(UTS[j].hp>0&&BTL.ai[j].group&&range(UTS[j].x,UTS[j].y)<nearest){
+   nearest=range(UTS[j].x,UTS[j].y);k=j;
+  }
+  if(k>=0)mark(UTS[k].x,UTS[k].y,2.4,RED,L"",lensNow());
+ }
  if(aim>=0){
   Tactics a=BTL.ai[aim];halo(640,314,119,26,INK,201);
   title(589,306,14,a.lock>0?RED:PAPER,near<2.8&&UTS[aim].hp<a.max*.35?L"Q    ДОБИТЬ":foeName(a.role));
@@ -99,6 +114,7 @@ static void combatHUD(){
  title(897,640,14,PALE,L"G");figure(919,634,22,AMBER,BTL.grenades);
  title(976,640,14,PALE,L"I");figure(992,634,22,GREEN,BTL.parts);
 }
+#include "dial14.h"
 static void hud(){
  Goal g=goal();float d=range(g.x,g.y);
  float scale=.8+.1*opt[11];

@@ -101,7 +101,7 @@ static void save(int i){
 #endif
  hint(i?1:2);
 }
-static void arm();static int torch;static void recoverPosition();
+static void arm();static void restore14();static int torch;static void recoverPosition();
 static void load(int i){
 #ifdef _WIN32
  H f=CreateFileW(path(i),0x80000000u,1,0,3,128,0);U n=0;if(f==(H)-1){hint(4);return;}
@@ -111,7 +111,7 @@ static void load(int i){
 #endif
  State*p=&file.state;
  if((file.version!=7&&file.version!=8)||file.sum!=hash(p,file.version==7?__builtin_offsetof(State,fight):sizeof s)||p->chapter<4||p->chapter>11||p->stage<0||p->stage>3||p->scene<0||p->scene>16||p->hp<=0){hint(4);return;}
- s=*p;if(file.version==7){BTL=empty.fight;arm();}change=0;recoverPosition();mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
+ s=*p;if(file.version==7){BTL=empty.fight;arm();}change=0;restore14();recoverPosition();mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
 }
 static int solid(float,float),clearLine(float,float);
 #ifndef _WIN32
@@ -122,13 +122,14 @@ static int solid(float,float),clearLine(float,float);
 #include "journey.h"
 #include "open.h"
 #include "motion.h"
+#include "lens14.h"
 #include "ui_control.h"
 #include "ambience.h"
 static void update(float dt){
  gameTime+=dt;notice-=dt;
  int before=sel,oldpage=page;
  parX=blend(parX,cap((mx-640)/640.f,-1,1),5,dt);parY=blend(parY,cap((my-360)/360.f,-1,1),5,dt);
- if(mReset)resetView();
+ if(mReset){clearBrass();for(int i=0;i<100;i++)hinge14[i]=s.used[i]&1;resetView();kick=sideKick=heat=shove=0;}
  if(uiInput(dt)){
   if(oldpage!=1&&(tap[1]||tap[13]||tap[27]))sound(18);
   else if(oldpage!=1&&before!=sel)sound(17);
@@ -139,8 +140,8 @@ static void update(float dt){
  if(tap[116])save(1);
  change-=dt;s.clock+=dt;s.cd-=dt;s.hurt-=dt;s.hit-=dt;s.cool[0]-=dt;
  for(int i=0;i<16;i++)if(UTS[i].hp>0)s.fall[i]=0;else if(UTS[i].x)s.fall[i]+=dt;
- if(tap['F']&&change<=0)selectGun((BTL.gun+1)%3);
- locomotion(dt);
+ if(tap['F']&&change<=0)cycleWeapon();
+ household(dt);locomotion(dt);
  if(tap['H']&&s.hp<130&&s.kits){s.kits--;s.hp=cap(s.hp+70,0,130);sound(4);}
  weapons(dt);
  survival(dt);
@@ -149,13 +150,14 @@ static int ox,oy;
 #include "surface.h"
 #include "render.h"
 #include "ui_draw.h"
+#include "pane14.h"
 static void draw(int w,int h){
  int vw=w,vh=h;if(w*9>h*16)vw=h*16/9;else vh=w*9/16;
  ox=(w-vw)/2;oy=(h-vh)/2;glViewport(ox,oy,vw,vh);
- if(mReset)resetView();
+ if(mReset){clearBrass();for(int i=0;i<100;i++)hinge14[i]=s.used[i]&1;resetView();kick=sideKick=heat=shove=0;}
  syncUI();play(!opt[5]?-1:page==0?8:s.chapter+5);world(vw,vh);
  if(opt[3]!=4)rect(0,0,1280,720,opt[3]>4?0xfff4dd:0,ab(opt[3]-4)*15);
- interface();
+ panelPass(vw,vh);
 }
 #ifdef _WIN32
 typedef struct {int x,y;} Pt;
@@ -192,7 +194,7 @@ void start(void){
  Pt center={w/2,h/2},m;ClientToScreen(win,&center);GetCursorPos(&m);
  int vw=w,vh=h;if(w*9>h*16)vw=h*16/9;else vh=w*9/16;
  int newx=(m.x-center.x)*1280/(vw?vw:1)+640,newy=(m.y-center.y)*720/(vh?vh:1)+360;
- moved=mx!=newx||my!=newy;mx=newx;my=newy;
+ mapPointer(&newx,&newy);moved=mx!=newx||my!=newy;mx=newx;my=newy;
  if(page==1){if(focus&&!key[9]&&!key[73]){float rate=(key[2]?.0011f:.0021f)*(.25f+.15f*opt[1]);s.yaw-=(m.x-center.x)*rate;s.pitch=cap(s.pitch-(m.y-center.y)*rate*(opt[7]?-1:1),-1.23,1.23);}
  else if(!focus){ShowCursor(0);focus=1;}SetCursorPos(center.x,center.y);}
  else if(focus){ShowCursor(1);focus=0;}

@@ -6,12 +6,12 @@ static int prefs(int write){
  U n=0;int data[22];H f=CreateFileW(write?L"KubanUI09.tmp":L"KubanUI09.cfg",write?0x40000000:0x80000000u,1,0,write?2:3,128,0);
  if(f==(H)-1)return 0;
  if(write){
-  data[0]=9001;for(int i=0;i<21;i++)data[i+1]=opt[i];
+  data[0]=9001+flatUI;for(int i=0;i<21;i++)data[i+1]=opt[i];
   int ok=WriteFile(f,data,sizeof data,&n,0);CloseHandle(f);
   return ok&&n==sizeof data&&MoveFileExW(L"KubanUI09.tmp",L"KubanUI09.cfg",9);
  }
  int ok=ReadFile(f,data,sizeof data,&n,0);CloseHandle(f);
- if(!ok||n!=sizeof data||data[0]!=9001)return 0;
+ if(!ok||n!=sizeof data||(data[0]!=9001&&data[0]!=9002))return 0;flatUI=data[0]-9001;
  for(int i=0;i<21;i++)if(data[i+1]<0||data[i+1]>ceiling(i))return 0;
  for(int i=0;i<21;i++)opt[i]=data[i+1];
 #else
@@ -60,6 +60,7 @@ static void changeOpt(int i,int delta){
 }
 static int uiInput(float dt){
  syncUI();age+=dt;
+ if(tap[113]){flatUI=!flatUI;if(!prefs(1))hint(3);return 1;}
  if(cacheJob){if(tap[27])cacheStop=1;return 1;}
  if(!page&&!sub&&tap['P']){cacheDone=0;cacheJob=1;cacheError=0;return 1;}
  elapsed+=dt;

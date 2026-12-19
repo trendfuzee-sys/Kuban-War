@@ -1,7 +1,8 @@
+#include "stanitsa.h"
 static int lane(int n){
  if(n==0||n==2||n==-2)return 1;
  switch(s.chapter){
- case 4:return n%2==0;
+ case 4:return 1;
  case 5:return n==-1||n==1||n==5;
  case 6:return 1;
  case 7:return n==-1||n==3;
@@ -13,6 +14,10 @@ static int lane(int n){
 }
 static float channelY(){return s.chapter==7?-40:s.chapter==10?40:600;}
 static int water(float x,float y){
+ if(s.chapter==4){
+  if(ab(y-ponura(x))>bank(x))return 0;
+  return ab(x+96)>3.45&&ab(x-48)>3.45&&ab(x-192)>3.45;
+ }
  if(ab(y-channelY())>=5.4)return 0;
  int n=(int)((x+504)/48)-10;
  return !lane(n)||ab(x-n*48)>3.5;
@@ -31,6 +36,7 @@ static const W *zone(){
 }
 // Road centre lines are shared by the map, the simulation and the mesh.
 static float avenue(int j,float x){
+ if(s.chapter==4)return villageRoad(j,x);
  float b=j*80,gate=j?1:cap((ab(x)-12)/27,0,1);
  if(URBAN&&!j&&x>0&&x<110)return b;
  float t=x*.025+j*.93;
@@ -45,6 +51,7 @@ static float avenue(int j,float x){
  return b+gate*dy;
 }
 static float sideStreet(int j,float y){
+ if(s.chapter==4)return villageSide(j,y);
  float width=URBAN?8:16;
  if(channelY()<300)width*=cap((ab(y-channelY())-6)/18,0,1);
  return j*48+width*(.69*sn(y*.027+j*1.31+s.chapter)+.31*cs(y*.043-j))*sn(y*.03927);
@@ -56,6 +63,7 @@ static int roadside(int j,float x){
 }
 // Spurs and short roads end inside districts. Shared with the paper map.
 static int link13(int vertical,int n,float t){
+ if(s.chapter==4)return villageLink(vertical,n,t);
  if(!n)return 1;
  if(!vertical){
   if(s.chapter==8&&n==-2)return t<56;
@@ -83,6 +91,7 @@ static float hillside(float x,float y){
  float c=s.chapter;
  float a=CAMP?7.3:URBAN?2.45:s.chapter==11?5.3:4.7;
  float z=a*(.78*sn(x*.028+c)+.54*cs(y*.036+c*.8)+.39*sn(x*.047-y*.023+c*2))+.42*sn(.083*y+.071*x);
+ if(s.chapter==4)z*=smooth13((ab(y-ponura(x))-bank(x)-4)/24);
  if(channelY()<300)z*=smooth13((ab(y-channelY())-8)/42);
  float k=URBAN?dist(x-cap(x,0,101),y):dist(x,y);
  return z*smooth13((k-14)/(URBAN?43:32));

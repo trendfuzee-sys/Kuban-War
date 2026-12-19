@@ -2,7 +2,7 @@
 #define PET (s.chapter>=4)
 #define ARMED PET
 #define FROZEN 0
-static int people(){int n=0;for(int i=2;i<=9;i++)n+=(s.route>>i)&1;return 8+n+((s.route&1)?3:0)+((s.route&2)?2:0);}
+static int people(){int n=0;for(int i=2;i<=9;i++)n+=(s.route>>i)&1;return 8+s.mag[0]+n+((s.route&1)?3:0)+((s.route&2)?2:0);}
 static void scene(int n){s.scene=n+1;page=5;notice=0;}
 static void stopover(int step){s.stage=step;s.hold=0;save(0);sound(4);}
 static void nextFight();
@@ -70,12 +70,13 @@ static Goal goal(){
  }
 }
 #include "battle.h"
+#include "choice14.h"
 static void survival(float dt){
  Goal g=goal();float d=range(g.x,g.y);
  combat(dt,g,d);
  if(s.hp<=0){page=3;notice=0;return;}
  if(locked()||seals()){s.hold=0;return;}
- if(special(d))return;
+ if(trial14(d,dt)||special(d))return;
  if(s.chapter==10&&s.stage==1){
   if(d<7)s.hold+=dt;
   if(s.hold>=7&&!s.wave){s.wave=1;pack(4,46,1,1,0);say(L"Вторая волна! Не отходи от маяка.");}
@@ -87,9 +88,16 @@ static void survival(float dt){
  s.hold+=dt;
  if(s.hold<(s.chapter==4&&s.stage==2?4.f:s.stage==1?2.f:.65f))return;
  s.hold=0;
+ if(s.chapter==4&&!s.stage)say(L"Данил. На мосту наши бывшие. Старший взбунтовался. К мастерской лучше через левый берег.");
  if(s.chapter==7&&s.stage==0&&s.found<2){s.found++;sound(4);save(0);return;}
- if(s.chapter==5&&s.stage==0)s.route|=1;
+ if(s.chapter==5&&s.stage==0){s.route|=1;awardGun(RIFLE);BTL.grenades=2;}
 
- if(s.stage<2){stopover(s.stage+1);return;}
+ if(s.stage<2){
+  int old=unlocked(RIFLE);
+  s.stage++;
+  if(s.chapter==4&&s.stage==2)awardGun(BUCK);
+  if(!old&&unlocked(RIFLE))awardGun(RIFLE);
+  stopover(s.stage);return;
+ }
  scene(2*(s.chapter-4)+1);save(0);notice=0;
 }

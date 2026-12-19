@@ -20,6 +20,7 @@ static void hitguards(){for(int i=0;i<16;i++)UTS[i].hp=0;}
 #include "test11.h"
 #include "test12.h"
 #include "test13.h"
+#include "test14.h"
 int main(){
  int fd=open("data",O_RDONLY);struct stat dataFile;assert(fd>=0&&!fstat(fd,&dataFile));
  assets=mmap(0,dataFile.st_size,PROT_READ,MAP_PRIVATE,fd,0);assert(assets!=MAP_FAILED);
@@ -32,5 +33,5 @@ int main(){
  init();frame("menu.ppm");assert(shader);testUI();walkTest();
  for(int mode=0;mode<5;mode++)for(int k=0;k<4;k++){opt[0]=mode;storyTest(k,mode==1&&k==3);assert(diff==mode);}
  for(int j=4;j<=11;j++){char file[40];sprintf(file,"part%d.ppm",j);departure(j,0);press(j==5||j==10?'1':13);frame(file);save(1);load(1);assert(s.chapter==j);}
- navigation10();regression09();fieldTest();combatTest();skyTest();puts("PASS");return 0;
+ navigation10();regression09();fieldTest();combatTest();skyTest();regression14();puts("PASS");return 0;
 }

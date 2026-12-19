@@ -33,10 +33,13 @@ static void locomotion(float dt){
  if(sprint||s.cool[2]>1.09)s.cool[1]=cap(s.cool[1],.55,3);
  float speed=(crouch?1.85:ads?2.45:sprint?7:a<0?3.7:4.3)/(a&&b?1.414214:1);
  float ax=(a*co-b*si)*speed,ay=(a*si+b*co)*speed;
+ float grade=altitude(s.x+ax*.14,s.y+ay*.14)-altitude(s.x,s.y);
+ float grip=cap(1-grade*.89,.64,1.15);
+ ax*=grip;ay*=grip;
  float dx=s.x,dy=s.y;
  int count=(int)(dt*180)+1;float h=dt/count;
  for(int k=0;k<count;k++){
-  float f=s.cool[2]>1.11?2:m.air>.02?7:19;
+  float f=s.cool[2]>1.11?2:m.air>.02?7:19-5*wet;
   m.vx=blend(m.vx,ax,f,h);m.vy=blend(m.vy,ay,f,h);
   float x=cap(s.x+m.vx*h,-192,288),y=cap(s.y+m.vy*h,-200,200);
   if(!solid(x,s.y))s.x=x;else m.vx=0;
@@ -63,7 +66,7 @@ static void locomotion(float dt){
   }m.step=foot;
  }
  if(tap['E'])useLot(1);
- if(tap['E']||tap['H'])m.reach=1;
+ if(tap['E']||tap['H']||tap['B']||tap['T']||tap['Y'])m.reach=1;
  if(tap['V']&&ARMED)m.inspect=1;
  m.reach=cap(m.reach-dt*2.35,0,1);m.inspect=cap(m.inspect-dt*.72,0,1);
  if(ads||key[1]||s.reload>0)m.inspect=0;

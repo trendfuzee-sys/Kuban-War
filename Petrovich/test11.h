@@ -10,7 +10,7 @@ static void fieldTest(){
  key['W']=1;press('C');for(int i=0;i<20;i++)update(.016);key['W']=0;
  assert(!water(s.x,s.y)&&s.y<channelY()-5);
  departure(11,0);press(13);hitguards();update(.016);
- UTS[0]=(Unit){14,0,100,1,0,0,180};key[17]=1;update(.016);assert(UTS[0].x==14);
+ hitguards();BTL.ai[0]=(Tactics){0};UTS[0]=(Unit){14,0,100,1,0,0,180};key[17]=1;update(.016);assert(UTS[0].x==14);
  press('L');assert(torch&&UTS[0].x<14);key[17]=0;
  UTS[0].x=4;frame("shore.ppm");press('L');assert(!torch);shoot();assert(s.cool[1]>2);
  float x=s.x;press('C');for(int i=0;i<10;i++)update(.016);

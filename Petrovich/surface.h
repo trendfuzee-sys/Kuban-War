@@ -15,7 +15,7 @@ static void setupSurface(){
  RES(create,CreateShader);RES(make,CreateProgram);RES(source,ShaderSource);RES(compile,CompileShader);
  RES(attach,AttachShader);RES(link,LinkProgram);RES(check,GetProgramiv);RES(uniform,GetUniformLocation);
  RES(activate,UseProgram);RES(set4,Uniform4f);
-#undef RES
+
  const char *vert="#version 120\nvarying vec3 p;varying vec3 local;varying vec2 uv;varying vec4 tint;"
  "uniform vec4 pose;varying vec3 smoothN;"
  "void main(){vec4 v=gl_Vertex;float j=gl_MultiTexCoord0.z;vec3 n=gl_Normal;"
@@ -76,6 +76,14 @@ static void setupSurface(){
  v=create(35633);f=create(35632);program=make();ok=0;
  source(v,1,&vs,0);source(f,1,&fs,0);compile(v);compile(f);attach(program,v);attach(program,f);link(program);check(program,35714,&ok);
  if(ok){finishProgram=program;uPixel=uniform(program,"pixel");}
+ void (*allocate)(int,U*);
+ RES(allocate,GenFramebuffers);RES(bindPanel,BindFramebuffer);RES(attachPanel,FramebufferTexture2D);
+ RES(checkPanel,CheckFramebufferStatus);RES(blendPanel,BlendFuncSeparate);
+#undef RES
+ allocate(1,&panelFBO);if(!panelFBO)return;
+ f=create(35632);program=make();ok=0;
+ source(f,1,&glassFragment,0);compile(f);attach(program,v);attach(program,f);link(program);check(program,35714,&ok);
+ if(ok){glassProgram=program;uGlass=uniform(program,"lens");uTexel=uniform(program,"pixel");}
 }
 static void surface(int kind){
  if(!shader||!opt[10])return;

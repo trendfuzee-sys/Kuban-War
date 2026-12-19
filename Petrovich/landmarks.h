@@ -23,6 +23,50 @@ static void tower10(float x,float y,int floors){
  glEnd();
 }
 static void landmarks(){
+ if(s.chapter==4){
+  glBegin(7);
+  for(int x=-222;x<321;x+=2){
+   float a=ponura(x),b=ponura(x+2),w=bank(x),r=bank(x+2);
+   for(int k=-1;k<=1;k+=2){
+    color(0x52736e,255);glVertex3f(x,a+k*w,.03);glVertex3f(x+2,b+k*r,.03);
+    color(0x214855,255);glVertex3f(x+2,b,.03);glVertex3f(x,a,.03);
+    color(0x887552,255);glVertex3f(x,a+k*w,.03);glVertex3f(x+2,b+k*r,.03);
+    glVertex3f(x+2,b+k*(r+1),-.12);glVertex3f(x,a+k*(w+1),-.12);
+   }
+   float offset=.44*sn(x*.9+s.clock*1.6);
+   color(0xffcc89,105);tile(x,a+offset*w,.044,.85,.047);
+  }
+  for(int j=-2;j<=4;j+=3){
+   float x=48*j,y=ponura(x),w=bank(x)+2;
+   block10(x-3.52,y-w,.018,7.04,2*w,.102,0x372d25);
+   if(range(x,y)<85){
+    int n=(int)(w*8);
+    for(int q=0;q<n;q++){
+     float b=y-w+(2*q+1)*w/n;
+     color(0x756453+0x030303*((q*17+q*q*3)%11),255);tile(x,b,.127,3.51,w/n-.006);
+     for(int a=-1;a<=1;a+=2){
+      color(0x443825,47);tile(x+a*.87,b,.132,.21,w/n-.005);
+      color(0x302a20,231);tile(x+a*2.8,b,.134,.025,.025);
+      for(int m=0;m<5;m++){
+       color(0x372616,54);tile(x+a*(1.71+1.23*sn(q*13+m*27)),b+.036*(m-2),.136,.12+.32*ab(sn(q*5+m)),.005);
+      }
+     }
+    }
+   }
+   for(int k=-1;k<=1;k+=2){
+    block10(x+k*3.32-.09,y-w,.12,.18,2*w,.15,0x574431);
+    block10(x+k*3.48,y-w,.88,.084,2*w,.085,0x644d38);
+    for(int q=0;q<12;q++)block10(x+3.46*k,y-w+2*w*q/11,.1,.11,.11,.86,0x857663);
+   }
+  }glEnd();
+  glBegin(4);
+  for(int i=0;i<3200;i++){
+   float x=-192+i*.15,y=ponura(x)+(i%2?1:-1)*(bank(x)+.67*sn(i*13.4));
+   if(range(x,y)>62||ab(x+96)<4||ab(x-48)<4||ab(x-192)<4)continue;
+   color(0x38412a,255);glVertex3f(x-.09,y,-.15);glVertex3f(x+.08,y,-.15);
+   color(0xbaa054,254);glVertex3f(x+.18*sn(i+.9*s.clock),y+.21,.76+.38*cs(i*2.7));
+  }glEnd();
+ }
  if(channelY()<300){
   float y=channelY();
   glBegin(7);color(s.chapter==7?0x34565a:0x15344a,255);tile(48,y,.04,240,5.6);

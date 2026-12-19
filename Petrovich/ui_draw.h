@@ -43,7 +43,7 @@ static const W *extra(int k){
 }
 static void settings(){
  rect(0,0,1280,720,INK,201);plate(178,26,924,669,0x172327,240);
- title(220,48,33,PAPER,advanced?L"КАМЕРА И ИНТЕРФЕЙС":L"НАСТРОЙКИ");title(815,65,14,GREEN,L"АВТОСОХРАНЕНИЕ");
+ title(220,48,33,PAPER,advanced?L"КАМЕРА И ИНТЕРФЕЙС":L"НАСТРОЙКИ");title(730,65,14,GREEN,!glassProgram?L"ПЛОСКИЙ ИНТЕРФЕЙС":flatUI?L"F2   ИЗГИБ ЭКРАНА   ВЫКЛ":L"F2   ИЗГИБ ЭКРАНА   ВКЛ");
  rect(220,99,840,1,RED,145);focusBar();
  for(int i=0;i<13;i++){
   int y=topRow()+rowStep()*i+9,j=i+11*advanced;U c=sel==i?AMBER:PAPER;
@@ -68,7 +68,8 @@ static void helpRow(int j,const W *k,const W *t){
 static void controls(){
  rect(0,0,1280,720,INK,210);plate(123,59,1034,602,0x172327,240);
  title(176,85,36,PAPER,L"УПРАВЛЕНИЕ");rect(176,136,922,1,PALE,80);
- body(177,543,17,GREEN,L"I    Мастерская       V    Осмотреть оружие       C    Рывок       L    Фонарь");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
+ body(177,565,15,AMBER,L"В доме     B   Засов       Y   Свет       T   Перевязать раненую              F2   Изгиб экрана");
+ body(177,534,17,GREEN,L"I    Мастерская       V    Осмотреть оружие       C    Рывок       L    Фонарь");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
  helpRow(4,L"E",L"Действие / удержать у цели");helpRow(5,L"H",L"Аптечка");helpRow(6,L"TAB",L"Удерживать карту");
  helpRow(7,L"ЛКМ / ПКМ",L"Огонь / прицеливание");helpRow(8,L"R / F",L"Перезарядка / оружие");helpRow(9,L"Q",L"Удар ключом      G    Граната");
  helpRow(10,L"F5",L"Быстрое сохранение");helpRow(11,L"F8 / F9",L"Контрольная точка / загрузка");helpRow(12,L"F1",L"Скрыть интерфейс");helpRow(13,L"ESC",L"Пауза");
@@ -98,7 +99,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.3");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.4");
  }else{
   title(75,63,17,AMBER,L"ИСТОРИЯ ПЕТРОВИЧА");title(70,101,63,PAPER,page==2?L"ПАУЗА":L"ВЫ ПОГИБЛИ");
   body(76,187,23,PAPER,episode(s.chapter));body(76,221,17,PALE,goal().text);
@@ -141,6 +142,9 @@ static void ending(){
  title(92,222,22,GREEN,L"В автобусе вместе с Петровичем");figure(525,215,34,GREEN,people());
  body(92,298,21,PAPER,s.route&1?L"Трое от клуба вернулись с вами.":L"У клуба никого. На двери список эвакуированных. Дождь размыл чернила.");
  body(92,342,21,PAPER,s.route&2?L"Двое с пристани помогают Нине выгрузить вещи.":L"Нина записала двоих с пристани в розыск.");
+ if(s.mag[0]||s.mag[1]){
+  body(92,382,17,GREEN,L"Раненых вывезено");figure(286,379,20,PAPER,s.mag[0]);body(410,382,17,AMBER,L"Дворов разграблено");figure(614,379,20,PAPER,s.mag[1]);
+ }
  body(92,420,21,AMBER,L"Флагман уничтожен. Адмирала никто не нашёл. Перемирие пока держится.");
  body(92,491,21,PAPER,L"Автобус пересёк границу края. Лена встречает людей у старой автостанции.");
  body(92,531,21,PAPER,L"Петрович не глушит мотор. В станице ещё ждут обратного рейса.");
@@ -151,6 +155,8 @@ static void ending(){
  const W *p=beaconNow&&d<7?L"Защищайте маяк":d<=3.1&&!beaconNow?L"Удерживайте E":useLot(0);
  if(d<=3.1&&instruction())p=instruction();
  if((locked()||seals())&&d<7)p=0;
+ if(d<=3.1&&(receiver14()||winch14()))p=0;
+ activity14(d);
  if(seals()&&d<24&&!locked()&&gameTime>=until)p=L"Расстреляйте фиолетовые печати";
  if(seals())for(int i=0;i<3;i++)if(!(BTL.final&(1<<i)))mark(runeX(i),runeY(i),2.6,0xe29cff,L"",lensNow());
  if(!locked()&&!seals()&&d<=3.1&&puzzle())for(int i=0;i<3;i++)rect(419+150*i,448,145,5,i<s.pending?GREEN:INK,255);
@@ -179,6 +185,12 @@ static void atlas(){
   chart(346,386,1.5,0);
   if(channelY()<300){float y=386-channelY()*1.5;rect(58,y-8,720,16,0x32789f,255);
   for(int j=-4;j<=6;j++)if(lane(j))rect(341+j*72,y-9,11,18,0xc3a275,255);}
+  if(s.chapter==4){
+   title(197,235,13,PAPER,L"КОММУНАРОВ");title(418,351,13,PAPER,L"ЛЕНИНА");
+   title(231,466,14,0xc1f2ff,L"ПОНУРА");title(503,513,13,PAPER,L"ЗАРЕЧНАЯ");
+   title(385,151,13,PAPER,L"КРАЙНЯЯ");
+   for(int j=-2;j<=4;j+=3)rect(341+j*72,386-1.5*ponura(j*48)-13,10,26,AMBER,228);
+  }
   body(820,517,18,GREEN,zone());
   for(int i=0;i<100;i++){
    Lot l=lots[i];float x=346+l.x*1.5,y=386-l.y*1.5;
