@@ -23,10 +23,10 @@ static int hasSave(int slot){
 #ifdef _WIN32
  H f=CreateFileW(path(slot),0x80000000u,1,0,3,128,0);if(f==(H)-1)return 0;CloseHandle(f);return 1;
 #else
- return slots[slot].version==7;
+ return slots[slot].version==7||slots[slot].version==8;
 #endif
 }
-static int mx,my,moved,sel,sub,backSel,prevPage=-1,prevScene,confirm,available,quick,blockFire;
+static int mx,my,moved,sel,sub,backSel,prevPage=-1,prevScene,confirm,available,quick;
 static float age,slide,elapsed;
 static float ease(float a){a=cap(a,0,1);return a*a*(3-2*a);}
 static int choices(){return page==5&&(s.scene==3||s.scene==13);}

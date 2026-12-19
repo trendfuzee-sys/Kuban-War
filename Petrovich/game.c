@@ -9,7 +9,7 @@ static H music;static struct {H buf;U size,recorded;L user;U flags,loops;L next,
 static int opt[21]={1,5,3,4,0,1,1,0,1,1,2,2,4,1,3,3,3,3,3,3,0};
 static const int defaults[21]={1,5,3,4,0,1,1,0,1,1,2,2,4,1,3,3,3,3,3,3,0};
 static B *widths[2];
-static B *snd[29],*meshes[68],*hd[68]; static int cnt[68],loaded[68],song=-1;
+static B *snd[29],*meshes[75],*hd[75]; static int cnt[75],loaded[75],song=-1;
 static void sound(int i){
 #ifdef _WIN32
  if(opt[6])PlaySoundW(snd[i],0,5);
@@ -49,7 +49,7 @@ static void init(){
  for(int i=0;i<2;i++){widths[i]=p;p+=256;texture(80+i,1024,1024,6406,p,0);p+=1048576;}
  for(int j=0;j<2;j++){texture(82+j,2048,1024,6406,p,0);p+=2097152;}
  for(int j=17;j<29;j++){U size=*(U*)p;p+=4;snd[j]=p;p+=size;}
- for(int i=53;i<68;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*40;}
+ for(int i=53;i<75;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*40;}
  glBlendFunc(770,771);glEnable(3042);
 }
 float sn(float a){float x;__asm__("fsin":"=t"(x):"0"(a));return x;}
@@ -60,13 +60,15 @@ float ab(float a){return a<0?-a:a;}
 float dist(float a,float b){return __builtin_sqrtf(a*a+b*b);}
 static float gameTime,notice,bob,blast[6],change;static int page,focus,ads,running=1,diff=1,info,hideHUD;
 static B key[256],tap[256];
+#include "kit.h"
 typedef struct{float x,y,hp,wait,walk,stun,face;} Unit;
 typedef struct{
  float x,y,z,yaw,pitch,vz,hp,mana,energy,cool[3],reload,cd,hurt,hit,hold,progress[3],clock,waveAt,flash;
  int chapter,stage,ammo,kills,kits,raised,found,posts,mag[6],fort,essence,wave,pending,level,aspect,reinforced;
- Unit u[36];int pistol,spare,oldtown;float fall[36];int route,scene;float nx,ny,warm; B used[100];
+ Unit u[36];int pistol,spare,oldtown;float fall[36];int route,scene;float nx,ny,warm; B used[100];Battle fight;
 } State;
 static State s,empty;static int mReset;
+#define BTL s.fight
 #define UTS s.u
 #define ICE (s.chapter==7)
 #define CAMP (s.chapter==8)
@@ -79,7 +81,7 @@ static const W *caption(int i){return i==1?L"Сохранено":i==2?L"Конт
 static void hint(int i){info=i;notice=2;}
 typedef struct{U version,sum;State state;}Save;
 static Save file;
-static U hash(State *st){U h=2166136261u;for(U i=0;i<sizeof(State);i++)h=(h^((B*)st)[i])*16777619;return h;}
+static U hash(State *st,U bytes){U h=2166136261u;for(U i=0;i<bytes;i++)h=(h^((B*)st)[i])*16777619;return h;}
 #ifdef _WIN32
 extern H CreateFileW(const W*,U,U,H,U,U,H);
 extern int ReadFile(H,H,U,U*,H),WriteFile(H,H,U,U*,H),CloseHandle(H),MoveFileExW(const W*,const W*,U);
@@ -88,7 +90,7 @@ static const W *path(int i){return i?L"KubanQuick07.sav":L"KubanAuto07.sav";}
 static Save slots[2];
 #endif
 static void save(int i){
- file.version=7;file.state=s;file.sum=hash(&s);
+ file.version=8;file.state=s;file.sum=hash(&s,sizeof s);
 #ifdef _WIN32
  H f=CreateFileW(L"Kuban07.tmp",0x40000000,0,0,2,128,0);U n=0;if(f==(H)-1){hint(3);return;}
  int ok=WriteFile(f,&file,sizeof file,&n,0);CloseHandle(f);
@@ -98,17 +100,17 @@ static void save(int i){
 #endif
  hint(i?1:2);
 }
-static int torch;static void recoverPosition();
+static void arm();static int torch;static void recoverPosition();
 static void load(int i){
 #ifdef _WIN32
  H f=CreateFileW(path(i),0x80000000u,1,0,3,128,0);U n=0;if(f==(H)-1){hint(4);return;}
- int ok=ReadFile(f,&file,sizeof file,&n,0);CloseHandle(f);if(!ok||n!=sizeof file){hint(4);return;}
+ int ok=ReadFile(f,&file,sizeof file,&n,0);CloseHandle(f);if(!ok||n!=(file.version==7?8+__builtin_offsetof(State,fight):sizeof file)){hint(4);return;}
 #else
  file=slots[i];
 #endif
  State*p=&file.state;
- if(file.version!=7||file.sum!=hash(p)||p->chapter<4||p->chapter>11||p->stage<0||p->stage>3||p->scene<0||p->scene>16||p->hp<=0){hint(4);return;}
- s=*p;recoverPosition();mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
+ if((file.version!=7&&file.version!=8)||file.sum!=hash(p,file.version==7?__builtin_offsetof(State,fight):sizeof s)||p->chapter<4||p->chapter>11||p->stage<0||p->stage>3||p->scene<0||p->scene>16||p->hp<=0){hint(4);return;}
+ s=*p;if(file.version==7){BTL=empty.fight;arm();}change=0;recoverPosition();mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
 }
 static int solid(float,float),clearLine(float,float);
 #ifndef _WIN32
@@ -121,14 +123,6 @@ static int solid(float,float),clearLine(float,float);
 #include "motion.h"
 #include "ui_control.h"
 #include "ambience.h"
-static void shoot(){
- float dx=cs(s.yaw),dy=sn(s.yaw),near=120;int target=-1,head=0;
- for(int i=0;i<16;i++)if(UTS[i].hp>0){
- float a=UTS[i].x-s.x,b=UTS[i].y-s.y,d=a*dx+b*dy,h=s.z+d*sn(s.pitch)/cs(s.pitch);
- if(d>0&&d<near&&ab(a*dy-b*dx)<.44&&h>0&&h<1.92&&clearLine(UTS[i].x,UTS[i].y)){target=i;near=d;head=h>1.46;}}
- if(target>=0){s.hit=.15;UTS[target].hp-=head?160:s.pistol?65:42;}
- s.cool[1]=3;s.ammo--;s.cd=s.pistol?.24:.125;s.pitch+=(ads?.003:.006)*(s.pistol?2.3:1);sound(0);
-}
 static void update(float dt){
  gameTime+=dt;notice-=dt;
  int before=sel,oldpage=page;
@@ -139,18 +133,15 @@ static void update(float dt){
   else if(oldpage!=1&&before!=sel)sound(17);
   return;
  }
- plan();if(key[9]||key['I'])return;
+ plan();if(key[9])return;if(key['I']){workshop();return;}
  if(tap['L'])torch=!torch;
  if(tap[116])save(1);
  change-=dt;s.clock+=dt;s.cd-=dt;s.hurt-=dt;s.hit-=dt;s.cool[0]-=dt;
  for(int i=0;i<16;i++)if(UTS[i].hp>0)s.fall[i]=0;else if(UTS[i].x)s.fall[i]+=dt;
- if(ARMED&&tap['F']&&change<=0){s.pistol=!s.pistol;change=.35;s.reload=0;}
+ if(tap['F']&&change<=0)selectGun((BTL.gun+1)%3);
  locomotion(dt);
  if(tap['H']&&s.hp<130&&s.kits){s.kits--;s.hp=cap(s.hp+70,0,130);sound(4);}
- if(ARMED){
- if(s.reload>0){s.reload-=dt;if(s.reload<=0){int n=12-s.ammo;if(n>s.spare)n=s.spare;s.ammo+=n;s.spare-=n;}}
- else if((tap['R']||(!s.ammo&&key[1]&&!blockFire))&&s.ammo<12&&s.spare){s.reload=1.33;sound(2);}
- else if(!blockFire&&key[1]&&s.ammo&&s.cd<=0&&change<.12)shoot();}
+ weapons(dt);
  survival(dt);
 }
 static int ox,oy;

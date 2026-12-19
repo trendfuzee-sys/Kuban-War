@@ -67,9 +67,9 @@ static void helpRow(int j,const W *k,const W *t){
 static void controls(){
  rect(0,0,1280,720,INK,210);rect(123,59,1034,602,INK,240);
  title(176,85,36,PAPER,L"УПРАВЛЕНИЕ");rect(176,136,922,1,PALE,80);
- body(177,543,17,GREEN,L"I    Снаряжение       V    Осмотреть оружие       C    Рывок       L    Фонарь");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
+ body(177,543,17,GREEN,L"I    Мастерская       V    Осмотреть оружие       C    Рывок       L    Фонарь");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
  helpRow(4,L"E",L"Действие / удержать у цели");helpRow(5,L"H",L"Аптечка");helpRow(6,L"TAB",L"Удерживать карту");
- helpRow(7,L"ЛКМ / ПКМ",L"Огонь / прицеливание");helpRow(8,L"R / F",L"Перезарядка / оружие");helpRow(9,L"Q",L"Удар ключом");
+ helpRow(7,L"ЛКМ / ПКМ",L"Огонь / прицеливание");helpRow(8,L"R / F",L"Перезарядка / оружие");helpRow(9,L"Q",L"Удар ключом      G    Граната");
  helpRow(10,L"F5",L"Быстрое сохранение");helpRow(11,L"F8 / F9",L"Контрольная точка / загрузка");helpRow(12,L"F1",L"Скрыть интерфейс");helpRow(13,L"ESC",L"Пауза");
  focusBar();title(194,602,20,AMBER,L"Назад");
 }
@@ -97,7 +97,7 @@ static void home(){
   rect(76,173,449,1,PALE,105);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.1");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.2");
  }else{
   title(75,63,17,AMBER,L"ИСТОРИЯ ПЕТРОВИЧА");title(70,101,63,PAPER,page==2?L"ПАУЗА":L"ВЫ ПОГИБЛИ");
   body(76,187,23,PAPER,episode(s.chapter));body(76,221,17,PALE,goal().text);
@@ -135,22 +135,24 @@ static void dialogue(){
  else title(105,616,19,AMBER,L"Продолжить       ENTER");
 }
 static void ending(){
- rect(0,0,1280,720,INK,224);title(92,69,18,AMBER,L"НОВОТИТАРОВСКАЯ    /    ПОСЛЕ ШТОРМА");
- title(89,118,54,PAPER,L"Обратный рейс");
+ rect(0,0,1280,720,INK,224);title(92,69,18,AMBER,L"ЗА КОРДОНОМ    /    ПОСЛЕ ШТОРМА");
+ title(89,118,54,PAPER,L"За пределами Кубани");
  title(92,222,22,GREEN,L"В автобусе вместе с Петровичем");figure(525,215,34,GREEN,people());
  body(92,298,21,PAPER,s.route&1?L"Трое от клуба вернулись с вами.":L"У клуба никого. На двери список эвакуированных. Дождь размыл чернила.");
  body(92,342,21,PAPER,s.route&2?L"Двое с пристани помогают Нине выгрузить вещи.":L"Нина записала двоих с пристани в розыск.");
  body(92,420,21,AMBER,L"Флагман уничтожен. Адмирала никто не нашёл. Перемирие пока держится.");
- body(92,491,21,PAPER,L"На воротах мастерской всё ещё висит табличка «Буду через час».");
- body(92,531,21,PAPER,L"Петрович переворачивает её и пишет на обороте «Открыто».");
+ body(92,491,21,PAPER,L"Автобус пересёк границу края. Лена встречает людей у старой автостанции.");
+ body(92,531,21,PAPER,L"Петрович не глушит мотор. В станице ещё ждут обратного рейса.");
  focusBar();title(112,636,19,AMBER,L"Вернуться в меню");
 }
 #include "radar.h"
  int beaconNow=s.chapter==10&&s.stage==1;
  const W *p=beaconNow&&d<7?L"Защищайте маяк":d<=3.1&&!beaconNow?L"Удерживайте E":useLot(0);
  if(d<=3.1&&instruction())p=instruction();
- if(d<=3.1&&(s.chapter==5||s.chapter==11)&&s.stage==1&&!clearAt(g.x,g.y,5))p=L"Очистите проход от врагов";
- if(d<=3.1&&puzzle())for(int i=0;i<3;i++)rect(419+150*i,448,145,5,i<s.pending?GREEN:INK,255);
+ if((locked()||seals())&&d<7)p=0;
+ if(seals()&&d<24&&!locked()&&gameTime>=until)p=L"Расстреляйте фиолетовые печати";
+ if(seals())for(int i=0;i<3;i++)if(!(BTL.final&(1<<i)))mark(runeX(i),runeY(i),2.6,0xe29cff,L"",lensNow());
+ if(!locked()&&!seals()&&d<=3.1&&puzzle())for(int i=0;i<3;i++)rect(419+150*i,448,145,5,i<s.pending?GREEN:INK,255);
  if(p){
   rect(418,456,450,44,INK,215);title(445,469,18,PAPER,p);
   float limit=beaconNow?20:s.chapter==4&&s.stage==2?4:s.stage==1?2:.65f;

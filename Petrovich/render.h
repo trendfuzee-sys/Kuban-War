@@ -136,11 +136,12 @@ static void spray(float yaw){
  }
  glEnd();glDepthMask(1);
 }
+#include "fx12.h"
 static void characters(void){
- for(int i=0;i<36;i++){
+ impactFX();for(int i=0;i<16;i++){
   Unit f=UTS[i];
   if(range(f.x,f.y)<.53f)continue;
-  int index=s.chapter<10?56:57;
+  int r=BTL.ai[i].role,index=s.chapter>=9||r==CALLER||r==CAPTAIN?57:r==GUARD||r==GUNNER?55:56;
   if(f.hp<=0){
    if(s.fall[i]<=0)continue;
    float t=cap(s.fall[i]*1.7,0,1);
@@ -159,7 +160,7 @@ static void characters(void){
   }
   color(0x06121e,104);glBegin(6);glVertex3f(f.x,f.y,.028);
   for(int j=0;j<=16;j++){float a=j*.3927f;glVertex3f(f.x-.34+.72*cs(a),f.y+.35*sn(a),.028);}glEnd();
-  model(index,f.x,f.y,.02,f.face);stride11=0;flinch11=0;step11=gameTime;
+  fighter(i,index);stride11=0;flinch11=0;step11=gameTime;
   if(!PET&&f.wait>1.55&&i<16&&range(f.x,f.y)<11){
    glBegin(1);color(0xffc146,200);glVertex3f(f.x,f.y,1.35);glVertex3f(s.x+.5,s.y+.25,1.3);glEnd();
   }
@@ -202,9 +203,16 @@ static void world(int width,int height){
   float handle=opt[18]*.25f,look=sn(3.141593*m.inspect),reach=sn(3.141593*m.reach),damp=(1-m.aim)*handle;
   glTranslatef(-.055*m.wall,damp*(.012*m.twist-m.cy*.32),-.027*m.rush-.04*m.wall-.08*reach*handle-.36*m.cz*damp);
   glRotatef(look*26*damp+4*m.lean*damp,1,0,0);glRotatef((look*31+12*m.wall)*damp,0,0,1);
-  float dip=s.reload>0?sn(s.reload*2.36):0;
+  float dip=s.reload>0?sn(s.reload*3.141593/reloadTime()):0;
   if(change>0)dip+=sn(change*8.98f);
-  if(s.pistol){
+  if(BTL.punch>0){
+   float t=sn(BTL.punch*9.81748);
+   glTranslatef(.41+.21*t,-.26+.26*t,-.21+.107*t);glRotatef(85*t-42,1,0,0);glRotatef(29*t,0,1,0);model(74,0,0,0,0);
+  }else if(BTL.gun==BUCK){
+   float t=cap((s.cd-.43)*4,0,1);
+   glTranslatef(.367-.08*t,-.158*(1-m.aim),-.214+.119*m.aim-.29*dip);
+   glRotatef(-10*t+29*dip,0,1,0);glRotatef(-41*dip,1,0,0);model(68,0,0,0,0);
+  }else if(s.pistol){
    float k=cap((s.cd-.108f)*7.58,0,1);
    glPushMatrix();glTranslatef((.34+.04*m.aim)-.052*k,-.139*(1-m.aim),(-.235+.035*m.aim)+.004*sn(bob)*m.pace*damp-.21*dip);
    glRotatef(5*(1-m.aim),0,0,1);glRotatef(-11*k+30*dip,0,1,0);glRotatef(48*dip,1,0,0);
@@ -220,7 +228,7 @@ static void world(int width,int height){
  finishImage(width,height);temporal(width,height);
  if(night)rect(0,0,1280,720,0x0b1626,92);
  if(mist)rect(0,0,1280,720,0x102e3b,46);
- if(page==1&&s.cd>(s.pistol?.18:.067)){
+ if(page==1&&BTL.burst>0){
   float x=ads?640:s.pistol?789:750,y=ads?385:s.pistol?445:443;
   glEnable(TEX);glBindTexture(TEX,5);glBlendFunc(770,1);glBegin(7);color(0xff9f22,225);
   glTexCoord2f(0,0);glVertex3f(x-95,y-95,0);glTexCoord2f(1,0);glVertex3f(x+95,y-95,0);

@@ -26,7 +26,7 @@ static void navigation10(){
   }
  }
  assert(total==27);
- departure(9,0);press(13);s.stage=1;s.x=192;s.y=0;press('3');press('1');assert(s.pending==0);
+ departure(9,0);press(13);s.stage=1;s.x=192;s.y=0;for(int u=0;u<4;u++){update(.016);hitguards();}shootSeals();press('3');press('1');assert(s.pending==0);
  press('3');press('2');assert(s.pending==2);save(1);s.pending=0;load(1);assert(s.pending==2);press('1');assert(s.pending==3);
  for(int j=7;j<=10;j+=3){
   departure(j,0);press(j==10?'1':13);hitguards();plan();

@@ -1,3 +1,9 @@
+static void shootSeals(){
+ if(!seals())return;
+ float yaw=s.yaw,pitch=s.pitch;
+ for(int i=0;i<3;i++){s.pitch=0;s.yaw=angle(runeX(i)-s.x,runeY(i)-s.y);shoot();}
+ assert(!seals());s.pitch=pitch;s.yaw=yaw;
+}
 static void storyTest(int route,int snaps){
  page=0;prevPage=-1;syncUI();sel=1;press(13);if(sub==3){press(40);press(13);}
  for(int i=0;i<8;i++){
@@ -7,9 +13,9 @@ static void storyTest(int route,int snaps){
   assert(page==1);
   if(snaps&&i==0)frame("danil.ppm");
   for(int j=0;j<6&&page==1;j++){
-   hitguards();Goal g=goal();s.x=g.x;s.y=g.y;
+   hitguards();Goal g=goal();s.x=g.x;s.y=g.y;for(int u=0;u<4;u++){update(.016);hitguards();}
    if(s.chapter==8&&!s.stage){press(route%2?'1':'2');continue;}
-   if(puzzle()){
+   shootSeals();if(puzzle()){
     int seq=puzzle()==1?213:puzzle()==2?132:321;
     press(48+seq/100);press(48+seq/10%10);press(48+seq%10);assert(s.pending==3);
    }

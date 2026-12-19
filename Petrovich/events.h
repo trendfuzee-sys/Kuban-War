@@ -32,10 +32,3 @@ static int special(float d){
  }
  return 0;
 }
-static void reinforce(int offset,int count,float x,float y){
- for(int i=0;i<count;i++){
-  int slot=offset+i;float a=x+(i%2?-1:1)*(9+2*i),b=y+i%3-1;
-  UTS[slot]=(Unit){a,b,52+8*s.level,1.3,0,0,180};s.fall[slot]=0;
- }
- sound(7);
-}

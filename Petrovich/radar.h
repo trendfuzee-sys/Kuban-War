@@ -46,16 +46,56 @@ static void radar(){
  color(PAPER,255);glBegin(4);glVertex3f(10,0,0);glVertex3f(-6,6,0);glVertex3f(-6,-6,0);glEnd();glPopMatrix();
 }
 static void inventory(){
- rect(0,0,1280,720,INK,221);rect(131,99,1018,520,INK,237);
- title(177,145,35,AMBER,L"СНАРЯЖЕНИЕ");title(899,158,17,GREEN,L"ПЕТРОВИЧ   /   0");figure(1060,158,17,GREEN,s.chapter-3);
- rect(178,208,918,2,RED,200);
- title(178,246,21,PAPER,L"Аптечки");figure(451,246,23,GREEN,s.kits);
- title(178,306,21,PAPER,L"Оружие");body(451,306,21,PAPER,ARMED?s.pistol?L"Пистолет":L"Автомат":L"Нет");
- title(178,366,21,PAPER,L"Патроны в запасе");figure(451,366,23,GREEN,s.spare);
- title(178,426,21,PAPER,L"Передатчики");figure(451,426,23,GREEN,stations());title(485,426,23,PALE,L"/ 3");
- title(710,247,20,RED,L"В АВТОБУСЕ");figure(710,284,52,PAPER,people());
- title(710,380,19,GREEN,L"Текущая цель");body(710,421,21,PAPER,goal().tag);
- body(178,545,18,PALE,L"Отпустите I для возврата     /     H    Аптечка     /     V    Осмотр оружия");
+ rect(0,0,1280,720,INK,212);rect(104,67,1072,586,INK,235);
+ title(149,103,34,PAPER,L"МАСТЕРСКАЯ");title(893,115,17,AMBER,L"ДЕТАЛИ");figure(1038,104,30,AMBER,BTL.parts);
+ rect(150,165,978,1,AMBER,135);
+ for(int i=0;i<3;i++){
+  int x=150+i*335;
+  title(x,194,20,i==BTL.gun?AMBER:PALE,gunName(i));
+  figure(x,227,29,PAPER,i==BTL.gun?s.ammo:BTL.clip[i]);title(x+56,235,17,PALE,L"/");figure(x+81,235,18,PALE,i==BTL.gun?s.spare:BTL.box[i]);
+  int price=4+BTL.up[i]*4;
+  grad(x,304,298,173,0x243633,230,75,1);rect(x,304,298,2,BTL.parts>=price?AMBER:PALE,190);
+  figure(x+15,323,21,AMBER,i+1);
+  title(x+49,324,19,PAPER,i==0?L"УСИЛЕНИЕ":i==1?L"ПОДАЧА":L"БРОНЕЖИЛЕТ");
+  body(x+15,363,16,PALE,i==0?L"+20% урона оружия":i==1?BTL.up[i]?L"Перезарядка быстрее на 38%":L"Увеличенные магазины":L"–9% урона от врагов");
+  body(x+15,389,15,PALE,i==0?L"Для всех трёх стволов":i==1?L"Для всех трёх стволов":L"+25 к удару и +5 к лечению вблизи");
+  for(int j=0;j<2;j++)rect(x+15+j*36,441,30,4,j<BTL.up[i]?GREEN:0x485453,255);
+  if(BTL.up[i]==2)title(x+148,433,15,GREEN,L"МАКСИМУМ");
+  else{title(x+129,433,14,PALE,L"ДЕТАЛИ");figure(x+243,430,19,BTL.parts>=price?AMBER:RED,price);}
+ }
+ title(150,507,15,GREEN,L"АПТЕЧКИ");figure(252,504,19,PAPER,s.kits);
+ title(350,507,15,GREEN,L"ГРАНАТЫ");figure(449,504,19,PAPER,BTL.grenades);
+ title(540,507,15,GREEN,L"В АВТОБУСЕ");figure(663,504,19,PAPER,people());
+ title(737,507,15,GREEN,L"СВЯЗЬ");figure(813,504,19,PAPER,stations());title(839,507,15,PALE,L"/ 3");
+ title(910,507,15,GREEN,L"УСТРАНЕНО");figure(1042,504,19,PAPER,s.kills);
+ body(150,561,17,AMBER,L"Удерживай I и нажми 1, 2 или 3 для покупки. Детали и улучшения остаются между главами.");
+ body(150,598,16,PALE,L"F   Смена оружия       G   Граната       Q   Удар и лечение при добивании       H   Аптечка");
+}
+static void combatHUD(){
+ int n=threats(),aim=-1;float near=65;
+ for(int i=0;i<16;i++)if(UTS[i].hp>0){
+  Unit f=UTS[i];Tactics a=BTL.ai[i];
+  float x=f.x-s.x,y=f.y-s.y,d=dist(x,y);
+  if(a.role==CAPTAIN){
+   grad(434,24,388,55,INK,171,0,1);title(539,34,18,PAPER,L"БОЦМАН ЭСТОНА");
+   rect(443,64,370,5,INK,238);rect(443,64,370*f.hp/a.max,5,0xc283eb,255);
+  }
+  if(a.lock>0){
+   float t=angle(x,y)-s.yaw;
+   ring(640-sn(t)*94,360-cs(t)*94,6,3,1,a.role==CALLER?GREEN:RED,255);
+  }
+  if(d<near&&x*cs(s.yaw)+y*sn(s.yaw)>0&&ab(y*cs(s.yaw)-x*sn(s.yaw))<.55&&clearLine(f.x,f.y)){near=d;aim=i;}
+ }
+ if(n){title(52,90,14,AMBER,L"ЗАЧИСТКА");figure(157,88,17,PAPER,n);}
+ if(aim>=0){
+  Tactics a=BTL.ai[aim];halo(640,314,119,26,INK,201);
+  title(589,306,14,a.lock>0?RED:PAPER,near<2.8&&UTS[aim].hp<a.max*.35?L"Q    ДОБИТЬ":foeName(a.role));
+ }
+ if(BTL.combo>0&&BTL.chain>1){
+  title(594,124,16,AMBER,L"СЕРИЯ");figure(666,119,23,PAPER,BTL.chain);rect(592,150,108*BTL.combo/4.5,2,AMBER,244);
+ }
+ title(897,640,14,PALE,L"G");figure(919,634,22,AMBER,BTL.grenades);
+ title(976,640,14,PALE,L"I");figure(992,634,22,GREEN,BTL.parts);
 }
 static void hud(){
  Goal g=goal();float d=range(g.x,g.y);
@@ -79,12 +119,12 @@ static void hud(){
  if(s.cool[1]>0)title(221,667,12,RED,L"ШУМ");
  else if(key[17]&&!torch)title(221,667,12,GREEN,L"ТИХО");
  if(ARMED){
-  title(1080,607,13,PALE,s.pistol?L"ПИСТОЛЕТ    /    F":L"АВТОМАТ    /    F");
+  combatHUD();title(1080,607,15,PALE,gunName(BTL.gun));title(1217,607,13,AMBER,L"F");
   figure(1077,627,37,s.ammo<4?AMBER:PAPER,s.ammo);rect(1141,635,1,26,PALE,172);figure(1155,636,23,PALE,s.spare);
-  for(int j=0;j<12;j++)rect(1080+13*j,676,10,3,j<s.ammo?PAPER:INK,225);
-  if(s.reload>0){rect(1080,676,153*cap(1-s.reload/1.33f,0,1),3,AMBER,255);title(1080,573,15,PAPER,L"Перезарядка");}
+  float cell=156.f/capacity(BTL.gun);for(int j=0;j<capacity(BTL.gun);j++)rect(1080+cell*j,676,cell-1,3,j<s.ammo?PAPER:INK,225);
+  if(s.reload>0){rect(1080,676,153*cap(1-s.reload/reloadTime(),0,1),3,AMBER,255);title(1080,573,15,PAPER,L"Перезарядка");}
   else if(s.ammo<4)title(1080,573,15,AMBER,L"R   Перезарядить");
-  if(opt[9]){ring(640,360,2,2,1,PAPER,255);if(s.hit>0)ring(640,360,10,2,1,RED,255);}
+  if(opt[9]){if(BTL.gun==BUCK)ring(640,360,ads?21:40,1,1,PAPER,145);ring(640,360,2,2,1,PAPER,255);if(s.hit>0)ring(640,360,10,2,1,RED,255);}
  }
  glPopMatrix();
  if(d>3.1&&m.aim<.75)mark(g.x,g.y,2.18,AMBER,g.tag,lensNow());

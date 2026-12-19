@@ -4,7 +4,7 @@ static void walkTest(){
   for(int j=0;j<3;j++){s.stage=j;Goal g=goal();assert(!solid(g.x,g.y));}
   s.stage=0;
   for(int i=0;i<100;i++){
-   Lot l=lots[i];s.x=l.x;s.y=l.y-7*l.f;s.yaw=l.f*1.57079633f;
+   hitguards();s.hp=130;Lot l=lots[i];s.x=l.x;s.y=l.y-7*l.f;s.yaw=l.f*1.57079633f;
    key['W']=1;for(int k=0;k<15;k++)update(.05);key['W']=0;
    assert((s.y-l.y)*l.f<-5.25);
    press('E');assert(s.used[i]&1);
