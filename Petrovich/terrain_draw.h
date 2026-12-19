@@ -1,0 +1,17 @@
+static void terrainDetail(){
+ if(!opt[10])return;
+ int cx=(int)cap((s.x+192)/30,0,15),cy=(int)cap((s.y+200)/25,0,15);
+ int updates=0;
+ for(int pass=0;pass<=1;pass++)for(int y=cy-pass;y<=cy+pass;y++)for(int x=cx-pass;x<=cx+pass;x++){
+  if(x<0||x>15||y<0||y>15||(pass&&x==cx&&y==cy))continue;
+  int id=y*16+x,k=x%3+y%3*3,code=256*s.chapter+id;
+  if(terrainSlot[k]!=code){
+   if(updates)continue;
+   if(!fetchTile(s.chapter,id))paintTile(s.chapter,id);
+   texture(110+k,1024,1024,6407,tilePixels,1);terrainSlot[k]=code;updates++;
+  }
+  surface(0);glEnable(TEX);glBindTexture(TEX,110+k);
+  color((s.chapter==5||s.chapter==9)?0x767992:0xf9f3ea,255);
+  glBegin(7);tile(-177+30*x,-187.5+25*y,-.029,15,12.5);glEnd();glDisable(TEX);surface(-1);
+ }
+}

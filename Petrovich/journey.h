@@ -31,6 +31,7 @@ static void converse(){
  s.scene=0;page=1;save(0);notice=0;
 }
 typedef struct {float x,y;const W *text;const W *tag;} Goal;
+#include "events.h"
 static Goal goal(){
  int k=s.stage;
  switch(s.chapter){
@@ -40,18 +41,22 @@ static Goal goal(){
  return (Goal){12,1,L"Поставить аккумулятор и завести машину",L"МОТОР"};
  case 5:
  if(!k)return (Goal){52,-80,L"Забрать троих у клуба",L"КЛУБ"};
- if(k==1)return (Goal){0,-40,L"Открыть запасные ворота",L"ВОРОТА"};
+ if(k==1)return (Goal){0,-41,L"Открыть запасные ворота",L"ВОРОТА"};
  return (Goal){9,2,L"Вернуться к Нине. Автобус уходит",L"НИНА"};
  case 6:
  if(!k)return (Goal){-48,80,L"Сверить накладную у общежития",L"БУМАГИ"};
  if(k==1)return (Goal){54,-2,L"Запустить тягач и освободить проезд",L"ТЯГАЧ"};
  return (Goal){144,80,L"Принять сводку из катакомб",L"РАЦИЯ"};
  case 7:
- if(!k)return (Goal){-96,0,L"Собрать ящик пустых бутылок",L"ТАРА"};
+ if(!k){
+ if(s.found==0)return (Goal){-96,0,L"Стеклотара у рынка   1 / 3",L"ТАРА"};
+ if(s.found==1)return (Goal){-144,0,L"Подобрать бутылки у остановки   2 / 3",L"ТАРА"};
+ return (Goal){-96,-80,L"Последний ящик за мостом   3 / 3",L"ТАРА"};}
  if(k==1)return (Goal){-48,-80,L"Обменять стеклотару на талон",L"ПРИЁМКА"};
  return (Goal){144,-80,L"Проверить воду у спиртзавода",L"НАСОС"};
  case 8:
  if(!k)return (Goal){0,80,L"Предъявить квитанцию сборщику дани",L"ПОСТ"};
+ if(k==1&&s.posts==1)return (Goal){48,80,L"Забрать одеяла у ближнего поста",L"ОДЕЯЛА"};
  if(k==1)return (Goal){144,160,L"Забрать одеяла у обочины",L"ОБОЧИНА"};
  return (Goal){96,80,L"Передать Нине путь к побережью",L"РАЦИЯ"};
  case 9:
@@ -64,7 +69,7 @@ static Goal goal(){
  return (Goal){10,-2,L"Увести автобус в последнее укрепление",L"АВТОБУС"};
  default:
  if(!k)return (Goal){-48,-80,L"Получить разрешение на эвакуацию",L"РАЦИЯ"};
- if(k==1)return (Goal){96,-80,L"Запустить лебёдку и поднять шлагбаум",L"ЛЕБЁДКА"};
+ if(k==1)return (Goal){96,-81,L"Запустить лебёдку и поднять шлагбаум",L"ЛЕБЁДКА"};
  return (Goal){94,1,L"Довести людей до автобуса",L"ВЫХОД"};
  }
 }
@@ -81,16 +86,28 @@ static void survival(float dt){
   for(int i=0;i<16;i++){
    Unit *f=UTS+i;if(f->hp<=0)continue;f->stun-=dt;if(f->stun>0)continue;
    f->wait-=dt;float d=range(f->x,f->y);
-   if(d>22||!clearLine(f->x,f->y))continue;
+   if(d>(s.chapter>=10?28:22)||!clearLine(f->x,f->y))continue;
    f->face=angle(s.x-f->x,s.y-f->y)*57.29578f;
-   if(d>1.45){float t=dt*(1.55f+i%3*.24f+s.level*.11f)/d;f->x+=t*(s.x-f->x);f->y+=t*(s.y-f->y);f->walk+=dt*8;}
+   if(d>1.45){float speed=1.5+i%3*.21+s.level*.1+(i%4==2&&d<5?.98:0);
+   float t=dt*speed/d,strafe=d>4?(i%2?.32:-.32):0;
+   float x=f->x+t*(s.x-f->x-strafe*(s.y-f->y)),y=f->y+t*(s.y-f->y+strafe*(s.x-f->x));
+   if(!solid(x,f->y))f->x=x;
+   if(!solid(f->x,y))f->y=y;
+   f->walk+=dt*speed*4.5;}
    else if(f->wait<=0){s.hp-=7+s.level*3;s.hurt=.31;f->wait=1.6;sound(3);}
   }
   if(s.hp<=0){page=3;notice=0;return;}
  }
  Goal g=goal();float d=range(g.x,g.y);
+ if(special(d))return;
+ if(s.chapter==5&&s.stage==1&&!s.wave&&d<25){s.wave=1;reinforce(6,3,0,-42);say(L"У ворот засада. Держись подальше от ограды.");}
+ if(s.chapter==11&&s.stage==1&&!s.wave&&d<21){s.wave=1;reinforce(6,4,96,-82);say(L"Мертвецы у лебёдки. Освободи проезд.");}
+ if((s.chapter==5||s.chapter==11)&&s.stage==1&&d<3.1&&!clearAt(g.x,g.y,5)){s.hold=0;return;}
+ 
  if(s.chapter==10&&s.stage==1){
   if(d<7&&clearAt(46,1,5.5))s.hold+=dt;
+  if(s.hold>=7&&!s.wave){s.wave=1;reinforce(6,3,46,1);say(L"Вторая волна! Не отходи от маяка.");}
+  if(s.hold>=14&&s.wave==1){s.wave=2;reinforce(9,3,46,1);say(L"Последняя волна. До сигнала шесть секунд.");}
   if(s.hold>=20){s.route|=2;stopover(2);}
   return;
  }
@@ -98,6 +115,7 @@ static void survival(float dt){
  s.hold+=dt;
  if(s.hold<(s.chapter==4&&s.stage==2?4.f:s.stage==1?2.f:.65f))return;
  s.hold=0;
+ if(s.chapter==7&&s.stage==0&&s.found<2){s.found++;sound(4);save(0);return;}
  if(s.chapter==5&&s.stage==0)s.route|=1;
  if(s.chapter==10&&s.stage==0)walkers(6,46,1);
  if(s.stage<2){stopover(s.stage+1);return;}

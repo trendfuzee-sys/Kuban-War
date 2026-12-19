@@ -6,10 +6,16 @@ static void storyTest(int route,int snaps){
   press(i==1?(route&1?'1':'2'):i==6?(route&2?'1':'2'):13);
   assert(page==1);
   if(snaps&&i==0)frame("danil.ppm");
-  for(int j=0;j<3&&page==1;j++){
-   hitguards();Goal g=goal();s.x=g.x;s.y=g.y;key['E']=1;
+  for(int j=0;j<6&&page==1;j++){
+   hitguards();Goal g=goal();s.x=g.x;s.y=g.y;
+   if(s.chapter==8&&!s.stage){press(route%2?'1':'2');continue;}
+   if(puzzle()){
+    int seq=puzzle()==1?213:puzzle()==2?132:321;
+    press(48+seq/100);press(48+seq/10%10);press(48+seq%10);assert(s.pending==3);
+   }
+   key['E']=1;
    int t=s.stage;
-   for(int a=0;a<1400&&page==1&&s.stage==t;a++)update(.016);
+   for(int a=0;a<1400&&page==1&&s.stage==t;a++){if(a%10==0)hitguards();update(.016);}
    key['E']=0;
   }
   assert(page==5&&s.scene==2*i+2);press(13);

@@ -59,7 +59,10 @@ static void changeOpt(int i,int delta){
  if(!prefs(1))hint(3);
 }
 static int uiInput(float dt){
- syncUI();age+=dt;elapsed+=dt;
+ syncUI();age+=dt;
+ if(cacheJob){if(tap[27])cacheStop=1;return 1;}
+ if(!page&&!sub&&tap['P']){cacheDone=0;cacheJob=1;cacheError=0;return 1;}
+ elapsed+=dt;
  if(!key[1])blockFire=0;
  if(page==1){
   if(tap[112])hideHUD=!hideHUD;

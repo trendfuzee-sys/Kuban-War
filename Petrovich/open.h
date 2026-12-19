@@ -21,6 +21,13 @@ static float yardX(int i){return lots[i].x+10*lots[i].f;}
 static float yardY(int i){return lots[i].y-4*lots[i].f;}
 static void say(const W *str){feedback=str;until=gameTime+3.4f;}
 static int solid(float x,float y){
+ if(water(x,y))return 1;
+ if((s.chapter==7&&ab(x-144)<1.2&&ab(y+71)<1.2)||(s.chapter==10&&ab(x-46)<1.2&&ab(y-9)<1.2))return 1;
+ if(s.chapter==5||s.chapter==8||s.chapter==11){
+  float a=ab(x-(s.chapter==11?96:0)),b=ab(y-(s.chapter==8?80:s.chapter==11?-80:-40));
+  if(b<1.09&&a>4.65&&a<14.2)return 1;
+  if(s.stage<2&&s.chapter!=8&&b<.34&&a<4.2)return 1;
+ }
  for(int i=0;i<100;i++){
   Lot l=lots[i];float a=ab(x-l.x),b=(y-l.y)*l.f;
   if(a>14||ab(b)>13)continue;

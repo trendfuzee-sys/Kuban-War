@@ -109,6 +109,11 @@ static void load(int i){
  s=*p;mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
 }
 static int solid(float,float),clearLine(float,float);
+#ifndef _WIN32
+#include <stdio.h>
+#endif
+#include "terrain.h"
+#include "maplogic.h"
 #include "journey.h"
 #include "open.h"
 #include "motion.h"
@@ -173,7 +178,7 @@ void start(void){
  Class wc={32,proc,0,0,inst,0,LoadCursorW(0,(H)32512),0,0,L"KubanNative"};
  if(!RegisterClassW(&wc))fail();
  int sw=GetSystemMetrics(0),sh=GetSystemMetrics(1),w=sw>1450?1440:sw-60;if(w*9/16>sh-112)w=(sh-112)*16/9;int h=w*9/16;
- H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 0.9",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
+ H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 1.0",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
  if(!win)fail();
  H dc=GetDC(win);B fmt[40]={40,0,1,0,37,0,0,0,0,32,[23]=24};int id=ChoosePixelFormat(dc,fmt);
  if(!id||!SetPixelFormat(dc,id,fmt)||!wglMakeCurrent(dc,wglCreateContext(dc)))fail();
@@ -196,9 +201,9 @@ void start(void){
  if(page==1){if(focus&&!key[9]&&!key[73]){float rate=(key[2]?.0011f:.0021f)*(.25f+.15f*opt[1]);s.yaw-=(m.x-center.x)*rate;s.pitch=cap(s.pitch-(m.y-center.y)*rate*(opt[7]?-1:1),-1.23,1.23);}
  else if(!focus){ShowCursor(0);focus=1;}SetCursorPos(center.x,center.y);}
  else if(focus){ShowCursor(1);focus=0;}
- update(dt);stream();draw(w,h);SwapBuffers(dc);Sleep(2);
+ update(dt);if(cacheJob)buildCache();stream();draw(w,h);SwapBuffers(dc);Sleep(2);
  }
- if(focus)ShowCursor(1);ExitProcess(0);
+ if(cacheOut)finishCache(0);if(focus)ShowCursor(1);ExitProcess(0);
 }
 #else
 #include "test.h"

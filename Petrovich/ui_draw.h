@@ -99,7 +99,7 @@ static void home(){
   rect(74,164,437,3,AMBER,229);glPopMatrix();
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"0.9");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.0");
  }else{
   title(75,63,17,AMBER,L"ИСТОРИЯ ПЕТРОВИЧА");title(70,101,63,PAPER,page==2?L"ПАУЗА":L"ВЫ ПОГИБЛИ");
   body(76,187,23,PAPER,episode(s.chapter));body(76,221,17,PALE,goal().text);
@@ -111,6 +111,10 @@ static void home(){
   title(x,y,22,disabled?0x809090:sel==i?GREEN:0xff7071,menuText(i));
   if(sel==i)title(457,y,21,AMBER,L">");
  }
+ if(!page){
+ rect(600,550,604,61,INK,201);
+ title(617,563,16,GREEN,cacheJob?L"Подготовка районов     /     ESC    Остановить":cacheError==1?L"Нет места или доступа к папке. Проверьте диск.":cacheError==2?L"Все восемь районов подготовлены":L"P    Подготовить все районы на диске   /   +8,59 ГБ");
+ rect(616,592,566,4,0x395055,255);rect(616,592,566*cacheDone/2048.f,4,AMBER,255);}
  if(notice>0)body(75,611,18,AMBER,caption(info));
  body(75,657,16,PALE,L"W / S    Выбор       ENTER    Принять       ESC    Назад");
 }
@@ -146,6 +150,9 @@ static void ending(){
 #include "radar.h"
  int beaconNow=s.chapter==10&&s.stage==1;
  const W *p=beaconNow&&d<7?L"Защищайте маяк":d<=3.1&&!beaconNow?L"Удерживайте E":useLot(0);
+ if(d<=3.1&&instruction())p=instruction();
+ if(d<=3.1&&(s.chapter==5||s.chapter==11)&&s.stage==1&&!clearAt(g.x,g.y,5))p=L"Очистите проход от врагов";
+ if(d<=3.1&&puzzle())for(int i=0;i<3;i++)rect(419+150*i,448,145,5,i<s.pending?GREEN:INK,255);
  if(p){
   rect(418,456,450,44,INK,215);title(445,469,18,PAPER,p);
   float limit=beaconNow?20:s.chapter==4&&s.stage==2?4:s.stage==1?2:.65f;
@@ -159,8 +166,11 @@ static void atlas(){
  if(key[9]){
   rect(0,0,1280,720,INK,245);rect(53,81,730,610,PALE,68);
   title(58,30,30,AMBER,episode(s.chapter));rect(58,86,720,600,0x263936,255);
-  for(int j=0;j<11;j++)rect(58+72*j-3,86,6,600,0x526265,255);
+  for(int j=0;j<11;j++)if(lane(j-4))rect(58+72*j-3,86,6,600,0x526265,255);
   for(int j=0;j<5;j++)rect(58,139+120*j,720,14,0x526265,255);
+  if(channelY()<300){float y=386-channelY()*1.5;rect(58,y-8,720,16,0x32789f,255);
+  for(int j=-4;j<=6;j++)if(lane(j))rect(341+j*72,y-9,11,18,0xc3a275,255);}
+  body(820,517,18,GREEN,zone());
   for(int i=0;i<100;i++){
    Lot l=lots[i];float x=346+l.x*1.5,y=386-l.y*1.5;
    rect(x-9,y-7,18,14,(s.used[i]&2)?0x516259:0xb9ae8e,255);

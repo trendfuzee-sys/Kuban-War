@@ -14,8 +14,9 @@ import subprocess
 import tempfile
 
 ROOT = Path.cwd()
-OUTPUT = 'KubanWar-0.9.exe'
+OUTPUT = 'KubanWar-1.0.exe'
 KERNEL=set("""
+GetDiskFreeSpaceExW SetFilePointer DeleteFileW
  GetTickCount64 GetTickCount CreateFileW CreateFileA ReadFile WriteFile
  CloseHandle MoveFileExW MoveFileW GetLastError DeleteFileW Sleep ExitProcess
  GetModuleHandleW GetModuleHandleA GetModuleFileNameW GetModuleFileNameA

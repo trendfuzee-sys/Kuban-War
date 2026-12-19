@@ -1,3 +1,5 @@
+#include "terrain_draw.h"
+#include "landmarks.h"
 static void ground(int id,U shade,int streets){
  surface(streets);ensure(id);glEnable(TEX);glBindTexture(TEX,11+id);glBegin(7);
  for(int i=-20;i<=26;i++)for(int j=-18;j<=18;j++){
@@ -7,7 +9,7 @@ static void ground(int id,U shade,int streets){
   if(!streets)tile(x,y,-.035,8,8);
   else{
    if(!(j%5))tile(x,y,0,8,5.1);
-   if(!(i%3))tile(x,y,-.018,3.8,8);
+   if(!(i%3)&&lane(i/3))tile(x,y,-.018,3.8,8);
   }
  }
  glEnd();surface(-1);glDisable(TEX);
@@ -15,6 +17,7 @@ static void ground(int id,U shade,int streets){
 static void neighborhood(){
  plan();int night=s.chapter==5||s.chapter==9;
  ground(ICE?6:CAMP?2:s.chapter==10?1:0,night?0x393e43:ICE?0xa9ada7:URBAN?0x827561:s.chapter>=10?0x515f67:0x9a8b55,0);
+ terrainDetail();landmarks();
  ground(26,night?0x404553:s.chapter>=10?0x616d77:0x938776,1);
  glEnable(TEX);glBindTexture(TEX,5);glDepthMask(0);glBegin(7);
  for(int j=0;j<16;j++)if(UTS[j].hp>0){color(0x130e09,205);tile(UTS[j].x,UTS[j].y,.026,1.3,.81);}
@@ -55,6 +58,9 @@ static void neighborhood(){
   color(0x171420,170);tile(x-2,y+2,-.009,11,8);
   tile(x-9*f-2,y-3*f,-.009,4.8,2.4);tile(x+1,y+9,-.009,4.8,2.4);
   glEnd();glDepthMask(1);glDisable(TEX);
+  if(URBAN&&(s.chapter==6?i%3!=1:i%4!=0))tower10(x,y,3+(i*7+s.chapter)%6);
+  if(s.chapter==4&&d<61)for(int j=0;j<3;j++)model(47,x+(j-1)*6,y+f*10,0,i*21+j*30);
+  if(s.chapter==8&&d<80)for(int j=0;j<4;j++)model(49,x-9+j*4,y+10*f,0,i*31+j*61);
   model(43+kind(i),x,y,0,r);
   if(!(s.used[i]&1)){
    glBegin(7);color(0x432d24,255);quad(x,y-4.9*f,1.25,1.2,0,1.25);

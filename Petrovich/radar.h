@@ -3,10 +3,13 @@ static void radar(){
  rect(1046,29,190,190,0x080f20,224);
  for(int j=0;j<2;j++)for(int i=-5;i<=6;i++){
   float t=i*(j?80:48)-(j?s.y:s.x);
-  if(ab(t)>52)continue;
+  if(ab(t)>52||(!j&&!lane(i)))continue;
   if(j)rect(x-93,y-t*1.7-5,186,10,0x395064,182);
   else rect(x+t*1.7-4,y-93,8,186,0x395064,182);
  }
+ if(ab(channelY()-s.y)<48){
+ float cy=y+(s.y-channelY())*1.7;rect(x-93,cy-7,186,14,0x2d6c8c,232);
+ for(int i=-4;i<=6;i++)if(lane(i)&&ab(i*48-s.x)<50)rect(x+(i*48-s.x)*1.7-5,cy-8,10,16,0xc29969,245);}
  for(int i=0;i<100;i++){
   float dx=(lots[i].x-s.x)*1.7,dy=(s.y-lots[i].y)*1.7;
   if(ab(dx)>81||ab(dy)>81)continue;
