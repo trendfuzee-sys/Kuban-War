@@ -28,6 +28,7 @@ static float parking16(float x,float y){
 #include "props18.h"
 #include "cast23.h"
 static void tile(float,float,float,float,float);
+static int shell26;
 static void model(int i,float x,float y,float z,float heading){
  float base=terrainView&&(x||y)?altitude(x,y):0;
  z+=base;
@@ -57,11 +58,11 @@ static void model(int i,float x,float y,float z,float heading){
  if(i==34)i=58;
  B *p=meshes[i];int smooth=(i>=53&&i<75)||i>=91,bytes=smooth?40:24;
  int count=cnt[i];
- if(((i>=43&&i<=46)||(i>=75&&i<91))&&range(x,y)>30+opt[10]*6)p=outside15(i,p,&count);
+ if(((i>=43&&i<=46)||(i>=75&&i<91))&&(shell26||casting||range(x,y)>30+opt[10]*6))p=outside15(i,p,&count);
  glPushMatrix();glTranslatef(x,y,z);glRotatef(heading,0,0,1);
  if(car){
-  float slope[]={1,0,sx,0,0,1,sy,0,0,0,1,0,0,0,0,1};
-  glMultMatrixf(slope);asset18(i==53?0:i==91?1:2);glPopMatrix();return;
+  glRotatef(-57.29578*angle(1,cap(sx,-.55,.55)),0,1,0);
+  glRotatef(57.29578*angle(1,cap(sy,-.55,.55)),1,0,0);asset18(i==53?0:i==91?1:2);glPopMatrix();return;
  }
  if(casting){
   glEnableClientState(32884);glVertexPointer(3,5126,bytes,p);glDrawArrays(4,0,count);
@@ -260,13 +261,13 @@ static void world(int width,int height){
  if(page){
   if(PET&&!below22()){road();verge18();scenery18();}
   else if(!PET)for(int i=0;i<6;i++)if(s.mag[i])model(3,px(i),py(i),0,0);
-  props25();characters();
+  if(s.run.drive)traffic26();else {props25();characters();}
   if(!below22()){if(mist)spray(ya);climate(ya);}
  }
  if(shadowReady){activate(shader);set4(uShadow,0,0,0,0);activate(0);}
  if(!below22())fireFX(ya);terrainView=0;glPopMatrix();glDisable(FOG);
  ambient17(width,height,lens,ya,pi);
- if(dawn23()&&age>3.74&&age<9.85){
+ if(dawn23()&&age>3.74&&age<9.65){
   float grip=ease((age-3.74)/.71),lift=ease((age-4.45)/1.16),push=throw24(age);
   glPushMatrix();glTranslatef(push,.015+.42*push-.13*(1-grip)+.018*(1-lift),.04+.3*push+.102*(1-lift)-.09*sn(lift*3.14159)-.36*(1-grip)-.48*ease((age-9.43)/.38));
   drawHands17(0,lens);glPopMatrix();
@@ -274,7 +275,7 @@ static void world(int width,int height){
  if(page==1&&G25.cut&&take25()>.01){
   glClear(256);glPushMatrix();glTranslatef(0,.047,-.36*(1-take25())+.072);drawHands17(0,lens);glPopMatrix();
  }
- if(page==1&&!G25.cut&&(!G25.live||G25.mask)&&(!PET||ARMED)){
+ if(page==1&&!s.run.drive&&!G25.cut&&(!G25.live||G25.mask)&&(!PET||ARMED)){
   glClear(256);glMatrixMode(5889);glPushMatrix();glLoadIdentity();
   double gun=.025*640/lens;glFrustum(-gun,gun,-gun*.5625,gun*.5625,.025,8);
   glMatrixMode(5888);glPushMatrix();

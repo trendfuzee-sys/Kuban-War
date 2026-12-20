@@ -25,9 +25,10 @@ static void locomotion(float dt){
  ads=key[2]&&ARMED;int crouch=key[17],sprint=key[16]&&s.energy>1&&a>0&&!ads&&!crouch;
  if(m.chapter!=s.chapter){m=idle;m.chapter=s.chapter;m.life=s.hp;m.stam=s.energy;m.yaw=s.yaw;m.air=cap(s.z-1.62,0,1.1);m.duck=cap((1.62-s.z)/.55,0,1);}
  s.cool[1]=cap(s.cool[1]-dt,0,3);s.cool[2]=cap(s.cool[2]-dt*(BTL.up[1]>=4&&s.cool[2]<1.09?2.36:1),0,2);
+ s.run.slide=cap(s.run.slide-dt,0,1);
  if(tap['C']&&s.energy>=26-4*level25(3,2)&&!s.cool[2]&&m.air<.01&&!crouch){
   float k=16/(a&&b?1.414214:1);
-  if(!a&&!b)a=-1;
+  if(!a&&!b)a=1;s.run.slide=.68;queue20(field20[33],ENV20,.64,.65,0);
   m.vx=k*(a*co-b*si);m.vy=k*(a*si+b*co);s.cool[2]=1.25;s.energy-=fury20>0?8:26-4*level25(3,2);
   m.lv=-.68;sound(28);
   // Reward a dodge inside a live attack's last quarter second.
@@ -50,12 +51,13 @@ static void locomotion(float dt){
  float dx=s.x,dy=s.y;
  int count=(int)(dt*180)+1;float h=dt/count;
  for(int k=0;k<count;k++){
-  float f=s.cool[2]>1.11?2:m.air>.02?7:19-5*wet;
+  if(s.run.slide>0){ax=ay=0;crouch=1;}
+  float f=s.run.slide>0?2.45:m.air>.02?7:19-5*wet;
   m.vx=blend(m.vx,ax,f,h);m.vy=blend(m.vy,ay,f,h);
   float x=cap(s.x+m.vx*h,-192,288),y=cap(s.y+m.vy*h,-200,200);
   if(!solid(x,s.y))s.x=x;else m.vx=0;
   if(!solid(s.x,y))s.y=y;else m.vy=0;
-  m.duck=blend(m.duck,crouch?1:0,10,h);
+  m.duck=blend(m.duck,s.run.slide>0?1.46:crouch?1:0,10,h);
   if(!k&&tap[32]&&m.air==0&&!crouch){s.vz=4;m.lv=-1.05;}
   s.vz-=11*h;m.air+=s.vz*h;
   if(m.air<=0){if(s.vz<-1){m.lv+=s.vz*.79f;if(s.cd<-.26)sound(28);}m.air=0;s.vz=0;}

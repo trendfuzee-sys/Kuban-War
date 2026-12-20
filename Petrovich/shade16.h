@@ -1,3 +1,4 @@
+static void traffic26();
 static void shadowPass(int width,int height){
  shadowReady=0;
  if(!opt[10]||!sunPanel||!page||!PET||below22())return;
@@ -38,6 +39,8 @@ static void shadowPass(int width,int height){
  for(int i=0;i<100;i++){
   Lot l=lots[i];float x=l.x,y=l.y,f=l.f,d=range(x,y);
   if(d>span16*.78+22)continue;
+  wingMesh26(i,l);
+  if(fence26(i)&&d<64){glPushMatrix();glTranslatef(x,y,altitude(x,y));glRotatef(l.deg,0,0,1);glTranslatef(8.55,0,0);asset18(47);glPopMatrix();}
   int style=mixBits(i*1543+s.chapter)%5;
   model((style?75+4*(style-1):43)+kind(i),x,y,0,l.deg+(f>0?0:180));
   int floors=floors16(l,i);
@@ -51,7 +54,7 @@ static void shadowPass(int width,int height){
   if(amenity(i)==2)model(42,yardX(i),yardY(i),0,f>0?0:180);
   model(52,x-6*f,avenue(l.row,x-6*f)+6*f,0,-90*f);
  }
- skyline();road();if(s.chapter==10)port22();scenery18();
+ skyline();if(s.run.drive)traffic26();else road();if(s.chapter==10)port22();scenery18();
  for(int i=0;i<16;i++){
   Unit f=UTS[i];if(f.hp<=0||range(f.x,f.y)>span16*.8)continue;
   float k=sizeOfFoe(BTL.ai[i].role),scale[]={k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1};

@@ -20,7 +20,7 @@ static int special(float d){
  if(d>3.1)return 0;
  if(s.chapter==8&&!s.stage){
   if(tap['1']&&s.kits){s.kits--;s.posts=1;stopover(1);say(L"Сборщик забрал аптечку. Открыл короткий путь к одеялам.");}
-  else if(tap['2']){s.posts=2;stopover(1);say(L"Нина ждёт на дальней дороге. Аптечка осталась у тебя.");}
+  else if(tap['2']){s.posts=2;stopover(1);say(L"Данил ждёт на дальней дороге. Аптечка осталась у тебя.");}
   return 1;
  }
  if(puzzle()&&s.pending==3&&tap['E']&&s.hold<=0){

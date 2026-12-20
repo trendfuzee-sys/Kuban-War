@@ -18,6 +18,13 @@ static void ground(int id,U shade,int streets){
  }
  glEnd();surface(-1);glDisable(TEX);
 }
+static void wingMesh26(int i,Lot l){
+ int id=wing26(i);if(!id)return;
+ float d=id==54?7.64:id==55?6.78:7.45,k=id==54?.465:.61;
+ float scale[]={k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1};
+ glPushMatrix();glTranslatef(entryX(l,-d),entryY(l,-d),altitude(l.x,l.y)-.16);
+ glRotatef(l.deg,0,0,1);glMultMatrixf(scale);asset18(id);glPopMatrix();
+}
 static int damage25(int i){
  if(!G25.live||s.chapter<6)return 0;
  int group=(i*17+s.chapter*3)%10;
@@ -33,6 +40,8 @@ static void neighborhood(){
  plan();int night=s.chapter==5||s.chapter==9;
  ground(ICE?6:CAMP?2:s.chapter==10?1:0,night?0x393e43:ICE?0xa9ada7:URBAN?0x827561:s.chapter>=10?0x515f67:0x9a8b55,0);
  terrainDetail();landmarks();
+ if(s.chapter==6||s.chapter==9)for(int j=0;j<5;j++)prop18(54,-65+36*j,213,90);
+ if(s.chapter==4||s.chapter==5)for(int j=0;j<9;j++)prop18(55+j%2,-110+44*j,200+5*sn(j*3.71),j*73);
  boulevard();skyline();meadow();
  glEnable(TEX);glBindTexture(TEX,5);glDepthMask(0);glBegin(7);
  for(int j=0;j<16;j++)if(UTS[j].hp>0){color(0x130e09,205);tile(UTS[j].x,UTS[j].y,.026,1.3,.81);}
@@ -50,6 +59,7 @@ static void neighborhood(){
   Lot l=lots[i];float x=l.x,y=l.y,f=l.f,d=range(x,y),r=f>0?0:180;
   float front=(x-s.x)*cx+(y-s.y)*cy,side=ab((x-s.x)*cy-(y-s.y)*cx);
   if(d>115+25*opt[10]||(d>25&&ab(s.pitch)<.94&&(front< -18||side>front*fov+35)))continue;
+  wingMesh26(i,l);
   if(damage25(i)&&d<91){
    float k=1-cap((G25.collapse-2.1)/1.9,0,1);
    glPushMatrix();glTranslatef(x+5.18*l.c,y+5.18*l.t,altitude(x,y)-.12-.95*(1-k));glRotatef(l.deg+67,0,0,1);asset18(39);glPopMatrix();
@@ -129,22 +139,22 @@ static void neighborhood(){
   if(s.chapter==4&&d<61&&i%3)for(int j=0;j<3;j++)model(47,x+(j-1)*6,y+f*10,0,i*21+j*30);
   if(s.chapter==8&&d<80&&i%2)for(int j=0;j<4;j++)model(49,x-9+j*4,y+10*f,0,i*31+j*61);
   int style=mixBits(i*1543+s.chapter)%5;
-  model((style?75+4*(style-1):43)+kind(i),x,y,0,r);
+  int inside26=(s.used[i]&1)||hinge14[i]>.01||(dawn23()&&i==3)||(ab(localX(l,s.x,s.y))<6&&ab(localY(l,s.x,s.y))<5);
+  shell26=!inside26;
+  model((style?75+4*(style-1):43)+kind(i),x,y,0,r);shell26=0;
   if(!floors){
   if((s.chapter==4&&i==50)||(s.chapter==5&&i==31)||(s.chapter==8&&i==68))model(62,x,y,0,r);
   else if((s.chapter>=9||s.chapter==6)&&i%4==0)model(63,x,y,0,r);
   else if(!URBAN&&kind(i)&&((i+s.chapter)%3==0||s.chapter==10))model(64,x,y,.43,r);
   }
   if(s.chapter==7&&i%9==0&&floors)model(61,x,y,3.15,r);
-  if(d<32){
-   glBegin(7);
-   block10(x-3.98,y+1.6*f,.02,1.12,.91,.08,0x684d34);
-   block10(x-3.98,y+1.6*f,.1,1.12,.91,.51,0x392d25);
-   block10(x-4,y+1.6*f,.61,1.17,.95,.085,0x9b7750);
-   block10(x-3.62,y+1.83*f,.7,.32,.32,.43,0x64786b);
-   block10(x+3.46,y-.27,.02,.56,1.51,1.92,0x4c3730);
-   for(int j=0;j<4;j++)block10(x+3.4,y-.25,j*.45+.09,.08,1.46,.375,0x825c40);
-   glEnd();
+  if(fence26(i)&&d<64){
+   glPushMatrix();glTranslatef(x+8.55,y,altitude(x,y));asset18(47);glPopMatrix();
+  }
+  if(d<32&&inside26){
+   float ground=altitude(x,y);
+   glPushMatrix();glTranslatef(x-3.38,y+1.6*f,ground);glRotatef(90,0,0,1);asset18(wing26(i)==56?50:kind(i)==0?48:kind(i)==3?57:50);glPopMatrix();
+   glPushMatrix();glTranslatef(x+3.83,y,ground);glRotatef(180,0,0,1);asset18(kind(i)==1?49:kind(i)==2?50:51);glPopMatrix();
    if(occupied(i)&&!dawn23()){
     float t=s.clock+i,hide=.9*ease(s.cool[1]);
     villager23(i%3==1?26:23,x-2.37,y+1.27*f,r-42+6*sn(t),t);

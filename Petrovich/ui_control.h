@@ -24,7 +24,7 @@ static int hasSave(int slot){
 #ifdef _WIN32
  H f=CreateFileW(path(slot),0x80000000u,1,0,3,128,0);if(f==(H)-1)return 0;CloseHandle(f);return 1;
 #else
- return slots[slot].version==7||slots[slot].version==8||slots[slot].version==9||slots[slot].version==10||slots[slot].version==11;
+ return slots[slot].version==7||slots[slot].version==8||slots[slot].version==9||slots[slot].version==10||slots[slot].version==11||slots[slot].version==12;
 #endif
 }
 static int mx,my,moved,sel,sub,backSel,prevPage=-1,prevScene,confirm,available,quick;
@@ -64,6 +64,7 @@ static int uiInput(float dt){
  if(page==5&&s.scene==1&&!sub&&age<18){
   if(tap[32]){age=18;for(int j=0;j<24;j++)if(voices20[j].clip.pcm==field20[24].pcm)voices20[j].clip.count=0;return 1;}
   if(age>=.55&&age-dt<.55)queue20(field20[24],ENV20,1,.95,0);
+  for(int j=0;j<6;j++){float at=(j<3?2.75:6.16)+.13*(j%3);if(age>=at&&age-dt<at)queue20(field20[31],ENV20,.68+j*.116,.76,j%2?.34:-.34);}
   if(age>=4.58&&age-dt<4.58)sound(2);
   if(age>=6.5&&age-dt<6.5)queue20(field20[7],ENV20,.87,.61,0);
   if(age>=8.17&&age-dt<8.17)queue20(field20[24],ENV20,1.08,.84,.13);

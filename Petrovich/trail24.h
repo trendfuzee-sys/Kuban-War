@@ -1,6 +1,14 @@
 #include "radio24.h"
 static int chapterNote24(){return 3*(s.chapter-4)+TR.step/4;}
-static int job24(){static const int order[][4]={{0,1,2,3},{2,0,1,3},{1,2,0,3},{0,2,1,3}};return order[chapterNote24()%4][TR.step%4];}
+static int job24(){if(G25.live){
+ // Three encounters per chapter. A short approach links each to its own conversation.
+ static const int route[24][2]={
+  {0,1},{1,0},{2,3}, {2,0},{0,1},{1,2},
+  {0,2},{1,3},{2,1}, {0,3},{2,0},{1,2},
+  {3,3},{0,2},{1,0}, {0,1},{2,3},{1,3},
+  {2,1},{2,0},{1,2}, {3,3},{1,2},{2,3}};
+ int k=TR.step%4;return k>=2?3:route[chapterNote24()][k];
+ }static const int order[][4]={{0,1,2,3},{2,0,1,3},{1,2,0,3},{0,2,1,3}};return order[chapterNote24()%4][TR.step%4];}
 static int sites24[12],zone24=-1;
 static Lot site24(){
  plan();
@@ -19,7 +27,7 @@ static Lot site24(){
     float step=dist(x-u,y-v);
     float ax=s.chapter==4?(j<8?96:12):s.chapter==5?(j<4?52:0):s.chapter==6?(j<4?-48:j<8?54:144):s.chapter==7?(j<8?-72:144):s.chapter==8?j*9:s.chapter==9?96:s.chapter==10?39:j<4?-48:96;
     float ay=s.chapter==4?(j<8?-80:0):s.chapter==5?(j<4?-80:j<8?-41:0):s.chapter==6?(j<4?80:j<8?0:80):s.chapter==7?(j<4?0:-80):s.chapter==8||s.chapter==9?80:s.chapter==10?12:-80;
-    float score=ab(step-39)+.91*dist(u-ax,v-ay)+(mixBits(i+j*117+s.chapter*317)%14);
+    float score=ab(step-26)+.91*dist(u-ax,v-ay)+(mixBits(i+j*117+s.chapter*317)%14);
     if(score<best){best=score;sites24[j]=i;}
    }
    Lot l=lots[sites24[j]];x=l.x;y=l.y;
@@ -29,6 +37,7 @@ static Lot site24(){
 }
 static Goal objective24(){
  Lot l=site24();int t=job24();
+ if(t==1)return (Goal){entryX(l,6.1)+2.36*l.c,entryY(l,6.1)+2.36*l.t,radio24[chapterNote24()][2],L"ЩИТОК"};
  return (Goal){t?entryX(l,9):l.x,t?entryY(l,9):l.y,radio24[chapterNote24()][t+1],t==0?L"ДОМ":t==1?L"РЕМОНТ":t==2?L"ОБОРОНА":L"ЭФИР"};
 }
 static int waves24(){return job24()==2?2+(s.chapter>=8):s.chapter==10?2:1;}
@@ -54,7 +63,7 @@ static void complete24(int answer){
  s.road=empty.road;
  G25.ambush=0;
  if(s.chapter>=6&&job24()==2){G25.disaster++;G25.collapse=4;sound(7);}
- TR.step++;TR.wave=TR.read=0;TR.dial=s.hold=0;BTL.tag=-1;BTL.parts++;sound(4);save(0);
+ TR.step+=G25.live&&answer?4-TR.step%4:1;TR.wave=TR.read=0;TR.dial=s.hold=0;BTL.tag=-1;BTL.parts++;sound(4);save(0);
 }
 static void advance24(float d,float dt){
  if(d>2.65||locked()||TR.wave<waves24())return;
@@ -70,5 +79,6 @@ static void advance24(float d,float dt){
   say(L"Документы в сумке. Проверь соседние дома, пока есть время.");
  }else if(t==1){s.essence++;say(L"Готово. Остался запасной материал для сборки.");}
  else say(L"Двор свободен. Двигайся дальше.");
+ if(G25.live&&TR.step%4==1){TR.read=1;blockFire=1;return;}
  complete24(0);
 }

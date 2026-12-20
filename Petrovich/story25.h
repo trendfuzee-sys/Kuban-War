@@ -3,11 +3,7 @@ static Goal storyGoal25(){
  plan();int id=pickup25();Lot l=lots[3];
  if(id==1)return (Goal){l.x-.7*l.c+11.1*l.t,l.y-.7*l.t-11.1*l.c,L"Достать гаечный ключ из навоза",L"КЛЮЧ"};
  if(id==2){
-  float best=9999;int index=0;
-  for(int j=0;j<100;j++){
-   Lot h=lots[j];float x=entryX(h,8),y=entryY(h,8),d=dist(x-7,y-1);
-   if(j!=3&&d<best&&!solid(x,y)){best=d;index=j;}
-  }
+  int index=danil26;
   l=lots[index];return (Goal){entryX(l,8),entryY(l,8),L"Раскопать тайник во дворе казака Данила",L"КЛАД"};
  }
  if(id==3)return (Goal){9,2,L"Забрать у деда ружьё перед посадкой",L"ДЕД"};
@@ -33,8 +29,9 @@ static void sceneStep25(float dt){
  G25.mask|=1<<gun;G25.cut=0;G25.time=0;BTL.tag=-1;
  if(id==2){BTL.clip[0]=12;BTL.box[0]=18;}
  if(id==5)torch=1;
+ if(id==3){s.run.drive=1;queue20(field20[38],ENV20,.82,.8,0);}
  selectGun(gun);s.pickup19=1.28;change=0;blockFire=1;sound(4);
- say(id==1?L"Данил. Заходи ко мне во двор. Под рыхлой землёй лежит железный ящик.":id==2?L"Данил. Я его после Чечни закопал. Сбереги патроны, Петрович.":id==3?L"Дед. На, держи. Я уже своё отстрелял.":id==4?L"Нина. Жетон с собой возьми. Родные должны знать.":id==5?L"Петрович. Лента на месте. Освещай спуск, я первый.":L"Нина. Это люди Эстона! Они лезут из воды!");
+ say(id==1?L"Данил. Заходи ко мне во двор. Под рыхлой землёй лежит железный ящик.":id==2?L"Данил. Батя из Чечни привёз. Перед смертью показал, где искать. Сбереги патроны, Петрович.":id==3?L"Дед. Ружьё за спинку. Водилу ранило. За руль, Петрович!":id==4?L"Данил. Жетон с собой возьми. Родные должны знать.":id==5?L"Петрович. Лента на месте. Освещай спуск, я первый.":L"Данил. Это люди Эстона! Они лезут из воды!");
  save(0);
 }
 static void pressure25(Goal g,float d){
@@ -47,9 +44,9 @@ static void pressure25(Goal g,float d){
   if(!solid(x,y)&&segmentFree(s.x,s.y,x,y)&&pack(s.chapter>=10?6:2,x,y,0,s.chapter>=10?DIVER:REBEL)){
    G25.ambush=1;
    if(s.chapter<10&&!G25.evac){
-    G25.civilianX=x;G25.civilianY=y;G25.evac=1;say(L"Нина. Наш связной под огнём! Прикрой его и встреть у дороги.");break;
+    G25.civilianX=x;G25.civilianY=y;G25.evac=1;say(L"Данил. Наш связной под огнём! Прикрой его и встреть у дороги.");break;
    }
-   say(s.chapter>=10?L"Нина. Они обходят по берегу!":L"Данил. Слышал шаги за оградой. Пригнись!");break;
+   say(s.chapter>=10?L"Данил. Они обходят по берегу!":L"Данил. Слышал шаги за оградой. Пригнись!");break;
   }
  }
 }

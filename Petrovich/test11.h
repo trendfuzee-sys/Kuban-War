@@ -14,8 +14,8 @@ static void fieldTest(){
  press('L');assert(torch&&UTS[0].x<14);key[17]=0;
  UTS[0].x=4;frame("shore.ppm");press('L');assert(!torch);shoot();assert(s.cool[1]>2);
  float x=s.x;press('C');for(int i=0;i<10;i++)update(.016);
- assert(s.x<x-1&&s.energy<90&&s.cool[2]>.5);
+ assert(s.x>x+1&&s.z<1.09&&s.run.slide>0&&s.energy<90&&s.cool[2]>.5);
  departure(6,0);press(13);update(.016);s.x=9;s.y=1.8;s.pitch=-.08;frame("street.ppm");
  key[9]=1;frame("map11.ppm");key[9]=0;
- puts("1.1 migration, walls, water, stealth, torch, noise, dash, postprocess PASS");
+ puts("1.1 migration, walls, water, stealth, torch, noise, forward slide, postprocess PASS");
 }

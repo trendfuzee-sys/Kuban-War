@@ -19,13 +19,13 @@ static int trial14(float d,float dt){
     if(error<.015){BTL.parts++;s.focus18=2.2;}
     s.mag[3]=1;sound(4);
     say(s.chapter==6?L"Араб. Слышу! Студентов ведём через двор. Подгони автобус.":L"Богдан. Не спускайся за нами. Если услышишь гудок — уезжай!");
-   }else{sound(17);say(L"Нина. Помехи. Веди стрелку к зелёной полосе.");}
+   }else{sound(17);say(L"Данил. Помехи. Веди стрелку к зелёной полосе.");}
   }
   return 1;
  }
  if(winch14()){
   if(tap['E']){
-   if(ab(needle14()-target19())<width19()){s.mag[5]++;sound(2);if(s.mag[5]==3)say(L"Нина. Трос натянулся. Держи привод, я проеду!");}
+   if(ab(needle14()-target19())<width19()){s.mag[5]++;sound(2);if(s.mag[5]==3)say(L"Данил. Трос натянулся. Держи привод, я проеду!");}
    else{if(s.mag[5])s.mag[5]--;sound(3);s.cool[1]=3;say(L"Сорвалось! Жми E, пока стрелка в зелёной зоне.");}
   }
   return 1;

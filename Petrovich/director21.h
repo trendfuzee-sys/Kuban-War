@@ -20,6 +20,7 @@ static void openMusic21(){
  if(data&&!attach21(data,bytes))UnmapViewOfFile(data);
 }
 #endif
+static int dawn23();
 static void direct21(){
  static const int chapter[]={1,2,6,3,5,7,4,9};
  static const int arena[]={10,8,9,6,7};
@@ -29,14 +30,23 @@ static void direct21(){
  if(!ready21)return;
  target21=1;
  if(page==2||page==3){target21=page==2?.4:.24;return;}
- if(!page){request21=0;boss=-1;return;}
+ if(extended26){
+  static const int place[]={16,12,4,2,6,3,15,9},waves[]={5,17,19,18,14};
+  if(!page||page==6||arena20||s.run.drive||G25.cut==6||dawn23()){
+   boss=-1;request21=!page?21:page==6?22:arena20?waves[(wave20>0?(wave20-1)/2:0)%5]:s.run.drive?7:G25.cut==6?20:0;
+   if(dawn23())target21=.32;
+   return;
+  }
+  if(s.chapter<4||s.chapter>11)return;
+  request21=place[s.chapter-4];
+ }else if(!page){request21=0;boss=-1;return;}
  if(page==6){request21=11;boss=-1;return;}
  if(arena20){
   request21=arena[(wave20>0?(wave20-1)/3:0)%5];
   target21=1;boss=-1;return;
  }
  if(s.chapter<4||s.chapter>11)return;
- request21=chapter[s.chapter-4];
+ if(!extended26)request21=chapter[s.chapter-4];
  if(page==5){target21=.56;boss=-1;return;}
  int leader=-1;
  for(int i=0;i<16;i++)if(UTS[i].hp>0){
@@ -45,7 +55,7 @@ static void direct21(){
   if(chief19(r)&&(d<27||BTL.ai[i].lock>0))leader=r;
  }
  if(leader>=0){
-  boss=leader==HOUND?8:leader==SCOPE?5:leader==MORTAR?6:leader==BELL?7:10;
+  boss=extended26?(leader==HOUND?13:leader==SCOPE?11:leader==MORTAR?10:leader==BELL?1:8):leader==HOUND?8:leader==SCOPE?5:leader==MORTAR?6:leader==BELL?7:10;
   untilBoss=gameTime+3;
  }
  if(boss>=0&&gameTime<untilBoss)request21=boss;

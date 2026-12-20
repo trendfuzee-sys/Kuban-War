@@ -11,8 +11,13 @@ static int occupied(int i){return (i%7==0||beacon(i))&&!(s.used[i]&64);}
 static void household(float dt){
  for(int i=0;i<100;i++){
   leave23[i]=cap(leave23[i]-dt,0,7);
+  Lot l=lots[i];
+  if(!(s.used[i]&17)&&key[16]&&key['W']&&s.energy>2&&range(entryX(l,4.9),entryY(l,4.9))<1.48&&
+    (l.c*sn(s.yaw)-l.t*cs(s.yaw))*l.f>.62){
+   s.used[i]|=1;hinge14[i]=.38;s.cool[1]=2;s.energy-=2;queue20(field20[34],ENV20,1.25,1,0);sound(3);
+  }
   float t=(s.used[i]&1)?1:0;
-  hinge14[i]=cap(hinge14[i]+(t?1:-1)*dt*3.7,0,1);
+  hinge14[i]=cap(hinge14[i]+(t?1:-1)*dt*(key[16]?10:3.7),0,1);
  }
  int i=cabin();if(i<0)return;
  B *state=s.used+i;

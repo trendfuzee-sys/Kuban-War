@@ -44,7 +44,7 @@ static Goal goal(){
  case 5:
  if(!k)return (Goal){52,-80,L"Забрать троих у клуба",L"КЛУБ"};
  if(k==1)return (Goal){0,-41,L"Открыть запасные ворота",L"ВОРОТА"};
- return (Goal){9,2,L"Вернуться к Нине. Автобус уходит",L"НИНА"};
+ return (Goal){9,2,L"Вернуться к Данилу. Автобус уходит",L"ДАНИЛ"};
  case 6:
  if(!k)return (Goal){-48,80,L"Снять засаду у общежития",L"БУМАГИ"};
  if(k==1)return (Goal){54,-2,L"Запустить тягач и освободить проезд",L"ТЯГАЧ"};
@@ -60,7 +60,7 @@ static Goal goal(){
  if(!k)return (Goal){0,80,L"Предъявить квитанцию сборщику дани",L"ПОСТ"};
  if(k==1&&s.posts==1)return (Goal){48,80,L"Забрать одеяла у ближнего поста",L"ОДЕЯЛА"};
  if(k==1)return (Goal){144,160,L"Забрать одеяла у обочины",L"ОБОЧИНА"};
- return (Goal){96,80,L"Передать Нине путь к побережью",L"РАЦИЯ"};
+ return (Goal){96,80,L"Передать Данилу путь к побережью",L"РАЦИЯ"};
  case 9:
  if(!k)return (Goal){96,80,L"Найти топливо в общежитии",L"СКЛАД"};
  if(k==1)return (Goal){192,0,L"Запустить резервный генератор",L"МОТОР"};
@@ -101,6 +101,10 @@ static void survival(float dt){
  if(s.hold<(s.chapter==4&&s.stage==2?4.f:s.stage==1?2.f:.65f))return;
  s.hold=0;
  if(s.chapter==4&&!s.stage)say(L"Данил. Аккумулятор сняли. Запасной в мастерской. Осторожно, там люди Борза.");
+ if(G25.live&&s.chapter==7&&s.stage==1){
+  if(!s.run.lost){BTL.parts+=4;say(L"Приёмщик. Все целы. За такое стекло ещё и запчастей накину.");}
+  else say(L"Приёмщик. Талон твой. А за бой я вычел, уж извини.");
+ }
  if(s.chapter==7&&s.stage==0&&s.found<2){s.found++;sound(4);save(0);return;}
  if(s.chapter==5&&s.stage==0){s.route|=1;if(!G25.live)awardGun(RIFLE);BTL.grenades=2+(s.oldtown>=4);}
 
@@ -110,7 +114,7 @@ static void survival(float dt){
   if(below22()&&s.stage==1){
    s.x=96;s.y=s.pitch=s.yaw=0;torch=1;s.road=empty.road;
    for(int i=0;i<16;i++)UTS[i]=(Unit){0};
-   say(L"Нина. Спускайся под общежитие. За поворотом засада.");
+   say(L"Данил. Спускайся под общежитие. За поворотом засада.");
   }
   if(s.chapter==4&&s.stage==2)if(!G25.live)awardGun(BUCK);
   if(!old&&unlocked(RIFLE))if(!G25.live)awardGun(RIFLE);

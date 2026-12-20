@@ -1,7 +1,8 @@
 // Lots follow local street tangents. World/local transforms also serve doors and collision.
 typedef struct {float x,y,f,c,t,deg;int row,wire;} Lot;
 static Lot lots[100];
-static int district;
+static int district,danil26,hall26;
+static int solid(float,float);
 static const W *feedback;
 static float until;
 static float localX(Lot l,float x,float y){return (x-l.x)*l.c+(y-l.y)*l.t;}
@@ -51,7 +52,7 @@ static void plan(){
   if(s.chapter==10){
    int row=i/20,col=i%20,f=row%2?1:-1;
    float x=-179+24*col,y=-179+row*40;
-   if(row==2)y=-96;
+   if(row==2)y=-96;else if(row==1||row==3)y+=3*sn(i*32.1);
    if(!row&&ab(x-46)>40&&col%3!=1){y=16;row=4;f=1;}
    lots[i]=(Lot){x,y,f,1,0,0,(row+1)/2-2,-1};continue;
   }
@@ -63,8 +64,8 @@ static void plan(){
    float setback=(URBAN?13:15)+((h>>16)%(URBAN?13:20));
    if(side<2)setback+=9;
    if(s.chapter==4){
-    x=-169+24*(int)((h>>7)%19)+(int)(h%5)-2;
-    setback=14+(h>>13)%7;
+    x=-169+24*(int)((h>>7)%19)+(int)(h%9)-4;
+    setback=14+(h>>13)%12;
     if(attempt>350){x=-174+(int)((h>>6)%440);setback=13+((h>>16)%18);}
    }
    float y=avenue(row,x)+f*setback;
@@ -78,7 +79,7 @@ static void plan(){
    for(int k=0;k<i;k++)if(ab(x-lots[k].x)<(center||s.chapter==4?22:attempt<900?29:26)&&ab(y-lots[k].y)<(center||s.chapter==4?19:attempt<900?24:21)){ok=0;break;}
    if(!ok)continue;
    float a=cap(angle(10,avenue(row,x+5)-avenue(row,x-5)), -.31,.31)+((int)(h%13)-6)*.012;
-   if(i==42)a=0;
+   if(s.chapter==4&&i!=3)a+=.12*sn(i*13.72);if(i==42)a=0;
    lots[i]=(Lot){x,y,f,cs(a),sn(a),a*57.29578,row,-1};
    break;
   }
@@ -91,8 +92,17 @@ static void plan(){
   }
  }
  grade13();
+ float near=9999,dorm=9999;danil26=-1;hall26=-1;
+ for(int i=0;i<100;i++){
+  Lot l=lots[i];float x=entryX(l,8),y=entryY(l,8);
+  float d=dist(x-7,y-1),q=dist(x-(s.chapter==9?96:-48),y-80);
+  if(q<dorm){dorm=q;hall26=i;}
+  if(i!=3&&d<near&&!solid(x,y)){near=d;danil26=i;}
+ }
 }
 static int kind(int i){
+ if(s.chapter==4&&(i==3||i==danil26))return 0;
+ if((s.chapter==6||s.chapter==9)&&i==hall26)return 3;
  U seed=mixBits(i+917*s.chapter);float d=core15(lots[i].x,lots[i].y);
  if(d>20800&&seed%6!=1)return 0;
  if(d<11200)return 1+seed%3;
@@ -125,6 +135,12 @@ static int cover18(float x,float y){
  if(!r->mode||r->mode==3)return 0;
  return (ab(x-r->x+2)<1.22&&ab(y-r->y-1.5)<.58)||(ab(x-r->x-2)<1.22&&ab(y-r->y+1.5)<.58);
 }
+static int wing26(int i){
+ if(!G25.live)return 0;
+ if(s.chapter==4)return i==3?55:i==danil26?56:0;
+ return (s.chapter==6||s.chapter==9)&&i==hall26?54:0;
+}
+static int fence26(int i){return G25.live&&(s.chapter==4||s.chapter==5||s.chapter==10)&&i%3==0;}
 static int structure14(float x,float y){
  if(below22())return rock22(x,y);
  for(int i=0;i<3;i++)if(ab(x-wreckX18(i))<2.54&&ab(y-wreckY18(i))<1.26&&wreck18(i))return 1;
@@ -140,6 +156,9 @@ static int structure14(float x,float y){
   Lot l=lots[i];float a=ab(x-l.x),b=(y-l.y)*l.f;
   if(a>14||ab(b)>13)continue;
   a=ab(localX(l,x,y));b=localY(l,x,y)*l.f;
+  int wing=wing26(i);
+  if(wing&&b>5&&b<(wing==54?10.3:wing==55?8.6:9.9)&&a<(wing==54?7.2:3.3))return 1;
+  if(fence26(i)&&ab(localX(l,x,y)-8.55)<2.06&&ab(b)<.33)return 1;
   if(a<6.26&&b>-5.26&&b<5.26){
    if(b<-4.48)return a>.89||!(s.used[i]&1);
    float u=localX(l,x,y);
@@ -174,7 +193,7 @@ static const W *scrap(int i){
  case 4:return L"Объявление. «Водителям с полным баком просьба не хвастаться».";
  case 5:return L"На обороте фотографии «Первое лето на море. Ещё поедем».";
  case 6:return L"Список покупок. Спички, свечи, батарейки. Ниже детским почерком «И коту еды».";
- default:return L"Под стопкой газет лежит старый билет. Маршрут тот же, что у Нины.";
+ default:return L"Под стопкой газет лежит старый билет. Маршрут тот же, что у Данила.";
  }
 }
 #include "cabin14.h"
@@ -189,9 +208,21 @@ static const W *useLot(int act){
    if(*v&16)return L"B    Снять засов";
    if(act){
     if((*v&1)&&ab(localY(l,s.x,s.y)+4.9*l.f)<.55)say(L"Отойди от порога на шаг.");
-    else {*v^=1;queue20(field20[(*v&1)?7:8],ENV20,.87,.7,0);}
+    else {*v^=1;queue20(field20[(*v&1)?34:35],ENV20,.87,.7,0);}
    }
-   return *v&1?L"E    Закрыть дверь":L"E    Открыть дверь";
+   return *v&1?L"E    Закрыть дверь":wing26(i)==55?L"E    Дом Петровича":wing26(i)==56?L"E    Дом Данила":wing26(i)==54?L"E    Общежитие, вахта":L"E    Открыть дверь";
+  }
+  if((!beacon(i)||(*v&4))&&(*v&1)&&ab(localX(l,s.x,s.y)-3.4)<1.32&&ab(localY(l,s.x,s.y))<1.04){
+   if(s.run.visited[i])return L"Уже осмотрено";
+   int k=kind(i);
+   if(act){
+    s.run.visited[i]=1;queue20(field20[k==1?37:36],ENV20,.9,.8,0);
+    if(k==0){s.energy=100;say(L"В термосе ещё тёплый чай. Выносливость восстановлена.");}
+    if(k==1){s.kits++;say(L"В нижнем отделении нашлась перевязочная сумка.");}
+    if(k==2){BTL.parts+=2;say(L"В ящике мастера две подходящие детали.");}
+    if(k==3){TR.support++;say(L"В журнале дежурного частота патруля. Данил отвлечёт одного.");}
+   }
+   return k==0?L"E    Налить чай":k==1?L"E    Открыть медицинский шкаф":k==2?L"E    Разобрать запчасти":L"E    Изучить журнал дежурного";
   }
   if(range(l.x,l.y)<2.35){
    if(*v&2)return L"Ящик пуст";
@@ -223,7 +254,7 @@ static const W *useLot(int act){
   if(beacon(i)&&dist(localX(l,s.x,s.y)-2.7,localY(l,s.x,s.y)-2*l.f)<2.3){
    if(*v&4)return L"Сигнал передан";
    if(act){*v|=4;sound(4);
-    if(stations()==3){s.route|=1<<(s.chapter-2);say(L"Нина приняла координаты. Ещё один человек в автобусе.");}
+    if(stations()==3){s.route|=1<<(s.chapter-2);say(L"Данил принял координаты. Ещё один человек в автобусе.");}
     else say(L"Есть сигнал. Остальные передатчики отмечены на карте.");
    }
    return L"E    Настроить передатчик";
@@ -245,8 +276,8 @@ static const W *useLot(int act){
   }
  }
  if(s.chapter!=4&&range(s.chapter==11?93:7,s.chapter==11?1:-2)<2.8){
-  if(act)say(stations()==3?L"Нина. «Все три сигнала слышала. Человека забрала. Поехали, Петрович!»":L"Нина. «В домах остались три передатчика. Дай сигнал с каждого, я найду человека».");
-  return L"E    Спросить Нину о выживших";
+  if(act)say(stations()==3?L"Данил. «Все три сигнала слышал. Человека забрал. Поехали, Петрович!»":L"Данил. «В домах остались три передатчика. Дай сигнал с каждого, я найду человека».");
+  return L"E    Спросить Данила о выживших";
  }
  if(s.x<-190||s.x>286||ab(s.y)>198)return L"Край района. Дальше дорога перекрыта.";
  return 0;

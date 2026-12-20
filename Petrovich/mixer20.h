@@ -1,14 +1,14 @@
 enum {MASTER20=21,MUSIC20,BATTLE20,ENV20,MOVE20,UI20,OPTIONS20};
 typedef struct {short *pcm;int count;} Sample20;
 typedef struct {Sample20 clip;int bus;float pos,step,left,right;} Voice20;
-static Sample20 field20[31];
+static Sample20 field20[39];
 static Voice20 voices20[24];
 static int voice20,variant20;
 #include "music21.h"
 static double cursor20;
 static float tail20[4096];static int tap20;
 static void initSound20(B *p){
- for(int i=0;i<31;i++){
+ for(int i=0;i<39;i++){
   int n=*(U*)p;p+=4;
   field20[i]=(Sample20){(short*)p,n};p+=2*n;
  }

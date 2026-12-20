@@ -4,11 +4,46 @@
 
 Код стратегии находится в корне репозитория. Все файлы этой версии FPS находятся в каталоге Petrovich.
 
-## Версия 2.5
+## Версия 2.6
 
-[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.5/KubanWar-2.5.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
+[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.6/KubanWar-2.6.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
 
 Сохраните EXE в отдельную папку с правом записи. Первый запуск возможен без дополнительных загрузок. Нажмите **P** в главном меню, чтобы заранее создать покрытия всех восьми районов. Подготовка добавит 8,59 ГБ к EXE и ускорит подгрузку участков. Esc прерывает подготовку после текущего участка. Повторный запуск пропускает готовые районы. Игра без кэша создаёт те же участки по мере движения. В низком режиме графики детальные покрытия не используются. Для освобождения места закройте игру и удалите только файлы Kuban10-04.map … Kuban10-11.map.
+
+### Версия 2.6 · Без номера
+
+Для нового вступления выберите новую игру. Сохранения 2.5 читаются. Если ружьё уже получено в старом прохождении, поездка не повторится.
+
+- Петрович живёт один. Утром после запоя он задевает пустые бутылки, промахивается по петуху и знакомится с планом эвакуации. Данилу восемнадцать. Тайник у него во дворе оставил отец.
+- После получения ружья Петрович ведёт автобус. W разгоняет, S тормозит, A и D отвечают за руль. За проезд с двумя ударами или меньше даются две детали и материал.
+- F возвращает предыдущее доступное оружие. Цифры 1–6 выбирают ключ, пистолет, дробовик, автомат, пулемёт и РПГ. В диалогах и головоломках у цели приоритет у вариантов ответа. Q добивает ослабленного противника вблизи.
+- C включает подкат, пробел у деревянной секции ограды позволяет её преодолеть. Разбегитесь с Shift и W лицом к незапертой двери, чтобы распахнуть её.
+- В открытых домах проверяйте шкаф или стол справа по локальной оси здания. В аптеке можно найти перевязочную сумку, в мастерской разобрать детали, у дежурного взять частоту патруля, в жилом доме восстановить силы.
+- В каждой главе до трёх коротких цепочек с переговорами. На рынке сохраните стекло для премии, под общежитием следите за фонарём. У моря на стороне Эстона сражаются мёртвые моряки.
+- Новый личный пакет из 23 треков и старый из 12 поддерживаются под тем же именем KubanMusic.kwm. Сохраните один пакет рядом с EXE до запуска. Встроенная музыка работает без дополнительных файлов.
+
+**Модели 2.6** получены через Objaverse, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Масштаб, ориентация, поза, цвета и разрешение текстур адаптированы для движка. Исходные адреса и контрольные суммы указаны в sources18.json.
+
+- [Delicious Polish vodka bottle](https://sketchfab.com/3d-models/2527cdd4e465404a9e049171f506fc14) — Marcin.Kwiatkowski, CC Attribution
+- [Pirate Hat](https://sketchfab.com/3d-models/09751b477bb64e58ba9c5ab9d198a7b6) — nyu_grad_alley_2020, CC Attribution
+- [Electrical Panel](https://sketchfab.com/3d-models/ca585234602c407ba1e81ece175a7f7d) — na_rassvetah, CC Attribution
+- [Wooden Fence](https://sketchfab.com/3d-models/43f8b3127fba4800bfc3f36078393e87) — DmitriyGDS, CC Attribution
+- [Old Bed](https://sketchfab.com/3d-models/210be84bcb5449f5a9f66a923c8ae307) — donnichols, CC Attribution
+- [Military Medical Cabinet](https://sketchfab.com/3d-models/1acbdf5ac43c49e8aad25390e548d0e2) — RquesT, CC Attribution
+- [Old Desk](https://sketchfab.com/3d-models/15997fe949024e51b4a2cf8df3fe3b5a) — Maxence Rouillet, CC Attribution
+- [Antique Wooden Wardrobe](https://sketchfab.com/3d-models/a3c221e5504d40a8ba019f8f1bf5ab0e) — Kuutti Siitonen, CC Attribution
+- [Headphones Skullcandy Crusher Wireless](https://sketchfab.com/3d-models/4e902017e4624547b440da0a6658a689) — Ankledot, CC Attribution
+- [ANIMATED YOUNG MAN](https://sketchfab.com/3d-models/9d00bf9e5bf446e3a50548158330e7ff) — 360SMS, CC Attribution
+- [Brezhnev House (Brezhnevka) Russian Panel House](https://sketchfab.com/3d-models/6449c71152c1451387094058571bc9f5) — apolllo6, CC Attribution
+- [old village house](https://sketchfab.com/3d-models/2db0a0a28fd640e7add16b6a54541e8f) — danblood, CC Attribution
+- [Old russian house](https://sketchfab.com/3d-models/2563eceda94a4ff8b429c82ffda23fae) — Yury Misiyuk, CC Attribution
+- [Old school desk "USSR"](https://sketchfab.com/3d-models/ca45829b1b634ddbba186d595a1a5d2c) — Evgenii Sobolev, CC Attribution
+
+**Дополнительные звуки** из [Minetest Game](https://github.com/luanti-org/minetest_game) обрезаны, нормализованы и преобразованы в моно 48 кГц. Лицензии отдельных записей сохранены.
+
+- Стекло и гравий — Mito551, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- Разбитое стекло — [cmusounddesign](https://freesound.org/people/cmusounddesign/sounds/71947/), двери — CGEffex с изменениями BlockMen, bennstir и HazMatt, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- Шкаф — микс sofar из записей Percy Duke, kingsamas и bulbastre (CC BY 3.0), Sevin7 и Yoyodaman234 (CC0). [Исходные записи и авторы](https://github.com/luanti-org/minetest_game/blob/master/mods/default/README.md).
 
 ### Версия 2.5 · Из станицы к морю
 

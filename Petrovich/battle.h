@@ -44,7 +44,7 @@ static void nextFight(){
 static void selectGun(int g){
  if(!unlocked(g)||G25.pin)return;
  *clip25(BTL.gun)=s.ammo;*reserve25(BTL.gun)=s.spare;
- s.pickup19=0;BTL.gun=g;s.pistol=!g;s.ammo=*clip25(g);s.spare=*reserve25(g);s.reload=0;change=.35;sound(2);
+ if(g!=BTL.gun)s.run.last=BTL.gun+1;s.pickup19=0;BTL.gun=g;s.pistol=!g;s.ammo=*clip25(g);s.spare=*reserve25(g);s.reload=0;change=.35;sound(2);
 }
 static void restore14(){
  if(BTL.gun<0||BTL.gun>5){arm();return;}
@@ -58,7 +58,7 @@ static void cycleWeapon(){
 static void awardGun(int gun){
  if(!unlocked(gun))return;
  selectGun(gun);BTL.burst=0;s.pickup19=1.28;change=0;
- say(gun==BUCK?L"Петрович. Дедов дробовик! Хорошо, хоть его не утащили.   F   Смена оружия":L"Нина. Держи автомат из ящика охраны. Береги патроны!");
+ say(gun==BUCK?L"Петрович. Дедов дробовик! Хорошо, хоть его не утащили.   F   Смена оружия":L"Данил. Держи автомат из ящика охраны. Береги патроны!");
 }
 #include "skills23.h"
 static void supplies(int n){
@@ -91,7 +91,7 @@ static void strike(int i,float amount,int close){
  if(chief19(a->role)){BTL.parts+=3;supplies(6);s.focus18=2.2;}
  if(BTL.chain%5==0){fury20=4;s.energy=100;s.cool[2]=0;if(!TR.full)supplies(10);}
  if(arena20&&close){s.cool[2]=0;supplies(8);}
- if(!arena20&&a->role==CAPTAIN)say(L"Боцман лёг. Нина, гони автобус через кордон!");
+ if(!arena20&&a->role==CAPTAIN)say(L"Боцман лёг. Данил, гони автобус через кордон!");
  else if(BTL.parts==4&&!(BTL.up[0]+BTL.up[1]+BTL.up[2]))say(L"Есть четыре детали. K — навыки, I — рюкзак, N — журнал.");
 }
 static float runeX(int j){return 187+j*5;}
@@ -172,6 +172,9 @@ static void weapons(float dt){
   for(int i=0;i<16;i++)if(UTS[i].hp>0){
    float x=UTS[i].x-s.x,y=UTS[i].y-s.y,d=dist(x,y);
    if(d<best&&x*cs(s.yaw)+y*sn(s.yaw)>.24*d&&clearLine(UTS[i].x,UTS[i].y)){best=d;j=i;}
+  }
+  if(j>=0&&tap['Q']&&UTS[j].hp<BTL.ai[j].max*.35&&(G25.live||arena20)){
+   s.run.enemy=j;s.run.fin=.64;UTS[j].stun=.7;BTL.punch=.31;s.cool[0]=.8;return;
   }
   if(j>=0){strike(j,UTS[j].hp<BTL.ai[j].max*.35?9999:69+(BTL.up[2]>=2?13:0),1);sound(3);}
   s.cool[0]=.57*(1-.09*level25(2,1));BTL.punch=.32;
@@ -265,9 +268,9 @@ typedef struct{int count,lead;const W *warning;} Assault;
 static Assault assault(){
  static const Assault waves[8][3]={
   {{0,0,L""},{3,HOUND,L"Данил. Борз у мастерской. Шагни вбок, когда он пригнётся!"},{3,SPRINTER,L"Они у машины! Прикрой Данила."}},
-  {{4,GUNNER,L"Стрелок у клуба. Уходи с линии огня!"},{4,GUARD,L"Броневик у ворот. Целься в голову!"},{3,SPRINTER,L"Нина под огнём. Расчисти выезд."}},
+  {{4,GUNNER,L"Стрелок у клуба. Уходи с линии огня!"},{4,GUARD,L"Броневик у ворот. Целься в голову!"},{3,SPRINTER,L"Данил под огнём. Расчисти выезд."}},
   {{4,REBEL,L"Отступники пошли против Данила. Студенты в осаде!"},{4,GUARD,L"Перекрыли дорогу. Пробейся к тягачу."},{4,SCOPE,L"Линза. Вижу тебя, механик. А вот ты меня видишь?"}},
-  {{3,SPRINTER,L"Перехвати груз у налётчиков."},{4,GUNNER,L"С приёмки бьют по мосту!"},{5,MORTAR,L"Нина. Кочегар пристрелял насосную. Беги из круга!"}},
+  {{3,SPRINTER,L"Перехвати груз у налётчиков."},{4,GUNNER,L"С приёмки бьют по мосту!"},{5,MORTAR,L"Данил. Кочегар пристрелял насосную. Беги из круга!"}},
   {{4,SPRINTER,L"Отбей пост у мародёров."},{5,GUARD,L"Впереди тяжёлая охрана."},{4,GUNNER,L"Открой дорогу к передатчику."}},
   {{4,DIVER,L"Подрывники! Держись за пределами круга."},{5,BELL,L"Богдан. Регент приманивает их звоном. Бей издалека!"},{5,DIVER,L"Не дай им подобраться к рации."}},
   {{5,CALLER,L"Пристань захвачена. Останови звонаря."},{4,DIVER,L"Держи маяк. Уходи из зоны взрыва!"},{4,SPRINTER,L"Последний рывок до автобуса!"}},
@@ -306,7 +309,7 @@ static void director(Goal g,float d,float dt){
   s.progress[1]+=dt;
   if(s.progress[1]>13-s.level&&threats()<7){
    s.progress[1]=0;s.mag[4]++;pack(2,g.x,g.y,1,s.chapter>=9?DIVER:REBEL);
-   say(s.chapter>=9?L"Нина. Из тумана идут ещё двое!":L"Нина. Казаки идут на выстрелы! Долго там ещё?");
+   say(s.chapter>=9?L"Данил. Из тумана идут ещё двое!":L"Данил. Казаки идут на выстрелы! Долго там ещё?");
   }
  }
  if(s.chapter==6&&s.stage==1&&BTL.phase==1&&!BTL.second&&threats()<=1){

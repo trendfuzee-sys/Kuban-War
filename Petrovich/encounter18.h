@@ -47,9 +47,9 @@ static void start18(float x,float y,int mode){
   UTS[i].stun=1.07;BTL.ai[i].tx=x;BTL.ai[i].ty=y;count++;
  }
  if(mode==4&&r->leader<0){r->timer=0;r->done=1;return;}
- say(mode==1?L"Нина. Наш ящик! Прикрой груз шесть секунд. Можно уйти без него.":
+ say(mode==1?L"Данил. Наш ящик! Прикрой груз шесть секунд. Можно уйти без него.":
  mode==2?L"Данил. У заслона бочка с горючим! Стреляй по ней издалека.":
- mode==3?L"Нина. Дорогу накрывают! Уходи из красных кругов и прорывайся!":
+ mode==3?L"Данил. Дорогу накрывают! Уходи из красных кругов и прорывайся!":
  L"Данил. У них корректировщик. Сними отмеченного стрелка, пока он не вызвал помощь!");
  sound(7);
 }
@@ -83,7 +83,7 @@ static void route18(Goal g,float d,float dt){
  if(r->mode==1){
   if(q<4.2)r->hold+=dt;
   if(r->hold>=6){finish18(1);return;}
-  if(r->hold>2.5&&!r->wave){r->wave=1;pack(2,r->x,r->y,0,SPRINTER);say(L"Нина. Ещё двое на фланге!");}
+  if(r->hold>2.5&&!r->wave){r->wave=1;pack(2,r->x,r->y,0,SPRINTER);say(L"Данил. Ещё двое на фланге!");}
  }
  if(r->mode==3){
   if(r->start-d>42||d<15){finish18(1);return;}

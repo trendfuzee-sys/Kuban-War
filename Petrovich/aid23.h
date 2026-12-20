@@ -9,7 +9,7 @@ static void help23(float dt){
    float x=s.x+cs(yaw)*8,y=s.y+sn(yaw)*8;
    if(ab(y)>198||x<-190||x>286||!segmentFree(s.x,s.y,x,y)||!clearAt(x,y,2))continue;
    s.nx=x;s.ny=y;s.warm=10;
-   say(L"Нина. Наши тебя видят. Прикрой их, они несут перевязочный пакет.");
+   say(L"Данил. Наши тебя видят. Прикрой их, они несут перевязочный пакет.");
    break;
   }
   return;

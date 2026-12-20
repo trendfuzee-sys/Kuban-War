@@ -70,3 +70,26 @@ with open('sound20.bin','ab') as out:
   k=min(7200,len(a)//10);a[-k:]*=np.linspace(1,0,k)
   a*=min(26500/abs(a).max(),4900/np.sqrt(np.mean(a*a)))
   out.write(struct.pack('<I',len(a)));out.write(a.astype('<i2').tobytes());print(n,len(a))
+
+names=['default_glass_footstep','default_break_glass.1','default_gravel_footstep.1','doors_door_open','doors_door_close','default_chest_open','doors_steel_door_open','doors_steel_door_close']
+with zipfile.ZipFile(bank) as z,open('sound20.bin','ab') as out:
+ for i,n in enumerate(names,31):
+  buf=z.read(next(x for x in z.namelist() if x.endswith('/sounds/'+n+'.ogg')))
+  ptr=c.POINTER(c.c_short)()
+  ch,hz=c.c_int(),c.c_int()
+  size=lib.stb_vorbis_decode_memory(buf,len(buf),c.byref(ch),c.byref(hz),c.byref(ptr))
+  assert size>0
+  a=np.ctypeslib.as_array(ptr,(size*ch.value,)).reshape(size,-1).mean(1)
+  c.CDLL(None).free(ptr)
+  g=gcd(48000,hz.value)
+  a=resample_poly(a,48000//g,hz.value//g)
+  if i<3:
+   k=min(12000,len(a)//4);w=np.linspace(0,1,k)
+   a[-k:]=a[-k:]*(1-w)+a[:k]*w;a=a[k:]
+  else:
+   a=a[max(0,np.argmax(abs(a)>.035*abs(a).max())-140):]
+   k=min(400,len(a)//4);a[-k:]*=np.linspace(1,0,k)
+  a*=min(27000/abs(a).max(),4800/np.sqrt(np.mean(a*a)))
+  out.write(struct.pack('<I',len(a)));out.write(a.astype('<i2').tobytes())
+  print(n,len(a))
+

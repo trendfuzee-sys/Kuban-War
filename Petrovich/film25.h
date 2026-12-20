@@ -15,7 +15,7 @@ static void props25(){
   for(int j=0;j<(opt[10]>=2?22:12);j++){
    float x=46+(j%2?1:-1)*(3.1+(j/2)*1.95),u=phase06(s.clock*.067+j*.384);
    glPushMatrix();glTranslatef(x,51-19.7*u,-1.62+u*.88);
-   glRotatef(-90,0,0,1);poseAsset23(40,((int)(s.clock*12)+j*7)%24);glPopMatrix();
+   glRotatef(-90,0,0,1);tint20=0x399aff;poseAsset23(40,((int)(s.clock*12)+j*7)%24);tint20=0xffffff;if(j%4==0){glTranslatef(.07,0,1.61);asset18(45);}glPopMatrix();
   }
  }
  int id=pickup25();float lift=id&&a->cut?take25():0;
@@ -34,7 +34,7 @@ static void props25(){
   at25(17,x,y,z-.38+.4*dig,4,0,0);
   if(active>0)at25(36,x-.29+.19*swing,y-.09,z+.61-.16*swing+.46*(1-active),19,59+16*swing,28);
   if(dig>.75)at25(42,x-.32*lift,y-.12*lift,z+.39+.69*lift,70-35*lift,0,87*(1-lift));
-  villager23(26,x+.97,y+.65,205,t);
+  villager23(53,x+.97,y+.65,205,t);
  }
  if(id==3){
   villager23(26,x+.39,y,180,t);
@@ -59,7 +59,7 @@ static void props25(){
    float u=ease((t-3.1-j*.135)/3.3);
    float leave=ease((t-8.6)/1.9);float xx=x+((j%5)-2)*(2.1-1.42*u)+leave*(3+j%3)+.29*sn(3*j+t*4),yy=y+8-7.5*u+j/5+.34*sn(t*2+j)+leave*3;
    glPushMatrix();glTranslatef(xx,yy,altitude(xx,yy)+.69*sn(3.14159*cap((u-.68)*3.125,0,1))*(j%3==0));glRotatef(-90,0,0,1);
-   glRotatef(31*u,0,1,0);poseAsset23(40,(int)(t*15+j*3)%24);glPopMatrix();
+   glRotatef(31*u,0,1,0);tint20=0x399aff;poseAsset23(40,(int)(t*15+j*3)%24);tint20=0xffffff;if(j%4==0){glTranslatef(.07,0,1.61);asset18(45);}glPopMatrix();
   }
  }
 }
@@ -70,6 +70,9 @@ static void film25(int w,int h){
  s.x=g.x-1.65+.78*u;s.y=g.y-.54+.35*u;s.z=1.6-.61*u+.18*l;
  if(id==2){ty-=.15*l;s.y-=.53*(1-l);s.x-=.4*(1-l);tz+=.18;}
  if(id==3||id==5){s.x-=(id==5?2.45-2.12*l:.76-.49*l);s.z=1.53;tz=1.24-.21*l;if(id==5){s.y-=1.52-1.1*l;tx+=1.36*(1-l);tz+=.17*(1-l);}}
+ if(id==2&&t<2.8){s.x=g.x+.38;s.y=g.y-1.6+.32*u;s.z=.57;tz=.18+.035*sn(t*6.68);}
+ if(id==4&&t<1.52){s.x=g.x+.93;s.y=g.y-.82;s.z=.46+.22*u;tx+=.37;ty+=.27;}
+ if(id==3&&t<1.6){s.x=g.x-4+u;s.y=g.y-2.36;s.z=1.88;ty+=1.2;}
  if(id==6){
   float pan=ease(t/2.5),shake=cap(1-ab(t-2.78)*3,0,1);
   s.x=g.x-2.5+pan*.9;s.y=g.y-3.1-.42*pan;s.z=1.7+.54*pan+.16*shake*sn(t*67);tx+=2+3*pan;tz=1.27;

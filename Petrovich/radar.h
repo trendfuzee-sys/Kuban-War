@@ -158,6 +158,21 @@ static void hud(){
  title(191,624,13,PALE,L"ЛЮДИ");figure(244,621,18,PAPER,people());
  for(int i=0;i<3;i++)rect(286+i*9,635-i*4,5,6+i*4,i<stations()?AMBER:PALE,i<stations()?255:103);
  for(int i=0;i<20;i++)rect(132+i*9,653,7,3,i*5<m.stam?GREEN:INK,233);
+ if((G25.live||arena20)&&m.aim<.25&&!s.reload){
+  static const int slot[]={5,0,2,1,3,4};
+  static const W *names[]={L"КЛЮЧ",L"ТТ",L"РУЖЬЁ",L"АК",L"ПКМ",L"РПГ"};
+  for(int j=0;j<6;j++){
+   int gun=slot[j],on=BTL.gun==gun,ready=unlocked(gun);
+   float x=396+82*j,y=653-5*on;
+   rect(x,y,78,33,INK,on?230:165);rect(x,y+31,78,2,on?AMBER:PALE,on?255:65);
+   figure(x+6,y+8,14,on?AMBER:PALE,j+1);title(x+21,y+9,12,on?AMBER:PAPER,ready?names[j]:L"—");
+  }
+ }
+ if(G25.live&&((s.chapter==7&&s.found&&s.stage<2&&!s.run.lost)||(below22()&&s.stage==1))){
+  rect(44,534,305,40,INK,183);
+  body(54,542,15,PAPER,s.chapter==7?L"Стекло в сумке   /   Сбавь темп":L"Шаги за спиной   /   L   Фонарь");
+  rect(44,571,305*s.run.strain,3,s.run.strain>.72?RED:AMBER,255);
+ }
  if(torch)title(133,667,12,AMBER,L"СВЕТ");
  if(s.cool[1]>0)title(221,667,12,RED,L"ШУМ");
  else if(key[17]&&!torch)title(221,667,12,GREEN,L"ТИХО");
