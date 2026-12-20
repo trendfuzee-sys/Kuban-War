@@ -7,9 +7,10 @@ static void ground(int id,U shade,int streets){
  for(int i=-28;i<=35;i++)for(int j=-28;j<=28;j++){
   float x=i*16,y=j*16;float dx=x-s.x,dy=y-s.y,dd=dx*dx+dy*dy;
   if(dd>282*282||dx*cs(s.yaw)+dy*sn(s.yaw)<-24)continue;
+  if(s.chapter==10&&j>2)continue;
   color(shade,255);
   if(streets&&wet>.05){float k=1-.29*wet;glColor4ub((B)(shade>>16)*k,(B)(shade>>8)*k,(B)shade*k,255);}
-  if(!streets){int n=dd<120*120?8:dd<180*180?4:2;fieldMesh(x-8,y-8,16,16,-.184,n,n);}
+  if(!streets){int n=dd<120*120?8:dd<180*180?4:2;fieldMesh(x-8,y-8,16,s.chapter==10&&j==2?7:16,-.184,n,n);}
   else{
    if(!(j%5))tile(x,y,0,8,5.1);
    if(!(i%3)&&lane(i/3))tile(x,y,-.018,3.8,8);
@@ -38,7 +39,7 @@ static void neighborhood(){
  }
  for(int i=0;i<100;i++){
   Lot l=lots[i];float x=l.x,y=l.y,f=l.f,d=range(x,y),r=f>0?0:180;
-  if(d>84+20*opt[10]||(d>22&&(x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw)<-16))continue;
+  if(d>115+25*opt[10]||(d>22&&(x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw)<-16))continue;
 
   glPushMatrix();glTranslatef(x,y,0);glRotatef(l.deg,0,0,1);glTranslatef(-x,-y,0);
   glBegin(7);block10(x-5.7,y-4.7,-.53,11.4,9.4,.51,0x4c4237);color(0x362b21,114);tile(x-1,y+1,-.013,7.6,6.1);

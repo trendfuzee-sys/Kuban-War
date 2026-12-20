@@ -124,7 +124,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.1");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.2");
   body(675,670,13,PALE,L"УАЗ, ЛАЗ, КамАЗ, ГАЗ   /   Yo.Ri, Alt, Brout, LeroyCake   /   CC BY 4.0");
   body(675,687,13,PALE,L"FPS pistol animations  ·  Cransh, bumstrum, raimeiyonke  ·  CC BY 4.0");
  }else{
@@ -226,7 +226,7 @@ static void atlas(){
    if((int)a!=(int)c){glVertex3f(x,y,0);glVertex3f(x+4.5,y,0);}
   }glEnd();
   chart(346,386,1.5,0);
-  if(channelY()<300){float y=386-channelY()*1.5;rect(58,y-8,720,16,0x32789f,255);
+  if(s.chapter==7){float y=386-channelY()*1.5;rect(58,y-8,720,16,0x32789f,255);
   for(int j=-4;j<=6;j++)if(lane(j))rect(341+j*72,y-9,11,18,0xc3a275,255);}
   if(s.chapter==4){
    title(197,235,13,PAPER,L"КОММУНАРОВ");title(418,351,13,PAPER,L"ЛЕНИНА");
@@ -236,6 +236,7 @@ static void atlas(){
   }
   body(820,517,18,GREEN,zone());
   for(int i=0;i<100;i++){
+   if(below22())break;
    Lot l=lots[i];float x=346+l.x*1.5,y=386-l.y*1.5;
    glPushMatrix();glTranslatef(x,y,0);glRotatef(-l.deg,0,0,1);glTranslatef(-x,-y,0);
    rect(x-9,y-7,18,14,(s.used[i]&2)?0x516259:0xb9ae8e,255);

@@ -3,7 +3,7 @@ typedef struct {float x,y,tx,ty;int prop;} Set19;
 static Set19 set19(){
  static const Set19 sets[]={
  {11,1.05,12,2.86,12},{8,1.7,9,3.8,17},{143,79,144,80,16},
- {143,-81,144,-80,15},{95,79,96,80,13},{143,-81,144,-80,16},
+ {143,-81,144,-80,15},{95,79,96,80,13},{255,1,256,0,16},
  {9,-1.7,10,-3.8,17},{93,1,94,3,12}};
  return sets[s.chapter-4];
 }
@@ -12,8 +12,8 @@ static void shot19(){
  Set19 a=set19();int j=(int)(age/3.5);
  float t=opt[8]?age/3.5-j:.5,dir=s.chapter%2?1:-1;
  float x=a.tx,y=a.ty,h=1.05;
- if(j==0){
-  s.x=x-10+3*t;s.y=y+dir*(5+t*2);s.z=4.4-2*t;
+ if(s.chapter==10&&j==0){x=50;y=44;s.x=39+4*t;s.y=32;s.z=4-2*t;}else if(j==0){
+  s.x=x-10+3*t;s.y=y+dir*(5+t*2);s.z=4.4-2*t;if(below22()){s.y=3;s.z=2;}
  }else if(j==1){
   x=a.x;y=a.y;h=a.prop==15?.47:.21;
   s.x=x-(a.prop==17?1.95:1.08)+.36*t;s.y=y+dir*(.78-t*.66);s.z=.57+.13*t;
@@ -23,7 +23,7 @@ static void shot19(){
   x=54;y=-10;s.x=61-t*2;s.y=-5-t;s.z=1.28+.5*t;
  }else if(s.chapter==7||s.chapter==9){
   x=s.chapter==9?192:0;y=s.chapter==9?0:channelY();
-  s.x=x+(t-.5)*3;s.y=y-13+t*4;s.z=1.3+2*t;
+  s.x=x+(t-.5)*3;s.y=y-(s.chapter==9?4:13)+t*3;s.z=1.3+2*t;
  }else{
   s.x=x+7-1.5*t;s.y=y+dir*(3+t*2);s.z=.64+.71*t;
  }

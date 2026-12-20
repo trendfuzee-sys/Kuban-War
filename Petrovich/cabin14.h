@@ -1,5 +1,6 @@
 static float hinge14[100];
 static int cabin(){
+ if(below22())return -1;
  for(int i=0;i<100;i++){
   Lot l=lots[i];
   if(ab(s.x-l.x)<8&&ab(s.y-l.y)<8&&ab(localX(l,s.x,s.y))<4.8&&ab(localY(l,s.x,s.y))<4.4)return i;

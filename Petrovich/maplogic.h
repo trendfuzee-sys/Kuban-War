@@ -1,4 +1,5 @@
 #include "stanitsa.h"
+#include "level22.h"
 static int lane(int n){
  if(n==0||n==2||n==-2)return 1;
  switch(s.chapter){
@@ -14,6 +15,7 @@ static int lane(int n){
 }
 static float channelY(){return s.chapter==7?-40:s.chapter==10?40:600;}
 static int water(float x,float y){
+ if(s.chapter==10)return y>31&&(ab(x-46)>2.82||y>50.6);
  if(s.chapter==4){
   if(ab(y-ponura(x))>bank(x))return 0;
   return ab(x+96)>3.45&&ab(x-48)>3.45&&ab(x-192)>3.45;
@@ -46,13 +48,13 @@ static float avenue(int j,float x){
  if(!j&&s.chapter==10)gate*=cap((ab(x)-52)/18,0,1);
  if(!j&&s.chapter==11)gate*=cap(ab(x-94)/30,0,1);
  if(URBAN&&!j&&x>0)gate=cap((x-110)/30,0,1);
- if(j)dy+=7*sn(.014*x+j*1.73+s.chapter)+4*cs(.032*x+.71*s.chapter);
+ if(j&&s.chapter!=10)dy+=7*sn(.014*x+j*1.73+s.chapter)+4*cs(.032*x+.71*s.chapter);
  if(!j&&!URBAN&&s.chapter!=10)dy+=6*sn(.042*x+s.chapter);
  return b+gate*dy;
 }
 static float sideStreet(int j,float y){
  if(s.chapter==4)return villageSide(j,y);
- float width=URBAN?8:16;
+ float width=s.chapter==10?1.5:URBAN?8:16;
  if(channelY()<300)width*=cap((ab(y-channelY())-6)/18,0,1);
  return j*48+width*(.69*sn(y*.027+j*1.31+s.chapter)+.31*cs(y*.043-j))*sn(y*.03927);
 }
@@ -63,6 +65,7 @@ static int roadside(int j,float x){
 }
 // Spurs and short roads end inside districts. Shared with the paper map.
 static int link13(int vertical,int n,float t){
+ if(s.chapter==10&&(vertical?t>=29:n>0))return 0;
  if(s.chapter==4)return villageLink(vertical,n,t);
  if(!n)return 1;
  if(!vertical){
@@ -81,6 +84,8 @@ static int link13(int vertical,int n,float t){
 }
 static float relief[237][281];
 static float altitude(float x,float y){
+ if(below22())return floor22(x);
+ if(s.chapter==10&&y>=28)return 0;
  float u=cap(x*.5+116,0,279.99),v=cap(y*.5+118,0,235.99);
  int i=u,j=v;u-=i;v-=j;
  float *p=&relief[j][i],*q=&relief[j+1][i];

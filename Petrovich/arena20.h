@@ -48,6 +48,7 @@ static void aim20(Unit *f,Tactics *a){
 // Pick the first unblocked arc around the obstacle, preferring a clear sight line.
 static int flankMove20(Unit *f,int i,float dt){
  float yaw=angle(s.x-f->x,s.y-f->y),sign=(i+(int)(s.clock*.52))%2?1:-1;
+ if(below22()&&ab(s.x-f->x)>5){float x=f->x+(s.x>f->x?5:-5);yaw=angle(x-f->x,axis22(x)-f->y);}
  for(int j=0;j<7;j++){
   float t=yaw+sign*((j+1)/2)*.61*(j%2?1:-1),x=cs(t),y=sn(t);
   if(!segmentFree(f->x,f->y,f->x+x*.75,f->y+y*.75))continue;

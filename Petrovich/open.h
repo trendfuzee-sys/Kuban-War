@@ -48,6 +48,13 @@ static void plan(){
  if(district==s.chapter)return;
  district=s.chapter;
  for(int i=0;i<100;i++){
+  if(s.chapter==10){
+   int row=i/20,col=i%20,f=row%2?1:-1;
+   float x=-179+24*col,y=-179+row*40;
+   if(row==2)y=-96;
+   if(!row&&ab(x-46)>40&&col%3!=1){y=16;row=4;f=1;}
+   lots[i]=(Lot){x,y,f,1,0,0,(row+1)/2-2,-1};continue;
+  }
   U h=mixBits(109*s.chapter+i*2371);
   for(int attempt=0;;attempt++){
    h=mixBits(h+113+attempt);int f=h&1?1:-1,row=(h>>2)%5-2;
@@ -113,15 +120,17 @@ static float wreckX18(int j){return j==0?25:j==1?-29:72;}
 static float wreckY18(int j){return avenue(0,wreckX18(j))+(j==1?1:-1)*(laneWidth(0)-1.12);}
 static int wreck18(int j){return roadside(0,wreckX18(j))&&!water(wreckX18(j),wreckY18(j));}
 static int cover18(float x,float y){
+ if(below22())return 0;
  Road18 *r=&s.road;
  if(!r->mode||r->mode==3)return 0;
  return (ab(x-r->x+2)<1.22&&ab(y-r->y-1.5)<.58)||(ab(x-r->x-2)<1.22&&ab(y-r->y+1.5)<.58);
 }
 static int structure14(float x,float y){
+ if(below22())return rock22(x,y);
  for(int i=0;i<3;i++)if(ab(x-wreckX18(i))<2.54&&ab(y-wreckY18(i))<1.26&&wreck18(i))return 1;
  Vehicle car=transport16();
  if(car.mesh&&ab(x-car.x)<(car.mesh==53?2.48:3.86)&&ab(y-car.y)<(car.mesh==53?1.27:1.38))return 1;
- if((s.chapter==7&&ab(x-144)<1.2&&ab(y+71)<1.2)||(s.chapter==10&&ab(x-46)<1.2&&ab(y-9)<1.2))return 1;
+ if((s.chapter==7&&ab(x-144)<1.2&&ab(y+71)<1.2)||(s.chapter==10&&ab(x-40)<1.2&&ab(y-27)<1.2))return 1;
  if(s.chapter==5||s.chapter==8||s.chapter==11){
   float a=ab(x-(s.chapter==11?96:0)),b=ab(y-(s.chapter==8?80:s.chapter==11?-80:-40));
   if(b<1.09&&a>4.65&&a<14.2)return 1;
@@ -171,6 +180,7 @@ static const W *scrap(int i){
 #include "cabin14.h"
 static int darkCabin(){int i=cabin();return i>=0&&(s.used[i]&32);}
 static const W *useLot(int act){
+ if(below22())return 0;
  Goal g=goal();if(range(g.x,g.y)<=3.1)return 0;
  for(int i=0;i<100;i++){
   Lot l=lots[i];B *v=s.used+i;
@@ -230,7 +240,12 @@ static const W *useLot(int act){
 }
 
 static void recoverPosition(){
- plan();if(!solid(s.x,s.y))return;
+ plan();
+ if(below22()&&rock22(s.x,s.y)){
+  s.x=s.stage==1?96:192;s.y=s.yaw=s.pitch=0;torch=1;
+  s.road=empty.road;BTL.phase=0;for(int i=0;i<16;i++)UTS[i].hp=0;
+ }
+ if(!solid(s.x,s.y))return;
  for(int r=1;r<80;r++)for(int j=0;j<32;j++){
   float x=cap(s.x+.42*r*cs(j*.19635),-192,288),y=cap(s.y+.42*r*sn(j*.19635),-200,200);
   if(!solid(x,y)){s.x=x;s.y=y;return;}

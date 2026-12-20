@@ -8,6 +8,7 @@ static float blend(float v,float target,float f,float dt){
  return target+(v-target)/(1+t+t*t*(.5f+t*.16667f));
 }
 static int indoors(){
+ if(below22())return 1;
  for(int i=0;i<100;i++)if(ab(localX(lots[i],s.x,s.y))<5.9&&ab(localY(lots[i],s.x,s.y))<4.9)return 1;
  return 0;
 }
@@ -91,6 +92,7 @@ static void locomotion(float dt){
  m.roll=(m.lean*1.52+.24*m.twist)*opt[15]*.25+.34*sn(bob)*p+s.hurt*4*opt[18]*.25*(s.hurt>0);
  s.z=1.62-.55*m.duck+m.air;
  m.life=blend(m.life,s.hp,9,dt);m.stam=blend(m.stam,s.energy,12,dt);
+ if(below22()){rain=wet=bolt=0;return;}
  float target=s.chapter>=9?.64+.35*sn(s.clock*.08):s.chapter==5?.34+.28*sn(s.clock*.12):0;
  rain=blend(rain,target,1.2,dt);wet=blend(wet,rain,.29,dt);
  bolt=cap(bolt-dt*4,0,1);

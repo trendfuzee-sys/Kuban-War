@@ -402,5 +402,17 @@
  "bdb9c9.glb": [
   "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-119/bdb9c9cfcf9c4a5eafec9f58b170bf98.glb",
   "4f8f7621a64b62cdfeabd7817cfdbe4175e4fb90a75369e1dbb2df002cf726ad"
+ ],
+ "3c2184.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-116/3c21842960a74452a13609a584f38762.glb",
+  "5d7e8c070fe71d652c76fd296ff195290412a5f9b0d1cc3c6123cc8af992dfe6"
+ ],
+ "f4b38c.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-125/f4b38c90a6ac4a779379368019db8347.glb",
+  "a14c3c45b286a3983de6d6703bc1c5e77e39d025077ced37a02d546d94b734ab"
+ ],
+ "9698ae.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-065/9698ae73bfd84a6bbc2c467212ae0df4.glb",
+  "1daa791ea54983b63db0ce70acb0ea293ca4cfa1d91aa53988e4ceb9132a6108"
  ]
 }

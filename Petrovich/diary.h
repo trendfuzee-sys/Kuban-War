@@ -7,7 +7,7 @@ static void road(){
   model(54,7,1,0,180+6*sn(gameTime*.85));
   for(int i=0;i<3;i++){step11=gameTime*1.9+i*3;model(54+(i+1)%3,10+i*1.54,-2.5+.64*sn(i*4),0,125+i*47);}
  }else{
-  if(s.chapter==10)model(31,46,3,0,0);
+
   model(34,s.chapter==11?93:7,s.chapter==11?1:-2,0,175);
  }
  if(casting)return;

@@ -4,13 +4,13 @@ static U rand09=823573u;
 static float hiss(){rand09=1664525u*rand09+1013904223u;return (int)(rand09>>8)*(1.f/8388608)-1;}
 static void renderSound(short *pcm,int count){
  static float bass,air,flame,pressure,noise,inhale,room,panL,panR,ph,wind;
- float left=0,right=0,wall=page?m.inside:0;
- if(page&&s.chapter>=4)for(int i=0;i<100;i++)if(amenity(i)==1){
+ float left=0,right=0,wall=below22()?1:page?m.inside:0;
+ if(page&&!below22()&&s.chapter>=4)for(int i=0;i<100;i++)if(amenity(i)==1){
   float x=yardX(i)-s.x,y=yardY(i)-s.y,d=dist(x,y);
   if(d<17){float a=(sn(s.yaw)*x-cs(s.yaw)*y)/(d+1),level=cap(1-d/17,0,1);
    left+=level*(1-a);right+=level*(1+a);}
  }
- if(page&&(URBAN||s.chapter==5)){
+ if(page&&!below22()&&(URBAN||s.chapter==5)){
   for(int j=0;j<(URBAN?5:1);j++){
    float x=(URBAN?fires[j][0]:28)-s.x,y=(URBAN?fires[j][1]:-6)-s.y,d=dist(x,y);
    float pan=(sn(s.yaw)*x-cs(s.yaw)*y)/(d+1),level=cap(1-d/20,0,1);

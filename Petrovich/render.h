@@ -12,6 +12,7 @@ static void terrainVertex(float x,float y,float z){
 #define glVertex3f terrainVertex
 #include "model15.h"
 static float parking16(float x,float y){
+ if(below22())return 0;
  int row=(int)((y+200)/80)-2;
  float d=ab(y-avenue(row,x)),w=laneWidth(row);
  if(link13(0,row,x)){
@@ -180,7 +181,7 @@ static void spray(float yaw){
  glEnable(TEX);glBindTexture(TEX,3);glDepthMask(0);glBegin(7);
  for(int j=0;j<20;j++){
   float u=j*.82f+t*.17f; color(0xb7d3dd,69);
-  quad(center+sn(j*64)*25+sn(u)*4,8*sn(u*.71),1+.8*cs(u),8*sn(yaw),-8*cs(yaw),2.7);
+  quad(center+sn(j*64)*25+sn(u)*4,(s.chapter==10?39:0)+8*sn(u*.71),1+.8*cs(u),8*sn(yaw),-8*cs(yaw),2.7);
  }
  glEnd();glDisable(TEX);
  glBegin(1);
@@ -222,6 +223,7 @@ static void characters(void){
 #include "district.h"
 #include "atmosphere.h"
 #include "scenery18.h"
+#include "scenery22.h"
 #include "shade16.h"
 #include "viewmodel17.h"
 #include "depth17.h"
@@ -232,11 +234,12 @@ static void world(int width,int height){
 
  glEnable(DEP);glEnable(FOG);
  float fog[]={mist?.41f:night?.14f:.76f,mist?.55f:night?.19f:.73f,mist?.63f:night?.26f:.68f,1};
- glFogfv(2918,fog);glFogi(2917,2048);glFogf(2914,mist?.043:night?.026:URBAN?.012:.008);
+ if(below22()){fog[0]=.014;fog[1]=.026;fog[2]=.04;}
+ glFogfv(2918,fog);glFogi(2917,2048);glFogf(2914,below22()?.059:mist?.009:night?.012:URBAN?.008:.006);
  glMatrixMode(5889);glLoadIdentity();double w=.12*640/lens,t=w*.5625;glFrustum(-w,w,-t,t,.12,450);
  glMatrixMode(5888);glLoadIdentity();glRotatef(-90,1,0,0);glRotatef(90,0,0,1);glPushMatrix();
  glRotatef(page==1?m.roll:0,1,0,0);glRotatef(pi*57.29578,0,1,0);glRotatef(-ya*57.29578,0,0,1);float shift=page==1?m.cy:0;
- sky13(night,mist);terrainView=page&&PET;if(terrainView)plan();glEnable(DEP);glEnable(FOG);
+ if(!below22()){sky13(night,mist);if(page&&PET)ridges22(night,mist); }terrainView=page&&PET;if(terrainView)plan();glEnable(DEP);glEnable(FOG);
  glTranslatef(page?-s.x+sn(ya)*shift:opt[8]?.22*sn(gameTime*.26):0,page?-s.y-cs(ya)*shift:opt[8]?.21*parX:0,page?-s.z-altitude(s.x,s.y)-(page==1?m.cz:0):-1.6f);
  shadowPass(width,height);
  if(sunPanel){activeTex(33987);glBindTexture(TEX,136);activeTex(33984);}
@@ -244,7 +247,7 @@ static void world(int width,int height){
   model(26,0,0,0,0);model(27,0,0,0,0);model(28,0,0,0,0);
   model(30,9.5,-1.1,0,32);
   glDepthMask(0);glEnable(TEX);smoke(ya,13,-6,1,gameTime,1.15);smoke(ya,9,6,1,gameTime,1);glDisable(TEX);glDepthMask(1);
- }else if(PET)neighborhood();else if(URBAN){
+ }else if(below22())vault22();else if(PET){neighborhood();if(s.chapter==10)sea22();}else if(URBAN){
   model(26,0,0,0,0);model(27,0,0,0,0);model(28,0,0,0,0);
   glDepthMask(0);glEnable(TEX);glBindTexture(TEX,10);color(0x121825,163);glBegin(7);tile(55,0,.022,64,16);glEnd();glDisable(TEX);glDepthMask(1);
  }else if(ICE){
@@ -252,13 +255,13 @@ static void world(int width,int height){
   glPushMatrix();glMultMatrixf(stretch);model(6,0,0,0,0);glPopMatrix();
  }else model(CAMP?2:s.chapter==10?1:0,0,0,0,0);
  if(page){
-  if(PET){road();verge18();scenery18();}
-  else for(int i=0;i<6;i++)if(s.mag[i])model(3,px(i),py(i),0,0);
+  if(PET&&!below22()){road();verge18();scenery18();}
+  else if(!PET)for(int i=0;i<6;i++)if(s.mag[i])model(3,px(i),py(i),0,0);
   characters();
-  if(mist)spray(ya);climate(ya);
+  if(!below22()){if(mist)spray(ya);climate(ya);}
  }
  if(shadowReady){activate(shader);set4(uShadow,0,0,0,0);activate(0);}
- fireFX(ya);terrainView=0;glPopMatrix();glDisable(FOG);
+ if(!below22())fireFX(ya);terrainView=0;glPopMatrix();glDisable(FOG);
  ambient17(width,height,lens,ya,pi);
  if(page==1&&(!PET||ARMED)){
   glClear(256);glMatrixMode(5889);glPushMatrix();glLoadIdentity();

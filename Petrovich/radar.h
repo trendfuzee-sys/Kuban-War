@@ -1,5 +1,22 @@
 static void chart(float cx,float cy,float z,int dial){
  glBegin(7);
+ if(below22()){
+  color(0xa6a090,214);
+  for(int i=1;i<23;i++){
+   float x=cx+z*(80+i*8),y=cy-z*joint22(i),b=cy-z*joint22(i+1);
+   if(dial&&dist(x-1158,y-115)>69)continue;
+   glVertex3f(x,y-z*4,0);glVertex3f(x+8*z,b-z*4,0);glVertex3f(x+8*z,b+z*4,0);glVertex3f(x,y+z*4,0);
+  }
+  glEnd();return;
+ }
+ if(s.chapter==10){
+  for(int i=-192;i<288;i+=4)for(int j=31;j<199;j+=4){
+   float x=cx+i*z,y=cy-j*z;
+   if(dial&&dist(x-1158,y-115)>75)continue;
+   color(0x416577,202);tile(x,y,0,2*z,2*z);
+  }
+  if(!dial||dist(cx+46*z-1158,cy-40*z-115)<63){color(AMBER,228);tile(cx+46*z,cy-40*z,0,3*z,11*z);}
+ }
  if(s.chapter==4){
   for(int t=-192;t<288;t+=2){
    float x=cx+z*t,y=cy-z*ponura(t),v=cy-z*ponura(t+2),w=z*bank(t),b=z*bank(t+2);
@@ -34,9 +51,9 @@ static void radar(){
  ring(x,y,89,1.4,1,PALE,167);
  chart(x-s.x*z,y+s.y*z,z,1);
  float cy=(s.y-channelY())*z;
- if(ab(cy)<78)for(int j=-77;j<=77;j+=2)if(dist(j,cy)<75){
+ if(s.chapter==7&&ab(cy)<78)for(int j=-77;j<=77;j+=2)if(dist(j,cy)<75){
  float wx=s.x+j/z;rect(x+j,y+cy-7,2,14,water(wx,channelY())?0x416577:AMBER,228);}
- for(int i=0;i<100;i++){
+ if(!below22())for(int i=0;i<100;i++){
   float dx=(lots[i].x-s.x)*z,dy=(s.y-lots[i].y)*z;
   if(dist(dx,dy)>71)continue;
   rect(x+dx-7,y+dy-5,14,11,beacon(i)&&!(s.used[i]&4)?0xca97cf:0x9ca49a,146);

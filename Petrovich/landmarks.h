@@ -79,7 +79,7 @@ static void landmarks(){
    color(0xbaa054,254);glVertex3f(x+.18*sn(i+.9*s.clock),y+.21,.76+.38*cs(i*2.7));
   }glEnd();
  }
- if(channelY()<300){
+ if(s.chapter==7){
   float y=channelY();
   glBegin(7);color(s.chapter==7?0x34565a:0x15344a,255);tile(48,y,.04,240,5.6);
   for(int i=0;i<450;i++){
@@ -93,7 +93,7 @@ static void landmarks(){
   }glEnd();
  }
  if(s.chapter==10||s.chapter==7){
-  float x=s.chapter==10?46:144,y=s.chapter==10?9:-71;
+  float x=s.chapter==10?40:144,y=s.chapter==10?27:-71;
   glBegin(7);
   for(int j=0;j<7;j++)block10(x-1,y-1,j*2.2,2,2,2.2,j%2?0xb14530:0xd9cbb0);
   block10(x-1.6,y-1.6,15.4,3.2,3.2,.46,0x172b32);

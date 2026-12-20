@@ -58,10 +58,10 @@ static Goal goal(){
  case 9:
  if(!k)return (Goal){96,80,L"Найти топливо в общежитии",L"СКЛАД"};
  if(k==1)return (Goal){192,0,L"Запустить резервный генератор",L"МОТОР"};
- return (Goal){144,-80,L"Настроить связь с подвалом",L"РАЦИЯ"};
+ return (Goal){256,0,L"Выйти на связь из дальнего убежища",L"РАЦИЯ"};
  case 10:
- if(!k)return (Goal){46,1,L"Включить маяк у пристани",L"МАЯК"};
- if(k==1)return (Goal){46,1,L"Оставаться у маяка. Отогнать мертвецов",L"МАЯК"};
+ if(!k)return (Goal){46,36,L"Включить маяк у пристани",L"МАЯК"};
+ if(k==1)return (Goal){46,36,L"Оставаться у маяка. Отогнать мертвецов",L"МАЯК"};
  return (Goal){10,-2,L"Увести автобус в последнее укрепление",L"АВТОБУС"};
  default:
  if(!k)return (Goal){-48,-80,L"Получить разрешение на эвакуацию",L"РАЦИЯ"};
@@ -76,12 +76,12 @@ static void survival(float dt){
  combat(dt,g,d);
  if(s.hp<=0){page=3;notice=0;return;}
  if(arena20)return;
- if(locked()||seals()){s.hold=0;return;}
+ if(locked()||seals()){if(s.chapter!=10||s.stage!=1)s.hold=0;return;}
  if(trial14(d,dt)||special(d))return;
  if(s.chapter==10&&s.stage==1){
   if(d<7)s.hold+=dt;
-  if(s.hold>=7&&!s.wave){s.wave=1;pack(4,46,1,1,0);say(L"Вторая волна! Не отходи от маяка.");}
-  if(s.hold>=14&&s.wave==1){s.wave=2;pack(5,46,1,1,CALLER);say(L"Последняя волна. Сначала убери звонаря.");}
+  if(s.hold>=7&&!s.wave){s.wave=1;pack(6,46,36,1,0);say(L"Вторая волна! Не отходи от маяка.");}
+  if(s.hold>=14&&s.wave==1){s.wave=2;pack(8,46,36,1,CALLER);say(L"Последняя волна. Сначала убери звонаря.");}
   if(s.hold>=20){s.route|=2;stopover(2);}
   return;
  }
@@ -96,6 +96,11 @@ static void survival(float dt){
  if(s.stage<2){
   int old=unlocked(RIFLE);
   s.stage++;
+  if(below22()&&s.stage==1){
+   s.x=96;s.y=s.pitch=s.yaw=0;torch=1;s.road=empty.road;
+   for(int i=0;i<16;i++)UTS[i]=(Unit){0};
+   say(L"Нина. Спускайся под общежитие. За поворотом засада.");
+  }
   if(s.chapter==4&&s.stage==2)awardGun(BUCK);
   if(!old&&unlocked(RIFLE))awardGun(RIFLE);
   stopover(s.stage);return;

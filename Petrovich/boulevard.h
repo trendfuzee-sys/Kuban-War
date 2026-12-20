@@ -81,7 +81,7 @@ static void skyline(){
  if(!URBAN){
   for(int j=0;j<20;j++){
    float x=17+j*4+sn(j)*1.6,y=avenue(0,x)-(j%3==0?9:28+sn(j*1.28)*5);
-   if(range(x,y)<86&&roadside(0,x)&&ab(y-channelY())>6)model(j%4?67:59,x,y,0,j*64);
+   if((s.chapter!=10||y<28)&&range(x,y)<142&&roadside(0,x)&&ab(y-channelY())>6)model(j%4?67:59,x,y,0,j*64);
   }
  }
  if(s.chapter==4){model(66,77,39,0,0);model(60,126,4,0,40);}
@@ -89,10 +89,11 @@ static void skyline(){
  if(URBAN){model(60,s.chapter==6?98:62,3,0,60);}
  if(s.chapter==7){model(61,74,-32,0,0);model(61,89,-32,0,0);}
  if(s.chapter==8)model(66,78,38,0,0);
- if(s.chapter==10){model(60,146,31,0,0);model(31,83,39,.2,0);}
+
  if(s.chapter==11){model(60,121,11,0,0);model(66,-45,27,0,0);}
  for(int i=0;i<48;i++){
   float t=i*.1309,x=48+318*cs(t),y=254*sn(t);
+  if(s.chapter==10&&y>25)continue;
   if(URBAN&&i%3==0)tower10(x,y,12+i%7);
   else if(i%2==0)model(67,x,y,0,i*41);
  }

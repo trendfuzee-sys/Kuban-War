@@ -200,6 +200,7 @@ static int post(int i,float x,float y,int role,int group,int reserve){
   float r=(reserve?20:7)+(i*5+j*3)%9;
   if(j>55)r=reserve?14:4+j%5;
   float u=x+r*cs(t),v=y+r*sn(t);
+  if(s.chapter==10&&group&&s.stage<2&&v>30)continue;
   if(u<-191||u>287||v<-199||v>199||!clearAt(u,v,1.9)||range(u,v)<4)continue;
   if(s.chapter==11&&s.stage==2&&ab(u-94)<6&&v>1&&v<5.4)continue;
   if(role==CAPTAIN&&v>0&&j<34)continue;
@@ -228,6 +229,7 @@ static void patrols(Goal g){
    x=(s.stage==1?1-t:t)*7+(s.stage==1?t:1-t)*96;
    y=n<2?avenue(0,x):avenue(-1,x);if(n==2){x=48;y=ponura(48);}
   }
+  if(below22())y=axis22(x);
   if(!solid(x,y))post(i,x,y,n==1?REBEL:n%2?GUNNER:RAIDER,0,0);
   n++;
  }
@@ -255,7 +257,7 @@ static void director(Goal g,float d,float dt){
  }
  Assault w=assault();if(!w.count)return;
  if(!BTL.phase){
-  int n=w.count+(s.level>=3)-(s.level==0);
+  int n=w.count+(s.level>=3)-(s.level==0)+(s.level>0&&s.chapter>=5)+(s.level>=2&&s.chapter>=8);
   if(s.chapter==8&&s.stage==1&&s.posts==1)n-=2;
   if(s.mag[2]&&n>2){n--;s.mag[2]=0;}else if(s.mag[1]>0&&n<7)n++;
   if(pack(n,g.x,g.y,1,w.lead))BTL.phase=1;
@@ -289,7 +291,7 @@ static void wound(float amount){
 static void combat(float dt,Goal g,float distance){
  fury20=cap(fury20-dt,0,4);
  s.focus18=cap(s.focus18-dt,0,2.2);BTL.combo-=dt;BTL.invul-=dt;
- if(arena20){horde20(dt);g.x=s.x;g.y=s.y;}else{director(g,distance,dt);route18(g,distance,dt);}
+ if(arena20){horde20(dt);g.x=s.x;g.y=s.y;}else{director(g,distance,dt);if(!below22())route18(g,distance,dt);}
  if(s.focus18>0)dt*=.53;
  for(int i=0;i<16;i++){
   Unit *f=UTS+i;Tactics *a=BTL.ai+i;
@@ -305,7 +307,7 @@ static void combat(float dt,Goal g,float distance){
   float sight=arena20?65:s.cool[1]>0?48:torch?39:darkCabin()?6:key[17]?10:a->group?35:27;
   if(d>sight||!clearLine(f->x,f->y)){
    a->lock=0;
-   if((boss||arena20)&&d<sight&&d>2&&flankMove20(f,i,dt))continue;
+   if((boss||arena20||below22()||(a->group&&d<19&&s.cool[1]>0))&&d<sight&&d>2&&flankMove20(f,i,dt))continue;
    float x=a->group?g.x:a->tx,y=a->group?g.y:a->ty;
    float p=s.clock*.44+i*3.1;
    if(d<53&&a->max>0){
@@ -358,6 +360,11 @@ static void combat(float dt,Goal g,float distance){
   float speed=(type==REBEL&&d<9?5.4:type==SPRINTER?5.12:type==DIVER?3.72:type==GUARD?1.76:2.52)*(.92+.055*s.level);
   float forward=d>reach?1:(type==GUNNER||type==SCOPE)&&d<7?-.6:0,strafe=(i%2?.29:-.29)*(d>4||type==GUNNER);
   if(arena20)speed*=1.23;
+  if(!boss&&d>5&&d<19&&type==SPRINTER){
+   float lead=cap(d*.065,0,.8);
+   strafe+=cap(((s.x-f->x)*paceY20-(s.y-f->y)*paceX20)*lead/(d*d),-.48,.48);
+  }
+  if(type==GUNNER&&d<reach&&d>6)strafe=.65*sn(s.clock*1.6+i);
   if(boss){
    float side=sn(s.clock*1.72+i)>0?1:-1;
    if(type==SCOPE||type==MORTAR){

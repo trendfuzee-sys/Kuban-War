@@ -1,6 +1,6 @@
 static void shadowPass(int width,int height){
  shadowReady=0;
- if(!opt[10]||!sunPanel||!page||!PET)return;
+ if(!opt[10]||!sunPanel||!page||!PET||below22())return;
  int n=opt[10]==1?512:opt[10]==2?1024:2048;
  bindPanel(36160,sunPanel);
  if(resolution16!=n){
@@ -41,12 +41,12 @@ static void shadowPass(int width,int height){
   if(amenity(i)==2)model(42,yardX(i),yardY(i),0,f>0?0:180);
   model(52,x-6*f,avenue(l.row,x-6*f)+6*f,0,-90*f);
  }
- skyline();road();scenery18();
+ skyline();road();if(s.chapter==10)port22();scenery18();
  for(int i=0;i<16;i++){
   Unit f=UTS[i];if(f.hp<=0||range(f.x,f.y)>span16*.8)continue;
   float k=sizeOfFoe(BTL.ai[i].role),scale[]={k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1};
   glPushMatrix();glTranslatef(f.x,f.y,altitude(f.x,f.y)+.02);glRotatef(f.face,0,0,1);
-  glMultMatrixf(scale);if(skin20(i))actor20(i);else model(foeModel16(i),0,0,0,0);glPopMatrix();
+  glMultMatrixf(scale);pose22(f,BTL.ai[i],i);if(skin20(i))actor20(i);else model(foeModel16(i),0,0,0,0);glPopMatrix();
  }
  casting=0;glPopMatrix();glMatrixMode(5889);glPopMatrix();glMatrixMode(5888);
  bindPanel(36160,0);glViewport(ox,oy,width,height);glEnable(3042);
