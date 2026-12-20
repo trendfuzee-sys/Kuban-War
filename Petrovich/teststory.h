@@ -16,7 +16,7 @@ static void storyTest(int route,int snaps){
    hitguards();Goal g=goal();s.x=g.x;s.y=g.y;for(int u=0;u<4;u++){update(.016);hitguards();}
    if(s.chapter==8&&!s.stage){press(route%2?'1':'2');continue;}
    if(receiver14()){for(int q=0;q<125&&s.progress[0]<frequency14();q++)press(39);press('E');assert(s.mag[3]);}
-   if(winch14()){for(int q=0;q<400&&winch14();q++){if(ab(needle14()-.5)<.14)press('E');else update(.016);}assert(!winch14());}
+   if(winch14()){for(int q=0;q<400&&winch14();q++){if(ab(needle14()-target19())<width19()*.68)press('E');else update(.016);}assert(!winch14());}
    shootSeals();if(puzzle()){
     int seq=puzzle()==1?213:puzzle()==2?132:321;
     press(48+seq/100);press(48+seq/10%10);press(48+seq%10);assert(s.pending==3);

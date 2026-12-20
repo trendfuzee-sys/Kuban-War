@@ -13,6 +13,6 @@ static void road(){
  Goal g=goal();
  if(!(s.chapter==6&&s.stage==1)&&!(s.chapter==4&&!s.stage)&&!(s.chapter==5&&s.stage==2)&&!(s.chapter>=10&&s.stage==2)){
   int id=s.chapter==4&&s.stage==1?5:s.chapter==4?33:s.chapter==10||s.chapter==11||s.stage==2?32:s.stage==1?33:5;
-  if(!(s.chapter==4&&s.stage==2))model(id,g.x,g.y,0,0);
+  if(!(s.chapter==4&&s.stage==2)&&!(s.chapter==9&&s.stage==1)&&!((s.chapter==6||s.chapter==9)&&s.stage==2)&&!(s.chapter==11&&!s.stage))model(id,g.x,g.y,0,0);
  }
 }

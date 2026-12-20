@@ -48,7 +48,7 @@ def geometry(k):
  if k in ['grass_medium_01','nettle_plant']:nodes=nodes[1:2]
  for i in nodes:visit(i,np.eye(4))
  return parts
-models=['70c869','ddfd0b','e86a62','786308','barrel_03','old_military_crate','concrete_road_barrier','old_tyre','trashbag','metal_trash_can','grass_medium_01','nettle_plant']
+models=['70c869','ddfd0b','e86a62','786308','barrel_03','old_military_crate','concrete_road_barrier','old_tyre','trashbag','metal_trash_can','grass_medium_01','nettle_plant','ammo_box','medical_box','portable_generator','propane_tank','vintage_radio_transceiver','vintage_suitcase']
 def image(ref):
  im=g['images'][g['textures'][ref['index']]['source']]
  if 'uri' in im:return Image.open(root/Path(im['uri']).name)
@@ -83,10 +83,10 @@ def build():
    base=image(p['baseColorTexture'])
    glass=m.get('alphaMode')=='BLEND' or m['name']=='Glasses'
    write(int(glass))
-   material(base,image(m['normalTexture']) if 'normalTexture' in m else None,image(p['metallicRoughnessTexture']) if 'metallicRoughnessTexture' in p else None,1024 if j<4 and not glass else 512,Image.open(root/(k+'_alpha.png')) if j>=10 else None)
+   material(base,image(m['normalTexture']) if 'normalTexture' in m else None,image(p['metallicRoughnessTexture']) if 'metallicRoughnessTexture' in p else None,1024 if j<4 and not glass else 512,Image.open(root/(k+'_alpha.png')) if j in (10,11) else None)
   xyz=np.vstack([q[:,:3]for i,q,t in parts]);a=xyz.min(0);b=xyz.max(0);center=(a+b)*.5;center[1]=a[1]
-  scale=([4.3,7.85,7.1,4.7][j]/max(b-a) if j<4 else [1,1.3,1.4,1,1,1,2.1,5.4][j-4])
-  write(len(parts))
+  scale=([4.3,7.85,7.1,4.7][j]/max(b-a) if j<4 else [1,1.3,1.4,1,1,1,2.1,5.4,1.35,1.25,1.25,1,1.35,1][j-4])
+  assert len(parts)<=16 and len(mats)<=8;write(len(parts))
   for i,q,t in sorted(parts,key=lambda p:p[0]):
    q[:,:3]=(q[:,:3]-center)*scale
    if j<3:q=q[:,[2,0,1,5,3,4,6,7]]

@@ -86,8 +86,10 @@ static void combatHUD(){
  for(int i=0;i<16;i++)if(UTS[i].hp>0){
   Unit f=UTS[i];Tactics a=BTL.ai[i];
   float x=f.x-s.x,y=f.y-s.y,d=dist(x,y);
-  if(a.role==CAPTAIN){
-   grad(434,24,388,55,INK,171,0,1);title(539,34,18,PAPER,L"БОЦМАН ЭСТОНА");
+  if(chief19(a.role)&&d<48){
+   grad(434,24,388,55,INK,171,0,1);title(448,34,18,PAPER,foeName(a.role));
+   if(a.lock>0)body(602,36,14,AMBER,warning19(a.role));
+   else title(737,35,15,AMBER,BTL.panic?L"II ФАЗА":L"I ФАЗА");
    rect(443,64,370,5,INK,238);rect(443,64,370*f.hp/a.max,5,0xc283eb,255);
   }
   if(a.lock>0){
@@ -143,6 +145,14 @@ static void hud(){
   halo(1240,653,497,112,INK,228);rect(1050,627,1,41,PALE,125);combatHUD();title(1080,607,15,PALE,gunName(BTL.gun));title(1217,607,13,AMBER,L"F");
   figure(1077,627,37,s.ammo<4?AMBER:PAPER,s.ammo);rect(1141,635,1,26,PALE,172);figure(1155,636,23,PALE,s.spare);
   float cell=156.f/capacity(BTL.gun);for(int j=0;j<capacity(BTL.gun);j++)rect(1080+cell*j,676,cell-1,3,j<s.ammo?PAPER:INK,225);
+  if(s.pickup19>0){title(536,484,16,AMBER,L"ПОДОБРАНО");body(654,483,18,PAPER,gunName(BTL.gun));}
+  if(s.bonus19>0)title(530,432,17,GREEN,L"ТОЧНАЯ ПЕРЕЗАРЯДКА");
+  if(s.reload>0&&!s.reloadTried19){
+   float r=reloadMark19(),w=tolerance19();
+   rect(525,413,230,9,INK,220);rect(525+230*(r-w),413,460*w,9,GREEN,255);
+   rect(523+230*cap(1-s.reload/reloadTime(),0,1),408,4,19,PAPER,255);
+   title(562,432,15,PAPER,L"R   В ЗЕЛЁНОЙ ЗОНЕ");
+  }
   if(s.reload>0){rect(1080,676,153*cap(1-s.reload/reloadTime(),0,1),3,AMBER,255);title(1080,573,15,PAPER,L"Перезарядка");}
   else if(s.ammo<4)title(1080,573,15,AMBER,L"R   Перезарядить");
   if(opt[9]){if(BTL.gun==BUCK)ring(640,360,ads?21:40,1,1,PAPER,145);ring(640,360,2,2,1,PAPER,255);if(s.hit>0)ring(640,360,10,2,1,RED,255);}

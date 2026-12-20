@@ -1,4 +1,5 @@
 #include "cases14.h"
+#include "chiefs19.h"
 static int blockFire;
 static int darkCabin();
 static int unlocked(int gun){
@@ -11,11 +12,11 @@ static void awardGun(int gun);
 static float kick,sideKick,heat,shove;
 static const W *gunName(int i){return i==0?L"Пистолет":i==1?L"Автомат":L"Дробовик";}
 static const W *foeName(int r){
- switch(r){case REBEL:return L"Казак-бунтарь";case SPRINTER:return L"Гончий";case GUNNER:return L"Стрелок";case GUARD:return L"Броневик";
+ switch(r){case HOUND:return L"Борз";case SCOPE:return L"Линза";case MORTAR:return L"Кочегар";case BELL:return L"Регент";case REBEL:return L"Казак-бунтарь";case SPRINTER:return L"Гончий";case GUNNER:return L"Стрелок";case GUARD:return L"Броневик";
  case DIVER:return L"Подрывник";case CALLER:return L"Звонарь";case CAPTAIN:return L"Боцман Эстона";}
  return s.chapter>=9?L"Утопленник":L"Налётчик";
 }
-static float sizeOfFoe(int r){return r==CAPTAIN?1.56:r==GUARD?1.17:r==SPRINTER?.92:1;}
+static float sizeOfFoe(int r){return r==CAPTAIN?1.56:chief19(r)?(r==SCOPE?1.08:1.27):r==GUARD?1.17:r==SPRINTER?.92:1;}
 static int capacity(int g){return (g==0?12:g==1?30:6)+(BTL.up[1]?g==0?6:g==1?12:2:0);}
 static float reloadTime(){return (BTL.gun==0?1.03:BTL.gun==1?1.55:1.75)*(BTL.up[1]>=2?.62:1);}
 static void arm(){
@@ -32,7 +33,7 @@ static void nextFight(){
 static void selectGun(int g){
  if(!unlocked(g))return;
  BTL.clip[BTL.gun]=s.ammo;BTL.box[BTL.gun]=s.spare;
- BTL.gun=g;s.pistol=!g;s.ammo=BTL.clip[g];s.spare=BTL.box[g];s.reload=0;change=.35;sound(2);
+ s.pickup19=0;BTL.gun=g;s.pistol=!g;s.ammo=BTL.clip[g];s.spare=BTL.box[g];s.reload=0;change=.35;sound(2);
 }
 static void restore14(){
  if(BTL.gun<0||BTL.gun>2){arm();return;}
@@ -45,7 +46,7 @@ static void cycleWeapon(){
 }
 static void awardGun(int gun){
  if(!unlocked(gun))return;
- selectGun(gun);BTL.burst=0;
+ selectGun(gun);BTL.burst=0;s.pickup19=1.28;change=0;
  say(gun==BUCK?L"Петрович. Дедов дробовик! Хорошо, хоть его не утащили.   F   Смена оружия":L"Нина. Держи автомат из ящика охраны. Береги патроны!");
 }
 static void workshop(){
@@ -62,12 +63,12 @@ static void strike(int i,float amount,int close){
  Unit *u=UTS+i;Tactics *a=BTL.ai+i;
  if(u->hp<=0)return;
  s.hit=.14;u->hp-=amount;
- if((close||BTL.gun==BUCK)&&a->role!=CAPTAIN){
+ if((close||BTL.gun==BUCK)&&!chief19(a->role)){
   float d=range(u->x,u->y)+.01;
   float k=close?.46:.048,x=u->x+(u->x-s.x)*k/d,y=u->y+(u->y-s.y)*k/d;
   if(!solid(x,y)){u->x=x;u->y=y;}
  }
- if(u->hp>0){if(close||amount>=45){u->stun=a->role==CAPTAIN?.09:.27;if(a->role!=CAPTAIN)a->lock=0;}return;}
+ if(u->hp>0){if(close||amount>=45){u->stun=chief19(a->role)?.09:.27;if(!chief19(a->role))a->lock=0;}return;}
  a->lock=0;s.kills++;BTL.parts++;BTL.chain=BTL.combo>0?BTL.chain+1:1;BTL.combo=4.5;
  if(BTL.record<BTL.chain)BTL.record=BTL.chain;
  if(close||range(u->x,u->y)<5){
@@ -76,6 +77,7 @@ static void strike(int i,float amount,int close){
  }else if(!(s.kills%3))supplies(BTL.gun==BUCK?1:3);
  if(s.chapter>=5&&!(s.kills%8)&&BTL.grenades<4)BTL.grenades++;
  if(BTL.chain%3==0){s.hp=cap(s.hp+6,0,130);s.energy=100;s.cool[2]=0;}
+ if(chief19(a->role)){BTL.parts+=3;supplies(6);s.focus18=2.2;}
  if(a->role==CAPTAIN)say(L"Боцман лёг. Нина, гони автобус через кордон!");
  else if(BTL.parts==4&&!(BTL.up[0]+BTL.up[1]+BTL.up[2]))say(L"Есть четыре детали. Удерживай I и нажми 1, 2 или 3 для улучшения.");
 }
@@ -125,7 +127,12 @@ static void shoot(){
  s.pitch=cap(s.pitch+rise,-1.23,1.23);s.yaw+=sway;
  kick+=rise*.8;sideKick+=sway*.85;heat=cap(heat+(g==1?.87:1.35),0,5);sound(g==BUCK?1:0);
 }
+static float reloadMark19(){return BTL.gun==BUCK?.61:BTL.gun==RIFLE?.53:.46;}
+static float tolerance19(){return .115-.012*s.level;}
 static void weapons(float dt){
+ s.pickup19=cap(s.pickup19-dt,0,1.28);
+ s.bonus19=cap(s.bonus19-dt,0,2);
+ if(key[1]||ads||tap['Q']||tap['R']||tap['G'])s.pickup19=0;
  brassStep(dt);
  float amount=cap(dt*10,0,1);
  s.pitch=cap(s.pitch-kick*amount,-1.23,1.23);s.yaw-=sideKick*amount;
@@ -155,8 +162,15 @@ static void weapons(float dt){
   }sound(7);grenade18(BTL.bx,BTL.by);
  }
  int size=capacity(BTL.gun);
- if(s.reload>0){s.reload-=dt;if(s.reload<=0){int n=size-s.ammo;if(n>s.spare)n=s.spare;s.ammo+=n;s.spare-=n;}}
- else if((tap['R']||(!s.ammo&&key[1]&&!blockFire))&&s.ammo<size&&s.spare){s.reload=reloadTime();sound(2);}
+ if(s.reload>0){
+  if(tap['R']&&!s.reloadTried19){
+   s.reloadTried19=1;
+   if(ab(1-s.reload/reloadTime()-reloadMark19())<=tolerance19()){
+    s.reload=0;s.focus18=.9;s.bonus19=.85;sound(4);
+   }else sound(17);
+  }
+  s.reload-=dt;if(s.reload<=0){int n=size-s.ammo;if(n>s.spare)n=s.spare;s.ammo+=n;s.spare-=n;}}
+ else if((tap['R']||(!s.ammo&&key[1]&&!blockFire))&&s.ammo<size&&s.spare){s.reloadTried19=0;s.reload=reloadTime();sound(2);}
  else if(!blockFire&&key[1]&&s.ammo&&s.cd<=0&&change<.12&&BTL.punch<=0)shoot();
 }
 static int threats(){
@@ -169,7 +183,7 @@ static int segmentFree(float x,float y,float u,float v){
  return 1;
 }
 static float vitality(int role){
- float hp=role==GUARD?209:role==CAPTAIN?1010:role==SPRINTER?74:role==GUNNER?105:role==CALLER?172:role==DIVER?82:role==REBEL?138:101;
+ float hp=role==HOUND?340:role==SCOPE?430:role==MORTAR?650:role==BELL?730:role==GUARD?209:role==CAPTAIN?1010:role==SPRINTER?74:role==GUNNER?105:role==CALLER?172:role==DIVER?82:role==REBEL?138:101;
  return hp*(.88+.135*s.level);
 }
 static int post(int i,float x,float y,int role,int group,int reserve){
@@ -214,12 +228,12 @@ static void patrols(Goal g){
 typedef struct{int count,lead;const W *warning;} Assault;
 static Assault assault(){
  static const Assault waves[8][3]={
-  {{0,0,L""},{3,RAIDER,L"Мастерскую грабят. Отбей аккумулятор!"},{3,SPRINTER,L"Они у машины! Прикрой Данила."}},
+  {{0,0,L""},{3,HOUND,L"Данил. Борз у мастерской. Шагни вбок, когда он пригнётся!"},{3,SPRINTER,L"Они у машины! Прикрой Данила."}},
   {{4,GUNNER,L"Стрелок у клуба. Уходи с линии огня!"},{4,GUARD,L"Броневик у ворот. Целься в голову!"},{3,SPRINTER,L"Нина под огнём. Расчисти выезд."}},
-  {{4,REBEL,L"Отступники пошли против Данила. Студенты в осаде!"},{4,GUARD,L"Перекрыли дорогу. Пробейся к тягачу."},{4,GUNNER,L"Сними стрелка у узла связи."}},
-  {{3,SPRINTER,L"Перехвати груз у налётчиков."},{4,GUNNER,L"С приёмки бьют по мосту!"},{5,GUARD,L"Зачисти насосную. Жми G по группе!"}},
+  {{4,REBEL,L"Отступники пошли против Данила. Студенты в осаде!"},{4,GUARD,L"Перекрыли дорогу. Пробейся к тягачу."},{4,SCOPE,L"Линза. Вижу тебя, механик. А вот ты меня видишь?"}},
+  {{3,SPRINTER,L"Перехвати груз у налётчиков."},{4,GUNNER,L"С приёмки бьют по мосту!"},{5,MORTAR,L"Нина. Кочегар пристрелял насосную. Беги из круга!"}},
   {{4,SPRINTER,L"Отбей пост у мародёров."},{5,GUARD,L"Впереди тяжёлая охрана."},{4,GUNNER,L"Открой дорогу к передатчику."}},
-  {{4,DIVER,L"Подрывники! Держись за пределами круга."},{5,CALLER,L"Звонарь поднимает мёртвых. Убей его первым!"},{5,DIVER,L"Не дай им подобраться к рации."}},
+  {{4,DIVER,L"Подрывники! Держись за пределами круга."},{5,BELL,L"Богдан. Регент приманивает их звоном. Бей издалека!"},{5,DIVER,L"Не дай им подобраться к рации."}},
   {{5,CALLER,L"Пристань захвачена. Останови звонаря."},{4,DIVER,L"Держи маяк. Уходи из зоны взрыва!"},{4,SPRINTER,L"Последний рывок до автобуса!"}},
   {{5,CALLER,L"Узел захвачен. Пробейся к диспетчеру."},{5,GUARD,L"У лебёдки тяжёлая охрана."},{4,CAPTAIN,L"Боцман Эстона у автобуса. Уходи из круга!"}}
  };
@@ -263,6 +277,7 @@ static void wound(float amount){
  if(BTL.invul>0||s.cool[2]>1.09)return;
  s.hp-=amount*(.82+.33*s.level)*(1-.09*BTL.up[2]);BTL.invul=.21;shove=1;s.hurt=.31;sound(3);
 }
+#include "attacks19.h"
 static void combat(float dt,Goal g,float distance){
  s.focus18=cap(s.focus18-dt,0,2.2);BTL.combo-=dt;BTL.invul-=dt;
  director(g,distance,dt);route18(g,distance,dt);
@@ -270,10 +285,11 @@ static void combat(float dt,Goal g,float distance){
  for(int i=0;i<16;i++){
   Unit *f=UTS+i;Tactics *a=BTL.ai+i;
   if(f->hp<=0)continue;
-  int type=a->role,boss=type==CAPTAIN;
+  int type=a->role,boss=chief19(type);
   float d=range(f->x,f->y);
 
   f->stun-=dt;if(f->stun>0)continue;
+  if(rushing19(f,a,dt))continue;
   float sight=s.cool[1]>0?48:torch?39:darkCabin()?6:key[17]?10:a->group?35:27;
   if(d>sight||!clearLine(f->x,f->y)){
    a->lock=0;
@@ -297,14 +313,14 @@ static void combat(float dt,Goal g,float distance){
   a->blind=0;f->face=angle(s.x-f->x,s.y-f->y)*57.29578f;
   if(type==REBEL&&f->wait<=0&&d>3){
    int rival=-1;float best=3.8;
-   for(int j=0;j<16;j++)if(j!=i&&UTS[j].hp>0&&BTL.ai[j].role!=REBEL&&BTL.ai[j].role!=CAPTAIN){
+   for(int j=0;j<16;j++)if(j!=i&&UTS[j].hp>0&&BTL.ai[j].role!=REBEL&&!chief19(BTL.ai[j].role)){
     float r=dist(f->x-UTS[j].x,f->y-UTS[j].y);
     if(r<best&&segmentFree(f->x,f->y,UTS[j].x,UTS[j].y)){rival=j;best=r;}
    }
    if(rival>=0){UTS[rival].hp-=24;UTS[rival].stun=.25;f->face=angle(UTS[rival].x-f->x,UTS[rival].y-f->y)*57.29578;f->wait=1.6;sound(3);continue;}
   }
   if(boss&&!BTL.panic&&f->hp<a->max*.5){
-   BTL.panic=1;pack(3,f->x,f->y,1,DIVER);say(L"Боцман зовёт утопленников. Не стой на месте!");
+   phase19(f,type);
   }
   if(a->lock>0){
    a->lock-=dt;if(a->lock>0)continue;
@@ -312,21 +328,21 @@ static void combat(float dt,Goal g,float distance){
    if(type==CALLER){
     if(threats()<7)pack(2,f->x,f->y,a->group,SPRINTER);
    }else if(type==GUNNER){if(miss<1.38)wound(19);}
-   else if(boss){if(miss<3.7)wound(32);sound(7);}
+   else if(boss){impact19(f,a,miss);continue;}
    else if(type==DIVER){if(d<4.2)wound(26);f->hp=0;sound(7);}
    else if(d<2.1)wound(type==GUARD?29:type==REBEL?22:14);
-   f->wait=type==CALLER?6.5:type==GUNNER?1.38:boss?(BTL.panic?.75:1.55):1.24;
+   f->wait=type==CALLER?6.5:type==GUNNER?1.38:1.24;
    continue;
   }
   f->wait-=dt;
-  float reach=type==GUNNER?22:type==CALLER?17:boss?19:type==DIVER?3.5:1.57;
+  float reach=type==GUNNER?22:type==CALLER?17:type==HOUND?12:type==SCOPE?32:type==BELL?10:boss?19:type==DIVER?3.5:1.57;
   if(d<=reach&&f->wait<=0){
-   a->tx=type==DIVER?f->x:s.x;a->ty=type==DIVER?f->y:s.y;
-   a->lock=type==CALLER?1.55:type==GUNNER?.86:boss?1.16:type==DIVER?.91:type==GUARD?.57:.28;
+   a->tx=(type==DIVER||type==BELL)?f->x:s.x;a->ty=(type==DIVER||type==BELL)?f->y:s.y;
+   a->lock=type==CALLER?1.55:type==GUNNER?.86:boss?windup19(type):type==DIVER?.91:type==GUARD?.57:.28;
    continue;
   }
   float speed=(type==REBEL&&d<9?5.4:type==SPRINTER?5.12:type==DIVER?3.72:type==GUARD?1.76:2.52)*(.92+.055*s.level);
-  float forward=d>reach?1:type==GUNNER&&d<7?-.6:0,strafe=(i%2?.29:-.29)*(d>4||type==GUNNER);
+  float forward=d>reach?1:(type==GUNNER||type==SCOPE)&&d<7?-.6:0,strafe=(i%2?.29:-.29)*(d>4||type==GUNNER);
   float dx=(s.x-f->x)/(d+.01),dy=(s.y-f->y)/(d+.01);
   float vx=dx*forward-dy*strafe,vy=dy*forward+dx*strafe;
   for(int j=0;j<16;j++)if(i!=j&&UTS[j].hp>0){

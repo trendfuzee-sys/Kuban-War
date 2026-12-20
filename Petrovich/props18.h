@@ -12,7 +12,7 @@ static void asset18(int id){
   Mesh18 mesh=a->mesh[j];Mat18 mat=a->mat[mesh.mat];
   if(casting&&mat.glass)continue;
   if(!casting){
-   if(sunPanel&&opt[10]){bind18(2,mat.map+1);set4(uAsset18,1,mat.glass,id>=10,id<3);}
+   if(sunPanel&&opt[10]){bind18(2,mat.map+1);set4(uAsset18,1,mat.glass,id==10||id==11,id<3);}
    glBindTexture(TEX,mat.map);glNormalPointer(5126,32,mesh.v+12);glTexCoordPointer(2,5126,32,mesh.v+24);
    if(mat.glass)glDepthMask(0);
   }

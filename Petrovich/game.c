@@ -68,8 +68,8 @@ static B key[256],tap[256];
 typedef struct {int tag,mode,leader,done,wave;float start,x,y,timer,hold,tx,ty,fuse;} Road18;
 typedef struct{float x,y,hp,wait,walk,stun,face;} Unit;
 typedef struct{
- float x,y,z,yaw,pitch,vz,hp,mana,energy,cool[3],reload,cd,hurt,hit,hold,progress[3],clock,waveAt,flash;
- int chapter,stage,ammo,kills,kits,raised,found,posts,mag[6],fort,essence,wave,pending,level,aspect,reinforced;
+ float x,y,z,yaw,pitch,vz,hp,pickup19,energy,cool[3],reload,cd,hurt,hit,hold,progress[3],clock,bonus19,flash;
+ int chapter,stage,ammo,kills,kits,reloadTried19,found,posts,mag[6],fort,essence,wave,pending,level,aspect,reinforced;
  Unit u[36];int pistol,spare,oldtown;float fall[36];int route,scene;float nx,ny,warm; B used[100];Battle fight;Road18 road;float focus18;
 } State;
 static State s,empty;static int mReset;
@@ -159,7 +159,8 @@ static void draw(int w,int h){
  int vw=w,vh=h;if(w*9>h*16)vw=h*16/9;else vh=w*9/16;
  ox=(w-vw)/2;oy=(h-vh)/2;glViewport(ox,oy,vw,vh);
  if(mReset){clearBrass();for(int i=0;i<100;i++)hinge14[i]=s.used[i]&1;resetView();kick=sideKick=heat=shove=0;}
- syncUI();play(!opt[5]?-1:page==0?8:s.chapter+5);world(vw,vh);
+ syncUI();play(!opt[5]?-1:page==0?8:s.chapter+5);
+ if(film19()){float x=s.x,y=s.y,z=s.z,a=s.yaw,b=s.pitch,t=s.clock;shot19();world(vw,vh);s.x=x;s.y=y;s.z=z;s.yaw=a;s.pitch=b;s.clock=t;}else world(vw,vh);
  if(opt[3]!=4)rect(0,0,1280,720,opt[3]>4?0xfff4dd:0,ab(opt[3]-4)*15);
  panelPass(vw,vh);
 }

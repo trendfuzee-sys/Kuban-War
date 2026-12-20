@@ -13,14 +13,17 @@ static void fighter(int i,int id){
  glPushMatrix();glTranslatef(f.x,f.y,.02+altitude(f.x,f.y));glRotatef(f.face,0,0,1);glMultMatrixf(scale);
  if(a.lock>0)glRotatef(-9*sn(a.lock*4),0,1,0);
  model(id,0,0,0,0);
- int kit=a.role==CAPTAIN?73:a.role==GUNNER?70:a.role==CALLER?71:a.role==DIVER?72:a.role==GUARD?69:0;
+ int kit=a.role==HOUND?69:a.role==SCOPE?70:a.role==MORTAR?72:a.role==BELL?71:a.role==CAPTAIN?73:a.role==GUNNER?70:a.role==CALLER?71:a.role==DIVER?72:a.role==GUARD?69:0;
  if(kit)model(kit,0,0,0,0);
  glPopMatrix();
  glDepthMask(0);
  if(a.lock>0){
-  if(a.role==CAPTAIN||a.role==GUNNER||a.role==DIVER){
+  if(chief19(a.role)||a.role==GUNNER||a.role==DIVER){
    U tint=a.role==CAPTAIN?0xc478ff:0xff4821;
-   warningRing(a.tx,a.ty,a.role==CAPTAIN?3.7:a.role==DIVER?4.2:1.38,tint);
+   warningRing(a.tx,a.ty,radius19(a.role),tint);
+   float w=flank19(a.role);
+   if(w){warningRing(a.tx-w,a.ty,2.45,tint);warningRing(a.tx+w,a.ty,2.45,tint);}
+   if(chief19(a.role))warningRing(a.tx,a.ty,.13+radius19(a.role)*a.lock/windup19(a.role),0xffbd66);
    glBegin(1);color(tint,242);glVertex3f(f.x,f.y,k*1.39);glVertex3f(a.tx,a.ty,.16);glEnd();
   }
   glEnable(TEX);glBindTexture(TEX,5);glBlendFunc(770,1);glBegin(7);

@@ -100,7 +100,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.8");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.9");
   body(675,670,13,PALE,L"УАЗ, ЛАЗ, КамАЗ, ГАЗ   /   Yo.Ri, Alt, Brout, LeroyCake   /   CC BY 4.0");
   body(675,687,13,PALE,L"FPS pistol animations  ·  Cransh, bumstrum, raimeiyonke  ·  CC BY 4.0");
  }else{
@@ -121,6 +121,7 @@ static void home(){
  if(notice>0)body(75,611,18,AMBER,caption(info));
  body(75,657,16,PALE,L"W / S    Выбор       ENTER    Принять       ESC    Назад");
 }
+#include "film19.h"
 static void dialogue(){
  int id=s.scene-1;
  grad(0,0,1280,270,INK,219,0,1);
@@ -165,6 +166,10 @@ static void ending(){
  if(seals()&&d<24&&!locked()&&gameTime>=until)p=L"Расстреляйте фиолетовые печати";
  if(seals())for(int i=0;i<3;i++)if(!(BTL.final&(1<<i)))mark(runeX(i),runeY(i),2.6,0xe29cff,L"",lensNow());
  if(!locked()&&!seals()&&d<=3.1&&puzzle())for(int i=0;i<3;i++)rect(419+150*i,448,145,5,i<s.pending?GREEN:INK,255);
+ if(!locked()&&!seals()&&d<=3.1&&puzzle()&&s.pending==3){
+  rect(419,413,450,21,INK,225);rect(419+450*(mark19()-band19()),413,900*band19(),21,GREEN,255);
+  rect(417+450*pulse19(),408,4,31,PAPER,255);
+ }
  if(p){
   plate(418,456,450,44,0x172327,215);title(445,469,18,PAPER,p);
   float limit=beaconNow?20:s.chapter==4&&s.stage==2?4:s.stage==1?2:.65f;
@@ -235,7 +240,7 @@ static void interface(){
  if(sub==1){settings();if(notice>0&&info==3)body(670,663,15,AMBER,caption(3));}
  else if(sub==2)controls();
  else if(sub==3)modal();
- else if(page==5)dialogue();
+ else if(page==5){if(film19())interlude19();else dialogue();}
  else if(page==6)ending();
  else if(page==1){if(key[9])atlas();else if(key['I'])inventory();else if(!hideHUD){opacity=.4+.15*opt[12];hud();opacity=1;}}
  else home();

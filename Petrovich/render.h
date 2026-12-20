@@ -196,7 +196,7 @@ static void spray(float yaw){
 #include "fx12.h"
 static int foeModel16(int i){
  int r=BTL.ai[i].role;
- return r==REBEL?54:s.chapter>=9||r==CALLER||r==CAPTAIN?57:r==GUARD||r==GUNNER?55:56;
+ return r==HOUND?54:r==SCOPE?55:r==MORTAR?56:r==BELL?57:r==REBEL?54:s.chapter>=9||r==CALLER||r==CAPTAIN?57:r==GUARD||r==GUNNER?55:56;
 }
 static void characters(void){
  impactFX();for(int i=0;i<16;i++){
@@ -265,6 +265,12 @@ static void world(int width,int height){
   float handle=opt[18]*.25f,look=sn(3.141593*m.inspect),reach=sn(3.141593*m.reach),damp=(1-m.aim)*handle;
   glTranslatef(-.055*m.wall,damp*(.012*m.twist-m.cy*.32),-.027*m.rush-.04*m.wall-.08*reach*handle-.36*m.cz*damp);
   glRotatef(look*26*damp+4*m.lean*damp,1,0,0);glRotatef((look*31+12*m.wall)*damp,0,0,1);
+  if(s.pickup19>0){
+   float t=1-s.pickup19/1.28,rise=1-ease(t*2.35),turn=sn(3.141593*ease(t)),rack=sn(3.141593*cap((t-.53)*4.5,0,1));
+   glTranslatef(.14*rise-.064*rack,.083*turn,-.44*rise+.075*turn+.025*rack);
+   glRotatef(28*rise-6*turn,0,1,0);glRotatef((BTL.gun==BUCK?23:-17)*turn,1,0,0);
+   glRotatef(-13*turn,0,0,1);
+  }
   float sway=cap(heat/5,0,1);
   glTranslatef(-.44*kick-.012*sway,-.14*sideKick,-.031*shove);
   glRotatef(96*sideKick+1.5*sn(s.clock*6)*sway,1,0,0);
@@ -296,7 +302,7 @@ static void world(int width,int height){
  if(bolt>0)rect(0,0,1280,720,0xbce9ff,bolt*110);
  }else{rect(0,0,1280,720,0x061526,72);halo(910,362,360,245,0x7cc9eb,41+12*sn(gameTime));}
  finishImage(width,height);temporal(width,height);
- if(night)rect(0,0,1280,720,0x0b1626,92);
+ if(night)rect(0,0,1280,720,0x0b1626,film19()?22:92);
  if(mist)rect(0,0,1280,720,0x102e3b,46);
  if(page==1&&BTL.burst>0){
   float x=s.pistol?flashX17:ads?640:750,y=s.pistol?flashY17:ads?385:443;

@@ -33,7 +33,9 @@ static void locomotion(float dt){
   int evade=s.road.fuse>0&&s.road.fuse<.26&&range(s.road.tx,s.road.ty)<5;
   for(int j=0;j<16;j++){
    Tactics t=BTL.ai[j];
-   if(UTS[j].hp>0&&t.role!=CALLER&&t.lock>0&&t.lock<.23&&range(t.tx,t.ty)<(t.role==CAPTAIN?3.7:t.role==DIVER?4.2:1.55))evade=1;
+   float w=flank19(t.role);
+   if(UTS[j].hp>0&&t.role!=CALLER&&t.lock>0&&t.lock<.23&&(range(t.tx,t.ty)<(chief19(t.role)?radius19(t.role):t.role==DIVER?4.2:1.55)||
+      (w&&(range(t.tx-w,t.ty)<2.45||range(t.tx+w,t.ty)<2.45))))evade=1;
   }
   if(evade){s.focus18=2.2;BTL.invul=.37;s.energy=cap(s.energy+18,0,100);s.cool[0]=0;heat=0;}
 

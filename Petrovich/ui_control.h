@@ -101,6 +101,7 @@ static int uiInput(float dt){
  if(sub==2){if(enter)panel(0,0);return 1;}
  if(sub==3){if(enter){int cmd=confirm,yes=sel;panel(0,0);if(yes)execute(cmd);}return 1;}
  if(page==5){
+  if(tap[32]&&s.scene<=14&&!(s.scene%2)&&age<10.5){age=10.5;return 1;}
   feedback=0;
   if(choices()&&enter){tap['1'+sel]=1;converse();tap['1'+sel]=0;}
   else if(click){tap[13]=1;converse();tap[13]=0;}else converse();

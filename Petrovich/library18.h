@@ -1,7 +1,7 @@
 typedef struct {U map,glass;} Mat18;
 typedef struct {U mat,n;B *v,*idx;} Mesh18;
-typedef struct {Mat18 mat[8];Mesh18 mesh[12];int count;} Model18;
-static Model18 lib18[12];
+typedef struct {Mat18 mat[8];Mesh18 mesh[16];int count;} Model18;
+static Model18 lib18[18];
 static int nextMap18=150;
 static B *maps18(B *p){
  int n=*(U*)p;p+=4;
@@ -13,7 +13,7 @@ static B *maps18(B *p){
 }
 static void init18(B *p){
  for(int i=0;i<4;i++)p=maps18(p);
- for(int i=0;i<12;i++){
+ for(int i=0;i<18;i++){
   Model18 *a=lib18+i;int count=*(U*)p;p+=4;
   for(int j=0;j<count;j++){
    a->mat[j]=(Mat18){nextMap18,*(U*)p};p=maps18(p+4);

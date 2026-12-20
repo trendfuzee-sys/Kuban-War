@@ -1,5 +1,5 @@
 // Appended after the 1.1 state to allow in-place migration of existing saves.
-enum {RAIDER,SPRINTER,GUNNER,GUARD,DIVER,CALLER,CAPTAIN,REBEL};
+enum {RAIDER,SPRINTER,GUNNER,GUARD,DIVER,CALLER,CAPTAIN,REBEL,HOUND,SCOPE,MORTAR,BELL};
 enum {SIDEARM,RIFLE,BUCK};
 typedef struct {
  int role,group;

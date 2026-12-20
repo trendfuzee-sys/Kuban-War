@@ -84,7 +84,7 @@ static void survival(float dt){
   if(s.hold>=20){s.route|=2;stopover(2);}
   return;
  }
- if(d>3.1||!key['E']){s.hold=0;return;}
+ if(d>3.1||(!key['E']&&s.hold<5)){s.hold=0;return;}
  s.hold+=dt;
  if(s.hold<(s.chapter==4&&s.stage==2?4.f:s.stage==1?2.f:.65f))return;
  s.hold=0;
