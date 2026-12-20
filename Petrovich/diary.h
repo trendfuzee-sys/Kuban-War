@@ -1,4 +1,5 @@
 static void road(){
+ if(arena20)return;
  step11=gameTime*1.6f;
  Vehicle car=transport16();
  if(car.mesh)model(car.mesh,car.x,car.y,0,car.heading);

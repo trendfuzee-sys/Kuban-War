@@ -141,7 +141,6 @@ static void screenTex(int id,float top,float bottom,int alpha){
  glEnd();glDisable(TEX);
 }
 static float phase06(float a){return a-(int)a;}
-static const float fires[5][3]={{9.08,6.20,1.04},{13.58,-6.13,.91},{39.4,6.1,.91},{60.13,-6.23,1.04},{87.42,6.23,.91}};
 static void smoke(float ya,float x,float y,float z,float time,float factor){
  float a=sn(ya),b=-cs(ya);
  glBindTexture(TEX,3);glBegin(7);
@@ -193,6 +192,7 @@ static void spray(float yaw){
  }
  glEnd();glDepthMask(1);
 }
+#include "actors20.h"
 #include "fx12.h"
 static int foeModel16(int i){
  int r=BTL.ai[i].role;
@@ -207,7 +207,7 @@ static void characters(void){
    if(s.fall[i]<=0)continue;
    float t=cap(s.fall[i]*1.7,0,1);
    glPushMatrix();glTranslatef(f.x,f.y,altitude(f.x,f.y)+.02+.24*t*t);glRotatef(f.face,0,0,1);glRotatef(-88*t*t,0,1,0);
-   model(index,0,0,0,0);glPopMatrix();
+   if(skin20(i))actor20(i);else model(index,0,0,0,0);glPopMatrix();
    glEnable(TEX);glBindTexture(TEX,8);color(index==10?0x440d0a:0x154241,209);glBegin(7);
    float q=cap(s.fall[i]*.32,0,.84);tile(f.x-cs(f.face*.017453)*1.12,f.y-sn(f.face*.017453)*1.12,.032,q,q*.74);glEnd();glDisable(TEX);
    continue;
@@ -233,7 +233,7 @@ static void world(int width,int height){
  glEnable(DEP);glEnable(FOG);
  float fog[]={mist?.41f:night?.14f:.76f,mist?.55f:night?.19f:.73f,mist?.63f:night?.26f:.68f,1};
  glFogfv(2918,fog);glFogi(2917,2048);glFogf(2914,mist?.043:night?.026:URBAN?.012:.008);
- glMatrixMode(5889);glLoadIdentity();double w=.025*640/lens,t=w*.5625;glFrustum(-w,w,-t,t,.025,450);
+ glMatrixMode(5889);glLoadIdentity();double w=.12*640/lens,t=w*.5625;glFrustum(-w,w,-t,t,.12,450);
  glMatrixMode(5888);glLoadIdentity();glRotatef(-90,1,0,0);glRotatef(90,0,0,1);glPushMatrix();
  glRotatef(page==1?m.roll:0,1,0,0);glRotatef(pi*57.29578,0,1,0);glRotatef(-ya*57.29578,0,0,1);float shift=page==1?m.cy:0;
  sky13(night,mist);terrainView=page&&PET;if(terrainView)plan();glEnable(DEP);glEnable(FOG);
@@ -261,7 +261,9 @@ static void world(int width,int height){
  fireFX(ya);terrainView=0;glPopMatrix();glDisable(FOG);
  ambient17(width,height,lens,ya,pi);
  if(page==1&&(!PET||ARMED)){
-  glClear(256);glPushMatrix();
+  glClear(256);glMatrixMode(5889);glPushMatrix();glLoadIdentity();
+  double gun=.025*640/lens;glFrustum(-gun,gun,-gun*.5625,gun*.5625,.025,8);
+  glMatrixMode(5888);glPushMatrix();
   float handle=opt[18]*.25f,look=sn(3.141593*m.inspect),reach=sn(3.141593*m.reach),damp=(1-m.aim)*handle;
   glTranslatef(-.055*m.wall,damp*(.012*m.twist-m.cy*.32),-.027*m.rush-.04*m.wall-.08*reach*handle-.36*m.cz*damp);
   glRotatef(look*26*damp+4*m.lean*damp,1,0,0);glRotatef((look*31+12*m.wall)*damp,0,0,1);
@@ -294,7 +296,7 @@ static void world(int width,int height){
   }else if(s.pistol){
    drawHands17(phase,lens);
   }else model(9,(.28f-.01*m.aim)-cap(s.cd,0,.125)*.32f,-.16*(1-m.aim),(-.26+.0564*m.aim)+.005*sn(bob)*m.pace*damp-.26*dip,-dip*25);
-  glPopMatrix();
+  glPopMatrix();glMatrixMode(5889);glPopMatrix();glMatrixMode(5888);
  }
  flat();screenTex(6,0,720,126);
  if(page){rect(0,0,1280,720,0x0b2333,26*(1-m.exposure)+rain*24);

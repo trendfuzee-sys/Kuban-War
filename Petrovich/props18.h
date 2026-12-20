@@ -1,3 +1,4 @@
+static U tint20=0xffffff;
 static void bind18(int unit,int map){
  activeTex(33984+unit);glBindTexture(TEX,map);activeTex(33984);
 }
@@ -6,13 +7,13 @@ static void asset18(int id){
  glEnableClientState(32884);
  if(!casting){
   glEnable(TEX);glEnableClientState(32885);glEnableClientState(32888);
-  color(0xffffff,255);surface(id<3?4:3);
+  color(tint20,255);surface(id<3?4:3);
  }
  for(int j=0;j<a->count;j++){
   Mesh18 mesh=a->mesh[j];Mat18 mat=a->mat[mesh.mat];
   if(casting&&mat.glass)continue;
   if(!casting){
-   if(sunPanel&&opt[10]){bind18(2,mat.map+1);set4(uAsset18,1,mat.glass,id==10||id==11,id<3);}
+   if(sunPanel&&opt[10]){bind18(2,mat.map+1);set4(uAsset18,id==19?3:id==18?2:1,mat.glass,id==10||id==11,id<3);}
    glBindTexture(TEX,mat.map);glNormalPointer(5126,32,mesh.v+12);glTexCoordPointer(2,5126,32,mesh.v+24);
    if(mat.glass)glDepthMask(0);
   }

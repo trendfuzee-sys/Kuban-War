@@ -34,7 +34,7 @@ static const char *skyFS17="#version 120\n"
  "c=c/(c+.86);gl_FragColor=vec4(pow(c,vec3(.4545)),1.);}";
 static const char *depthFS17="#version 120\n"
  "varying vec2 t;uniform vec4 pixel,air;uniform sampler2D depth,sunMap;uniform vec4 lightSpace,origin,axes;"
- "float Z(vec2 p){return .025/(1.-.999944444*texture2D(depth,p).r);}"
+ "float Z(vec2 p){return .12/(1.-.999733333*texture2D(depth,p).r);}"
  "void main(){float z=Z(t);if(z>210.)discard;"
  "vec2 r=pixel.xy*clamp(.19*pixel.z/z,2.,23.);float ao=0.;"
  "for(int i=0;i<6;i++){float a=float(i)*2.39996;vec2 d=r*vec2(cos(a),sin(a))*(.33+.13*float(i));"

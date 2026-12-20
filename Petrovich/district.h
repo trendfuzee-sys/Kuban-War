@@ -5,10 +5,11 @@
 static void ground(int id,U shade,int streets){
  surface(streets);ensure(id);glEnable(TEX);glBindTexture(TEX,11+id);glBegin(7);
  for(int i=-28;i<=35;i++)for(int j=-28;j<=28;j++){
-  float x=i*16,y=j*16;if(range(x,y)>282)continue;
+  float x=i*16,y=j*16;float dx=x-s.x,dy=y-s.y,dd=dx*dx+dy*dy;
+  if(dd>282*282||dx*cs(s.yaw)+dy*sn(s.yaw)<-24)continue;
   color(shade,255);
   if(streets&&wet>.05){float k=1-.29*wet;glColor4ub((B)(shade>>16)*k,(B)(shade>>8)*k,(B)shade*k,255);}
-  if(!streets){int n=range(x,y)<120?8:range(x,y)<180?4:2;fieldMesh(x-8,y-8,16,16,-.184,n,n);}
+  if(!streets){int n=dd<120*120?8:dd<180*180?4:2;fieldMesh(x-8,y-8,16,16,-.184,n,n);}
   else{
    if(!(j%5))tile(x,y,0,8,5.1);
    if(!(i%3)&&lane(i/3))tile(x,y,-.018,3.8,8);

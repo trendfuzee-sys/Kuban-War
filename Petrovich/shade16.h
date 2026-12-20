@@ -46,7 +46,7 @@ static void shadowPass(int width,int height){
   Unit f=UTS[i];if(f.hp<=0||range(f.x,f.y)>span16*.8)continue;
   float k=sizeOfFoe(BTL.ai[i].role),scale[]={k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1};
   glPushMatrix();glTranslatef(f.x,f.y,altitude(f.x,f.y)+.02);glRotatef(f.face,0,0,1);
-  glMultMatrixf(scale);model(foeModel16(i),0,0,0,0);glPopMatrix();
+  glMultMatrixf(scale);if(skin20(i))actor20(i);else model(foeModel16(i),0,0,0,0);glPopMatrix();
  }
  casting=0;glPopMatrix();glMatrixMode(5889);glPopMatrix();glMatrixMode(5888);
  bindPanel(36160,0);glViewport(ox,oy,width,height);glEnable(3042);

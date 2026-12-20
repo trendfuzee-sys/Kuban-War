@@ -11,7 +11,7 @@ static void ribbon(int v,int n,float t,float a,float b,float z){
  }
 }
 static void boulevard(){
- ensure(26);int night=s.chapter==5||s.chapter==9;
+ int night=s.chapter==5||s.chapter==9;
  glEnable(TEX);glBindTexture(TEX,150);if(sunPanel){bind18(2,151);bind18(4,152);bind18(5,153);}surface(1);glBegin(7);
  for(int v=0;v<=1;v++)for(int n=v?-4:-2;n<=(v?6:2);n++){
   if(v&&!lane(n))continue;
@@ -21,12 +21,12 @@ static void boulevard(){
    float d=v?sideStreet(n,t):avenue(n,t);
    if(range(v?d:t,v?t:d)>176)continue;
    color(night?0x49505d:s.chapter==8?0x98805f:URBAN?0x88847e:0x968b79,255);
-   ribbon(v,n,t,-r,r,v?-.009:0);
+   ribbon(v,n,t,-r,r,v?-.024:0);
    int cross=0;
    if(v)for(int j=-2;j<=2;j++)if(ab(t+1.5-avenue(j,d))<7)cross=1;
    for(int k=-1;k<=1;k+=2){
     if(cross||(!v&&!roadside(n,t+1.5)))continue;
-    color(night?0x363438:0x685342,255);ribbon(v,n,t,k*r,k*(r+1.48),-.021);
+    color(night?0x363438:0x685342,255);ribbon(v,n,t,k*r,k*(r+1.48),v?-.053:-.039);
     if(!v&&roadside(n,t+1.5)){
      color(night?0x586073:0xbdb7a4,255);ribbon(v,n,t,k*r,k*(r+.24),.108);
      color(0x58493c,255);
@@ -35,27 +35,37 @@ static void boulevard(){
      if(URBAN){color(0x908679,255);ribbon(0,n,t,k*(r+.24),k*(r+2.42),.038);}
     }
    }
-   if(!v&&!(t%6)&&roadside(n,t)&&s.chapter!=8){color(0xb9ac8a,160);ribbon(0,n,t,-.053,.053,.008);}
+
   }
  }
  glEnd();surface(-1);glDisable(TEX);
+ // Draw paint on the exact asphalt tessellation with a constant depth bias.
+ if(s.chapter!=8){
+  glEnable(32823);glPolygonOffset(-1,-2);glDepthMask(0);glBegin(7);
+  for(int n=-2;n<=2;n++)for(int t=-216;t<306;t+=6){
+   float d=range(t,avenue(n,t));
+   if(d>85||!roadside(n,t)||!link13(0,n,t+1))continue;
+   color(0xdac796,145*cap((85-d)/35,0,1));ribbon(0,n,t,-.053,.053,.004);
+  }
+  glEnd();glDisable(32823);glDepthMask(1);
+ }
  // Broken shoulders, ochre leaf litter, loose gravel, oil and tyre tracks.
- glDepthMask(0);glEnable(TEX);glBindTexture(TEX,8);glBegin(7);
+ glEnable(32823);glPolygonOffset(-1,-1);glDepthMask(0);glEnable(TEX);glBindTexture(TEX,8);glBegin(7);
  for(int j=-2;j<=2;j++)for(int x=-192;x<289;x+=4){
   float y=avenue(j,x);if(!link13(0,j,x)||range(x,y)>68)continue;
   U h=mixBits((x+467)*(j+5)*s.chapter);
   color(0x211c18,117);tile(x,y+(int)(h%7)-3,.015,.25+(h%22)*.064,.16+(h%19)*.04);
   for(int k=-1;k<=1;k+=2){color(0x29211b,175);tile(x,y+k*(laneWidth(j)+.8),.042,2.85,1.04);}
  }
- glEnd();glDisable(TEX);glDepthMask(1);
+ glEnd();glDisable(TEX);glDepthMask(1);glDisable(32823);
  glBegin(4);
  for(int j=-2;j<=2;j++)for(int x=-192;x<=288;x+=3){
   float y=avenue(j,x);if(!link13(0,j,x)||range(x,y)>54)continue;
   U h=mixBits((x+467)*(j+5)*s.chapter);
-  for(int k=0;k<88;k++){
+  for(int k=0;k<22*(1+opt[10]);k++){
    h=h*1664525u+1013904223u;
    float a=x+.003*(h%1000),b=y+((h&1024)?1:-1)*(laneWidth(j)-((h&8192)?(h%230)*.011:-(h%301)*.01)),r=.026+(h%11)*.008;
-   color(h%4==0?0x9b622c:h%4==1?0x553f2b:h%4==2?0xa88d54:0x362b24,225);
+   color(h%4==0?0x9b622c:h%4==1?0x553f2b:h%4==2?0xa88d54:0x362b24,225*cap((54-range(x,y))/20,0,1));
    glVertex3f(a,b,.052);glVertex3f(a+r,b-r*.3,.058);glVertex3f(a+r*.34,b+.73*r,.058+(h%6)*.008);
   }
  }

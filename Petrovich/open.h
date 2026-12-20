@@ -179,7 +179,7 @@ static const W *useLot(int act){
    if(*v&16)return L"B    Снять засов";
    if(act){
     if((*v&1)&&ab(localY(l,s.x,s.y)+4.9*l.f)<.55)say(L"Отойди от порога на шаг.");
-    else {*v^=1;sound(2);}
+    else {*v^=1;queue20(field20[(*v&1)?7:8],ENV20,.87,.7,0);}
    }
    return *v&1?L"E    Закрыть дверь":L"E    Открыть дверь";
   }

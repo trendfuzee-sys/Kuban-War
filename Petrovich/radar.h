@@ -50,7 +50,7 @@ static void radar(){
  }glEnd();
  title(x-5,33,14,PAPER,L"С");
  Goal g=goal();float dx=g.x-s.x,dy=s.y-g.y,k=cap(75/(.01+dist(dx,dy)),0,z);
- ring(x+dx*k,y+dy*k,6+sn(gameTime*4),1.6,1,AMBER,255);
+ if(!arena20)ring(x+dx*k,y+dy*k,6+sn(gameTime*4),1.6,1,AMBER,255);
  glPushMatrix();glTranslatef(x,y,0);glRotatef(-s.yaw*57.29578,0,0,1);
  color(PAPER,255);glBegin(4);glVertex3f(10,0,0);glVertex3f(-6,6,0);glVertex3f(-6,-6,0);glEnd();glPopMatrix();
 }
@@ -98,8 +98,8 @@ static void combatHUD(){
   }
   if(d<near&&x*cs(s.yaw)+y*sn(s.yaw)>0&&ab(y*cs(s.yaw)-x*sn(s.yaw))<.55&&clearLine(f.x,f.y)){near=d;aim=i;}
  }
- if(n&&range(goal().x,goal().y)<43){title(52,90,14,AMBER,L"ЗАЧИСТКА");figure(157,88,17,PAPER,n);}
- if(n&&range(goal().x,goal().y)<4&&aim<0){
+ if(!arena20&&n&&range(goal().x,goal().y)<43){title(52,90,14,AMBER,L"ЗАЧИСТКА");figure(157,88,17,PAPER,n);}
+ if(!arena20&&n&&range(goal().x,goal().y)<4&&aim<0){
   float nearest=100;int k=-1;
   for(int j=0;j<16;j++)if(UTS[j].hp>0&&BTL.ai[j].group&&range(UTS[j].x,UTS[j].y)<nearest){
    nearest=range(UTS[j].x,UTS[j].y);k=j;
@@ -125,9 +125,16 @@ static void hud(){
  halo(0,25,576,142,INK,243);
  grad(20,21,450,69,INK,180,0,0);
  rect(35,34,2,47,AMBER,235);
+ if(arena20){
+  title(51,32,17,RED,L"МЯСОРУБКА");title(201,32,16,PAPER,L"ВОЛНА");figure(272,29,20,AMBER,wave20);
+  title(51,59,15,PAPER,L"УБИТО");figure(121,57,18,GREEN,s.kills);
+  title(201,59,15,PAPER,break20>0?L"СТАРТ":L"ВРАГИ");figure(272,57,18,PAPER,break20>0?(int)(break20+.99):threats());
+ }else{
  title(51,32,14,AMBER,L"0");figure(61,32,14,AMBER,s.chapter-3);
  rect(83,40,28,1,AMBER,212);title(123,30,17,PAPER,episode(s.chapter));
  body(51,60,17,PAPER,g.text);
+ }
+ if(fury20>0){title(577,178,18,RED,L"ФОРСАЖ");rect(572,201,32*fury20,3,RED,255);}
  if(opt[13]&&m.aim<.7)radar();
  grad(0,579,1280,141,INK,0,191,1);
  halo(80,650,358,98,INK,219);
@@ -158,7 +165,7 @@ static void hud(){
   if(opt[9]){if(BTL.gun==BUCK)ring(640,360,ads?21:40,1,1,PAPER,145);ring(640,360,2,2,1,PAPER,255);if(s.hit>0)ring(640,360,10,2,1,RED,255);}
  }
  glPopMatrix();
- if(s.focus18>0){
+ if(s.focus18>0&&s.bonus19<=0&&s.reload<=0){
   title(550,441,17,GREEN,L"КОНТРАТАКА  +45%");
   rect(548,464,184*s.focus18/2.2,3,GREEN,240);
  }
@@ -174,4 +181,4 @@ static void hud(){
   }
   if(r->fuse>0&&range(r->tx,r->ty)<5)title(498,238,21,RED,L"ОБСТРЕЛ    /    РЫВОК  C");
  }
- if(d>3.1&&m.aim<.75)mark(g.x,g.y,2.18,AMBER,g.tag,lensNow());
+ if(!arena20&&d>3.1&&m.aim<.75)mark(g.x,g.y,2.18,AMBER,g.tag,lensNow());

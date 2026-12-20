@@ -26,6 +26,7 @@ static void grad(float x,float y,float w,float h,U c,int a,int b,int vertical){
 #include "brass.h"
 static float intro(float delay){return opt[8]?ease((age-delay)*4.5f):1;}
 static const W *menuText(int i){
+ if(arena20&&((page==2&&i==1)||(page==3&&!i)))return L"Начать арену заново";
  if(page==3)return i==0?L"С контрольной точки":i==1?L"Быстрая загрузка":i==2?L"Главное меню":L"Выйти на рабочий стол";
  return i==0?L"Продолжить":i==1?(page?L"Сохранить":L"Новая игра"):i==2?L"Быстрая загрузка":i==3?L"Настройки":i==4?L"Управление":page?L"Главное меню":L"Выйти из игры";
 }
@@ -44,8 +45,29 @@ static const W *extra(int k){
 }
 static void settings(){
  rect(0,0,1280,720,INK,201);plate(178,26,924,669,0x172327,240);
- title(220,48,33,PAPER,advanced?L"КАМЕРА И ИНТЕРФЕЙС":L"НАСТРОЙКИ");title(730,65,14,GREEN,!glassProgram?L"ПЛОСКИЙ ИНТЕРФЕЙС":flatUI?L"F2   ИЗГИБ ЭКРАНА   ВЫКЛ":L"F2   ИЗГИБ ЭКРАНА   ВКЛ");
- rect(220,99,840,1,RED,145);focusBar();
+ for(int i=0;i<3;i++){
+  int x=220+280*i;U c=advanced==i?AMBER:PALE;
+  if(advanced==i)grad(x,42,276,54,0x714c2c,72,168,1);
+  title(x+22,59,19,c,i==0?L"ОСНОВНЫЕ":i==1?L"КАМЕРА И ИНТЕРФЕЙС":L"ЗВУК");
+  rect(x,96,276,advanced==i?3:1,c,advanced==i?255:82);
+ }
+ focusBar();
+ if(advanced==2){
+  static const W *names[]={L"Общая громкость",L"Музыка",L"Оружие и бой",L"Окружение",L"Шаги",L"Интерфейс"};
+  body(245,116,15,PALE,L"Перетаскивайте ползунок мышью или меняйте громкость стрелками.");
+  for(int i=0;i<6;i++){
+   float y=topRow()+rowStep()*i+21;int v=opt[21+i];U c=sel==i?AMBER:PAPER;
+   title(245,y,20,c,names[i]);
+   int muted=!opt[21]||(i==1&&!opt[5])||(i>=2&&i<=4&&!opt[6]);
+   rect(542,y+6,400,7,0x425257,255);rect(542,y+6,4*v,7,muted?RED:sel==i?AMBER:GREEN,255);
+   for(int j=0;j<=10;j++)rect(542+j*40,y+17,1,4,PALE,145);
+   rect(538+4*v,y-2,8,23,c,255);figure(974,y,18,c,v);title(1014,y,17,c,L"%");
+  }
+  title(245,573,19,PAPER,L"Назад");
+  if(!opt[5]||!opt[6])body(245,613,15,RED,L"В основных настройках отключена музыка или эффекты.");
+  body(222,657,15,PALE,L"TAB   Вкладки     ENTER   Проба эффекта     0   Сброс звука     ESC   Назад");
+  return;
+ }
  for(int i=0;i<13;i++){
   int y=topRow()+rowStep()*i+9,j=i+11*advanced;U c=sel==i?AMBER:PAPER;
   title(245,y,18,c,i==12?L"Назад":i==11?(advanced?L"Основные настройки":L"Камера и интерфейс"):i==10?(advanced?L"Сбросить настройки":L"Качество окружения"):advanced?extra(j):setting(i));
@@ -60,7 +82,7 @@ static void settings(){
    figure(920,y,18,c,v);title(959,y,17,c,j==2?L"°":L"%");
   }else title(795,y,18,c,o?L"Вкл.":L"Выкл.");
  }
- body(222,662,15,PALE,L"A / D    Изменить          W / S    Выбрать          0    Сбросить          ESC    Назад");
+ body(222,662,15,PALE,L"TAB   Вкладки      A / D   Изменить      W / S   Выбрать      0   Сбросить      ESC   Назад");
 }
 static void helpRow(int j,const W *k,const W *t){
  int x=j<7?177:662,y=160+(j%7)*54;
@@ -100,12 +122,13 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"1.9");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.0");
   body(675,670,13,PALE,L"УАЗ, ЛАЗ, КамАЗ, ГАЗ   /   Yo.Ri, Alt, Brout, LeroyCake   /   CC BY 4.0");
   body(675,687,13,PALE,L"FPS pistol animations  ·  Cransh, bumstrum, raimeiyonke  ·  CC BY 4.0");
  }else{
   title(75,63,17,AMBER,L"ИСТОРИЯ ПЕТРОВИЧА");title(70,101,63,PAPER,page==2?L"ПАУЗА":L"ВЫ ПОГИБЛИ");
-  body(76,187,23,PAPER,episode(s.chapter));body(76,221,17,PALE,goal().text);
+  if(arena20){title(76,187,22,RED,L"МЯСОРУБКА");title(76,221,17,PAPER,L"ВОЛНА");figure(153,219,20,AMBER,wave20);title(225,221,17,PAPER,L"УБИТО");figure(305,219,20,AMBER,s.kills);}
+  else{body(76,187,23,PAPER,episode(s.chapter));body(76,221,17,PALE,goal().text);}
  }
  focusBar();
  for(int i=0;i<countRows();i++){
@@ -115,6 +138,9 @@ static void home(){
   if(sel==i)rect(84,y+10,9,2,AMBER,233);
  }
  if(!page){
+ plate(592,456,617,75,0x231815,225);rect(592,456,4,75,RED,255);
+ title(617,468,22,mx>=592&&mx<=1209&&my>=456&&my<531?AMBER:PAPER,L"F6     МЯСОРУБКА");
+ body(618,499,16,PALE,L"Бесконечные волны   /   Все стволы   /   Босс в каждой волне");
  plate(592,546,617,56,0x16221f,185);
  title(617,563,16,GREEN,cacheJob?L"Подготовка районов     /     ESC    Остановить":cacheError==1?L"Нет места или доступа к папке. Проверьте диск.":cacheError==2?L"Все восемь районов подготовлены":L"P    Подготовить все районы на диске   /   +8,59 ГБ");
  if(cacheJob)rect(616,592,566,4,0x395055,255);if(cacheJob)rect(616,592,566*cacheDone/2048.f,4,AMBER,255);}
@@ -162,7 +188,7 @@ static void ending(){
  if(d<=3.1&&instruction())p=instruction();
  if((locked()||seals())&&d<7)p=0;
  if(d<=3.1&&(receiver14()||winch14()))p=0;
- activity14(d);
+ if(arena20)p=0;else activity14(d);
  if(seals()&&d<24&&!locked()&&gameTime>=until)p=L"Расстреляйте фиолетовые печати";
  if(seals())for(int i=0;i<3;i++)if(!(BTL.final&(1<<i)))mark(runeX(i),runeY(i),2.6,0xe29cff,L"",lensNow());
  if(!locked()&&!seals()&&d<=3.1&&puzzle())for(int i=0;i<3;i++)rect(419+150*i,448,145,5,i<s.pending?GREEN:INK,255);

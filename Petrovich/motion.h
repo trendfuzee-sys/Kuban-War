@@ -27,7 +27,7 @@ static void locomotion(float dt){
  if(tap['C']&&s.energy>=26&&!s.cool[2]&&m.air<.01&&!crouch){
   float k=16/(a&&b?1.414214:1);
   if(!a&&!b)a=-1;
-  m.vx=k*(a*co-b*si);m.vy=k*(a*si+b*co);s.cool[2]=1.25;s.energy-=26;
+  m.vx=k*(a*co-b*si);m.vy=k*(a*si+b*co);s.cool[2]=1.25;s.energy-=fury20>0?8:26;
   m.lv=-.68;sound(28);
   // Reward a dodge inside a live attack's last quarter second.
   int evade=s.road.fuse>0&&s.road.fuse<.26&&range(s.road.tx,s.road.ty)<5;
@@ -70,12 +70,13 @@ static void locomotion(float dt){
  if(!m.air){
   bob+=travel*(crouch?2.75:sprint?1.66:2.08);
   int foot=(int)(bob/3.141593f);
-  if(foot!=m.step&&s.cd<-.26&&s.reload<=0){
+  if(foot!=m.step){
    float rx=ab(s.x-48*(int)((s.x+504)/48)+480),ry=ab(s.y-80*(int)((s.y+440)/80)+400);
-   sound(19+(m.inside?4:rx<3.8||ry<5?0:2)+(foot&1));
+   if(!m.inside&&(ICE||ab(s.y-channelY())<6))queue20(field20[(ICE?12:15)+variant20++%3],MOVE20,.94,.52,0);
+   else sound(19+(m.inside?4:rx<3.8||ry<5?0:2)+(foot&1));
   }m.step=foot;
  }
- if(tap['E'])useLot(1);
+ if(!arena20&&tap['E'])useLot(1);
  if(tap['E']||tap['H']||tap['B']||tap['T']||tap['Y'])m.reach=1;
  if(tap['V']&&ARMED)m.inspect=1;
  m.reach=cap(m.reach-dt*2.35,0,1);m.inspect=cap(m.inspect-dt*.72,0,1);

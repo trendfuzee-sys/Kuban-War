@@ -12,9 +12,9 @@ static void fighter(int i,int id){
  float scale[]={k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1};
  glPushMatrix();glTranslatef(f.x,f.y,.02+altitude(f.x,f.y));glRotatef(f.face,0,0,1);glMultMatrixf(scale);
  if(a.lock>0)glRotatef(-9*sn(a.lock*4),0,1,0);
- model(id,0,0,0,0);
+ if(skin20(i))actor20(i);else model(id,0,0,0,0);
  int kit=a.role==HOUND?69:a.role==SCOPE?70:a.role==MORTAR?72:a.role==BELL?71:a.role==CAPTAIN?73:a.role==GUNNER?70:a.role==CALLER?71:a.role==DIVER?72:a.role==GUARD?69:0;
- if(kit)model(kit,0,0,0,0);
+ if(kit&&!skin20(i))model(kit,0,0,0,0);
  glPopMatrix();
  glDepthMask(0);
  if(a.lock>0){

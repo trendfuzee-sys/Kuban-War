@@ -23,7 +23,7 @@ def load(k):
 def acc(i):
  a=g['accessors'][i];v=g['bufferViews'][a['bufferView']]
  t=np.dtype({5121:'u1',5123:'<u2',5125:'<u4',5126:'<f4'}[a['componentType']])
- k={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}[a['type']]
+ k={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}[a['type']]
  return np.ndarray((a['count'],k),t,buf,v.get('byteOffset',0)+a.get('byteOffset',0),(v.get('byteStride',k*t.itemsize),t.itemsize))
 def geometry(k):
  load(k);parts=[]
@@ -72,9 +72,11 @@ def build():
  out=open('assets18.bin','wb')
  for k in ['asphalt_05','asphalt_02','brown_mud_leaves_01','grass_path_2']:
   def im(name):
-   p=root/(k+'_'+name+'_1k.jpg')
+   p=root/(k+'_'+name+'_2k.jpg')
    if p.exists():return Image.open(p)
-  material(im('diff'),im('nor_gl'),im('arm'),1024)
+  rough=im('rough')
+  arm=im('arm') if not rough else Image.merge('RGB',(Image.new('L',rough.size,255),rough.convert('L'),Image.new('L',rough.size,0)))
+  material(im('diff'),im('nor_gl'),arm,2048)
  for j,k in enumerate(models):
   parts=geometry(k);mats=sorted(set(i for i,v,f in parts))
   write(len(mats));print(k,len(mats))

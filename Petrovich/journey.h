@@ -75,6 +75,7 @@ static void survival(float dt){
  Goal g=goal();float d=range(g.x,g.y);
  combat(dt,g,d);
  if(s.hp<=0){page=3;notice=0;return;}
+ if(arena20)return;
  if(locked()||seals()){s.hold=0;return;}
  if(trial14(d,dt)||special(d))return;
  if(s.chapter==10&&s.stage==1){
