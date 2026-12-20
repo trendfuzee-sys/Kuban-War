@@ -94,7 +94,7 @@ static void controls(){
  rect(0,0,1280,720,INK,210);plate(123,59,1034,602,0x172327,240);
  title(176,85,36,PAPER,L"УПРАВЛЕНИЕ");rect(176,136,922,1,PALE,80);
  body(177,565,15,AMBER,L"В доме     B   Засов       Y   Свет       T   Отдать аптечку       J   Отдать 10 патронов       F2   Изгиб экрана");
- body(177,534,17,GREEN,L"I    Мастерская       V    Осмотреть оружие       C    Рывок       L    Фонарь");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
+ body(177,534,17,GREEN,L"I    Рюкзак     K    Навыки     N    Журнал       V    Осмотреть оружие       C    Рывок       L    Фонарь");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
  helpRow(4,L"E",L"Действие / удержать у цели");helpRow(5,L"H",L"Аптечка");helpRow(6,L"TAB",L"Удерживать карту");
  helpRow(7,L"ЛКМ / ПКМ",L"Огонь / прицеливание");helpRow(8,L"R / F",L"Перезарядка / оружие");helpRow(9,L"Q",L"Удар ключом      G    Граната");
  helpRow(10,L"F5",L"Быстрое сохранение");helpRow(11,L"F8 / F9",L"Контрольная точка / загрузка");helpRow(12,L"F1",L"Скрыть интерфейс");helpRow(13,L"ESC",L"Пауза");
@@ -124,7 +124,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.3");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.4");
   body(675,670,13,PALE,L"УАЗ, ЛАЗ, КамАЗ, ГАЗ   /   Yo.Ri, Alt, Brout, LeroyCake   /   CC BY 4.0");
   body(675,687,13,PALE,L"FPS pistol animations  ·  Cransh, bumstrum, raimeiyonke  ·  CC BY 4.0");
  }else{
@@ -186,6 +186,18 @@ static void ending(){
  focusBar();title(112,636,19,AMBER,L"Вернуться в меню");
 }
 #include "radar.h"
+ if(field24()){
+  int t=job24();body(50,96,16,AMBER,radio24[chapterNote24()][0]);figure(302,96,16,PAPER,TR.step+1);body(327,96,16,PALE,L"/ 12");
+  const W *q=d>2.65?useLot(0):locked()?L"Устрани отряд у цели":TR.wave<waves24()?L"Подготовься к атаке":!t?L"E    Обыскать дом":t==1?L"E    Замкнуть в зелёной зоне":t==2?L"E    Проверить двор":L"Стрелки влево и вправо    /    E    Принять";
+  if(d<16&&locked()){title(487,125,18,RED,L"Противников рядом");figure(709,124,20,PAPER,threats());}
+  if(q){plate(379,456,522,44,INK,224);title(402,469,18,PAPER,q);}
+  if(d<=2.65&&!locked()&&(t==1||t==3)){
+   float w=band24()*(t==1?1:.6);rect(417,413,450,20,INK,222);rect(417+(target24()-w)*450,413,900*w,20,GREEN,255);rect(415+450*(t==1?sweep24():TR.dial),407,4,32,PAPER,255);
+  }
+  if(gameTime<until&&feedback){plate(115,519,1050,42,INK,221);body(134,530,18,PAPER,feedback);}
+  if(s.hurt>0)rect(0,0,1280,720,0x990d05,s.hurt*260);
+  return;
+ }
  int beaconNow=s.chapter==10&&s.stage==1;
  const W *p=beaconNow&&d<7?L"Защищайте маяк":d<=3.1&&!beaconNow?L"Удерживайте E":useLot(0);
  if(d<=3.1&&instruction())p=instruction();
@@ -260,7 +272,9 @@ static void atlas(){
   return;
  }
 }
+#include "stars24.h"
 static void interface(){
+ if(page==1&&(book24||TR.read)){showBook24();return;}
  static float mapTime;
  static int wasMap;
  int map=page==1&&key[9];
@@ -273,7 +287,7 @@ static void interface(){
  else if(sub==3)modal();
  else if(page==5){if(dawn23())opening23();else if(film19())interlude19();else dialogue();}
  else if(page==6)ending();
- else if(page==1){if(key[9])atlas();else if(key['I'])inventory();else if(!hideHUD){opacity=.4+.15*opt[12];hud();opacity=1;}}
+ else if(page==1){if(key[9])atlas();else if(!TR.full&&key['I'])inventory();else if(!hideHUD){opacity=.4+.15*opt[12];hud();opacity=1;}}
  else home();
  if(opt[8]&&page==5&&s.scene==1&&age<.8){float fade=1-ease(age*1.25);rect(0,0,1280,720,INK,175*fade);rect(0,0,1280,72*fade,0,255);rect(0,720-72*fade,1280,72*fade,0,255);}
  glPopMatrix();

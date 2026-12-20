@@ -18,13 +18,13 @@ static void household(float dt){
  B *state=s.used+i;
  if(occupied(i)&&tap['J']){
   if(s.spare<10){say(L"Чтобы прикрыть выход семьи, оставь им десять патронов.");return;}
-  s.spare-=10;*state=(*state&~16)|67;leave23[i]=7;s.oldtown++;s.mag[0]+=2;s.mag[2]=1;s.essence++;BTL.parts+=2;
+  s.spare-=10;*state=(*state&~16)|67;leave23[i]=7;TR.practice[2]+=2;s.oldtown++;s.mag[0]+=2;s.mag[2]=1;s.essence++;BTL.parts+=2;
   sound(4);say(L"Родители. Патроны подошли. Доведу малого до автобуса. Инструменты забирай.");return;
  }
  if(tap['T']&&occupied(i)){
   if(s.kits){
    s.kits--;*state=(*state&~16)|67;leave23[i]=7;s.mag[0]+=2;s.mag[2]=1;
-   s.oldtown++;s.essence+=2;BTL.parts+=3;
+   TR.practice[2]+=2;s.oldtown++;s.essence+=2;BTL.parts+=3;
    say(grateful15(i));
    sound(4);
   }else say(L"Хозяйка. Чистого бинта хватит. Глянь в аптеке, если там ещё что осталось.");

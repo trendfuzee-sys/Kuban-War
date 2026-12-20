@@ -62,7 +62,7 @@ static void locomotion(float dt){
   m.lv+=(-165*m.landing-18*m.lv)*h;m.landing+=m.lv*h;
  }
  float travel=dist(dx-s.x,dy-s.y),v=travel/dt;
- s.energy=cap(s.energy+dt*(sprint&&v>2?-17:11),0,100);
+ s.energy=cap(s.energy+dt*(sprint&&v>2?-17:11+2*TR.more[0]),0,100);
  m.aim=blend(m.aim,ads,17,dt);m.rush=blend(m.rush,sprint&&v>4,6,dt);
  m.lean=blend(m.lean,(-si*m.vx+co*m.vy)/5,9,dt);
  m.twist=blend(m.twist,cap((s.yaw-m.yaw)/dt,-3,3),13,dt);m.yaw=s.yaw;

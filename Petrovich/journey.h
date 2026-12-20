@@ -4,7 +4,7 @@
 #define FROZEN 0
 static int people(){int n=0;for(int i=2;i<=9;i++)n+=(s.route>>i)&1;return 8+s.mag[0]+n+((s.route&1)?3:0)+((s.route&2)?2:0);}
 static void scene(int n){s.scene=n+1;page=5;notice=0;}
-static void stopover(int step){s.stage=step;s.hold=0;s.warm=0;save(0);sound(4);}
+static void stopover(int step){s.stage=step;leg24();s.hold=0;s.warm=0;save(0);sound(4);}
 static void nextFight();
 static void departure(int chapter,int route){
  torch=0;mReset=1;s=empty;page=1;s.chapter=chapter;s.route=route;s.level=diff;s.z=1.62;s.hp=130;s.energy=100;s.pistol=1;
@@ -24,11 +24,15 @@ static void converse(){
  if(!tap[13])return;
  if(id==15){page=6;s.stage=3;save(0);notice=0;return;}
  if(id%2){nextFight();return;}
- s.scene=0;page=1;save(0);notice=0;
+ s.scene=0;page=1;leg24();save(0);notice=0;
 }
 typedef struct {float x,y;const W *text;const W *tag;} Goal;
+static Goal objective24();
+static void advance24(float,float);
+static void deploy24(Goal,float);
 #include "events.h"
 static Goal goal(){
+ if(field24())return objective24();
  int k=s.stage;
  switch(s.chapter){
  case 4:
@@ -76,6 +80,7 @@ static void survival(float dt){
  combat(dt,g,d);
  if(s.hp<=0){page=3;notice=0;return;}
  if(arena20)return;
+ if(field24()){advance24(d,dt);return;}
  if(locked()||seals()){if(s.chapter!=10||s.stage!=1)s.hold=0;return;}
  if(trial14(d,dt)||special(d))return;
  if(s.chapter==10&&s.stage==1){
@@ -110,7 +115,7 @@ static void survival(float dt){
 // The odometer for the current conversation travels with the save.
 static float until;
 static void passenger15(float dt){
- if(page!=1||s.progress[2]>=13||s.hurt>0||s.hold>0||gameTime<until)return;
+ if(field24()||page!=1||s.progress[2]>=13||s.hurt>0||s.hold>0||gameTime<until)return;
  int c=s.chapter;
  if((c==4&&s.stage<2)||((c==7||c==8||c==9)&&!s.stage)||(c==11&&s.stage<2))return;
  s.progress[2]+=dt;

@@ -24,7 +24,7 @@ static int hasSave(int slot){
 #ifdef _WIN32
  H f=CreateFileW(path(slot),0x80000000u,1,0,3,128,0);if(f==(H)-1)return 0;CloseHandle(f);return 1;
 #else
- return slots[slot].version==7||slots[slot].version==8||slots[slot].version==9;
+ return slots[slot].version==7||slots[slot].version==8||slots[slot].version==9||slots[slot].version==10;
 #endif
 }
 static int mx,my,moved,sel,sub,backSel,prevPage=-1,prevScene,confirm,available,quick;
@@ -50,7 +50,7 @@ static void panel(int n,int cmd){
  drag20=-1;advanced=0;sub=n;age=0;confirm=cmd;sel=n?0:backSel;slide=sel;
 }
 static void execute(int action){
- if(action==1){diff=opt[0];departure(4,0);}
+ if(action==1){diff=opt[0];departure(4,0);TR.full=1;arm();save(0);notice=0;}
  if(action==2){arena20=0;page=0;notice=0;ads=0;s=empty;}
  if(action==3)running=0;
 }

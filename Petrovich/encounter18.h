@@ -14,7 +14,7 @@ static void finish18(int win){
  Road18 *r=&s.road;
  r->timer=0;r->fuse=0;r->done=1;
  if(win){
-  BTL.parts+=2;supplies(BTL.gun==BUCK?4:14);s.energy=100;
+  BTL.parts+=2;supplies(TR.full?6:BTL.gun==BUCK?4:14);s.energy=100;
   if(r->mode==1)s.kits++;
   if(r->mode==2&&s.chapter>=5&&BTL.grenades<4)BTL.grenades++;
   sound(4);say(r->mode==1?L"Груз спасён. Аптечка, боезапас и две детали.":L"Путь расчищен. Боезапас, выносливость и две детали.");
@@ -55,11 +55,11 @@ static void start18(float x,float y,int mode){
 }
 static void route18(Goal g,float d,float dt){
  Road18 *r=&s.road;
- int tag=1+s.stage*8+(s.chapter==7&&!s.stage?s.found:0);
+ int tag=field24()?100+TR.step:1+s.stage*8+(s.chapter==7&&!s.stage?s.found:0);
  if(tag!=r->tag){*r=(Road18){.tag=tag,.start=d,.leader=-1};}
  if(r->done||r->start<56)return;
  if(r->timer<=0){
-  if(d<29||r->start-d<13||indoors())return;
+  if(d<29||r->start-d<(field24()?r->start*.39:13)||indoors())return;
   float a=angle(g.x-s.x,g.y-s.y);
   for(int j=0;j<13;j++){
    float b=a+(j%2?1:-1)*.19*j,x=s.x+11*cs(b),y=s.y+11*sn(b);
@@ -68,7 +68,7 @@ static void route18(Goal g,float d,float dt){
    for(int k=-3;k<=3;k++)for(int l=-2;l<=2;l++)if(solid(x+k,y+l))ok=0;
    if(!ok||!clearAt(x,y,4)||!clearAt(x-2,y+1.5,1.35)||!clearAt(x+2,y-1.5,1.35))continue;
    int mode=1+(s.chapter*3+s.stage+s.found)%4;
-   if(s.chapter==4&&s.stage==1)mode=2;
+   if(field24())mode=1+((TR.step/2+s.chapter)%4);else if(s.chapter==4&&s.stage==1)mode=2;
    start18(x,y,mode);break;
   }
   return;

@@ -265,9 +265,9 @@ static void world(int width,int height){
  if(shadowReady){activate(shader);set4(uShadow,0,0,0,0);activate(0);}
  if(!below22())fireFX(ya);terrainView=0;glPopMatrix();glDisable(FOG);
  ambient17(width,height,lens,ya,pi);
- if(dawn23()&&age>4.45&&age<9.85){
-  float grip=ease((age-4.45)/1.16),release=ease((age-9.16)/.39);
-  glPushMatrix();glTranslatef(.09*(1-grip)+.055*release,.015,-.15*(1-grip)+.018-.45*ease((age-9.41)/.37));
+ if(dawn23()&&age>3.74&&age<9.85){
+  float grip=ease((age-3.74)/.71),lift=ease((age-4.45)/1.16),push=throw24(age);
+  glPushMatrix();glTranslatef(push,.015+.42*push-.13*(1-grip)+.018*(1-lift),.04+.3*push+.102*(1-lift)-.09*sn(lift*3.14159)-.36*(1-grip)-.48*ease((age-9.43)/.38));
   drawHands17(0,lens);glPopMatrix();
  }
  if(page==1&&(!PET||ARMED)){

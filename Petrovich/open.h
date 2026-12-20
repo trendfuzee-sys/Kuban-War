@@ -203,7 +203,17 @@ static const W *useLot(int act){
      return L"Припасы забраны";
     }
     s.essence++;BTL.parts+=2;
-    if(ARMED&&kind(i)>=2){supplies(12);say(L"Тайник. Материалы +1, детали +2 и боезапас.");}
+    if(TR.full){
+     TR.searches++;TR.practice[4]++;
+     for(int j=0;j<3;j++)if(unlocked(j)){
+      int *stock=j==BTL.gun?&s.spare:&BTL.box[j];
+      if(*stock<(j==2?32:100))*stock=cap(*stock+(j==2?2+TR.more[1]/2:(j?10:7)+TR.more[1]),0,j==2?32:100);
+     }
+     if(kind(i)<2)s.kits++;
+     if(kind(i)==1)s.essence++;
+     if(!(TR.searches%4)&&BTL.grenades<4)BTL.grenades++;
+     say(kind(i)<2?L"Боезапас, аптечка и материалы.":L"Патроны для доступного оружия, две детали и материал.");
+    }else if(ARMED&&kind(i)>=2){supplies(12);say(L"Тайник. Материалы +1, детали +2 и боезапас.");}
     else{s.kits++;if(kind(i)==1)s.essence++;say(kind(i)==1?L"Медпункт. Аптечка, материалы +2 и детали +2.":L"Аптечка, материалы +1 и детали +2.");}
    }
    return occupied(i)?L"E    Забрать чужое     T / J    Помочь семье":L"E    Обыскать ящик";
