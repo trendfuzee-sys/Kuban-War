@@ -109,7 +109,16 @@ static Vehicle transport16(){
  default:return (Vehicle){0};
  }
 }
+static float wreckX18(int j){return j==0?25:j==1?-29:72;}
+static float wreckY18(int j){return avenue(0,wreckX18(j))+(j==1?1:-1)*(laneWidth(0)-1.12);}
+static int wreck18(int j){return roadside(0,wreckX18(j))&&!water(wreckX18(j),wreckY18(j));}
+static int cover18(float x,float y){
+ Road18 *r=&s.road;
+ if(!r->mode||r->mode==3)return 0;
+ return (ab(x-r->x+2)<1.22&&ab(y-r->y-1.5)<.58)||(ab(x-r->x-2)<1.22&&ab(y-r->y+1.5)<.58);
+}
 static int structure14(float x,float y){
+ for(int i=0;i<3;i++)if(ab(x-wreckX18(i))<2.54&&ab(y-wreckY18(i))<1.26&&wreck18(i))return 1;
  Vehicle car=transport16();
  if(car.mesh&&ab(x-car.x)<(car.mesh==53?2.48:3.86)&&ab(y-car.y)<(car.mesh==53?1.27:1.38))return 1;
  if((s.chapter==7&&ab(x-144)<1.2&&ab(y+71)<1.2)||(s.chapter==10&&ab(x-46)<1.2&&ab(y-9)<1.2))return 1;
@@ -135,13 +144,13 @@ static int structure14(float x,float y){
  }
  return 0;
 }
-static int solid(float x,float y){return water(x,y)||structure14(x,y);}
+static int solid(float x,float y){return water(x,y)||structure14(x,y)||cover18(x,y);}
 static int clearLine(float x,float y){
  float z=altitude(s.x,s.y)+s.z,end=altitude(x,y)+1.4;
  float dx=x-s.x,dy=y-s.y;int n=1+(int)(dist(dx,dy)*3);
  for(int j=1;j<n;j++){
   float t=(float)j/n,u=s.x+dx*t,v=s.y+dy*t;
-  if(structure14(u,v)||altitude(u,v)>z+(end-z)*t)return 0;
+  if(structure14(u,v)||altitude(u,v)+(cover18(u,v)?1.16:0)>z+(end-z)*t)return 0;
  }
  return 1;
 }

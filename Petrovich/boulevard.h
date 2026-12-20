@@ -12,7 +12,7 @@ static void ribbon(int v,int n,float t,float a,float b,float z){
 }
 static void boulevard(){
  ensure(26);int night=s.chapter==5||s.chapter==9;
- glEnable(TEX);glBindTexture(TEX,37);surface(1);glBegin(7);
+ glEnable(TEX);glBindTexture(TEX,150);if(sunPanel){bind18(2,151);bind18(4,152);bind18(5,153);}surface(1);glBegin(7);
  for(int v=0;v<=1;v++)for(int n=v?-4:-2;n<=(v?6:2);n++){
   if(v&&!lane(n))continue;
   float r=v?3.41:laneWidth(n);

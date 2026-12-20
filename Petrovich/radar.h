@@ -148,4 +148,20 @@ static void hud(){
   if(opt[9]){if(BTL.gun==BUCK)ring(640,360,ads?21:40,1,1,PAPER,145);ring(640,360,2,2,1,PAPER,255);if(s.hit>0)ring(640,360,10,2,1,RED,255);}
  }
  glPopMatrix();
+ if(s.focus18>0){
+  title(550,441,17,GREEN,L"КОНТРАТАКА  +45%");
+  rect(548,464,184*s.focus18/2.2,3,GREEN,240);
+ }
+ Road18 *r=&s.road;
+ if(r->timer>0){
+  grad(36,117,356,51,INK,215,0,0);
+  title(48,124,15,AMBER,r->mode==1?L"УДЕРЖИВАЙ ГРУЗ":r->mode==2?L"ВЗОРВИ БОЧКУ":r->mode==3?L"ВЫХОДИ ИЗ ОБСТРЕЛА":L"СНИМИ КОРРЕКТИРОВЩИКА");
+  figure(305,121,20,PAPER,(int)(r->timer+.999f));
+  rect(48,150,282,3,INK,220);rect(48,150,282*(r->mode==1?r->hold/6:r->timer/(r->mode==3?15:24)),3,AMBER,255);
+  if(m.aim<.7&&r->mode!=3){
+   if(r->mode==4&&r->leader>=0){Unit u=UTS[r->leader];mark(u.x,u.y,2.25,RED,L"СТРЕЛОК",lensNow());}
+   else mark(r->x,r->y,1.3,AMBER,r->mode==1?L"ГРУЗ":L"ГОРЮЧЕЕ",lensNow());
+  }
+  if(r->fuse>0&&range(r->tx,r->ty)<5)title(498,238,21,RED,L"ОБСТРЕЛ    /    РЫВОК  C");
+ }
  if(d>3.1&&m.aim<.75)mark(g.x,g.y,2.18,AMBER,g.tag,lensNow());

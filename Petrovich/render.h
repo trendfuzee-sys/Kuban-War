@@ -24,6 +24,7 @@ static float parking16(float x,float y){
  if(lane(col)&&link13(1,col,y)&&ab(x-sideStreet(col,y))<3.41)return -.009;
  return opt[10]?-.14:-.184;
 }
+#include "props18.h"
 static void tile(float,float,float,float,float);
 static void model(int i,float x,float y,float z,float heading){
  float base=terrainView&&(x||y)?altitude(x,y):0;
@@ -31,9 +32,12 @@ static void model(int i,float x,float y,float z,float heading){
  if(i==42)i=53;
  if(i==30)i=91;
  int car=i==53||i==91||i==92;
+ if(car&&terrainView&&range(x,y)>28){
+  if(range(x,y)>78+opt[10]*14||(x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw)<-20)return;
+ }
  float sx=0,sy=0;
  if(car&&terrainView){
-  float t=heading*.017453293f,c=cs(t),q=sn(t),a=i==53?1.37:2.24,b=i==53?.936:.997;
+  float t=heading*.017453293f,c=cs(t),q=sn(t),a=i==53?1.32:i==91?1.82:2.24,b=i==53?.74:.997;
   base=sx=sy=0;
   if(!casting){
    glDepthMask(0);glEnable(TEX);glBindTexture(TEX,5);glBegin(7);
@@ -55,7 +59,7 @@ static void model(int i,float x,float y,float z,float heading){
  glPushMatrix();glTranslatef(x,y,z);glRotatef(heading,0,0,1);
  if(car){
   float slope[]={1,0,sx,0,0,1,sy,0,0,0,1,0,0,0,0,1};
-  glMultMatrixf(slope);
+  glMultMatrixf(slope);asset18(i==53?0:i==91?1:2);glPopMatrix();return;
  }
  if(casting){
   glEnableClientState(32884);glVertexPointer(3,5126,bytes,p);glDrawArrays(4,0,count);
@@ -217,6 +221,7 @@ static void characters(void){
 }
 #include "district.h"
 #include "atmosphere.h"
+#include "scenery18.h"
 #include "shade16.h"
 #include "viewmodel17.h"
 #include "depth17.h"
@@ -247,7 +252,7 @@ static void world(int width,int height){
   glPushMatrix();glMultMatrixf(stretch);model(6,0,0,0,0);glPopMatrix();
  }else model(CAMP?2:s.chapter==10?1:0,0,0,0,0);
  if(page){
-  if(PET)road();
+  if(PET){road();verge18();scenery18();}
   else for(int i=0;i<6;i++)if(s.mag[i])model(3,px(i),py(i),0,0);
   characters();
   if(mist)spray(ya);climate(ya);

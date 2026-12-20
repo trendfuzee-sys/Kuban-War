@@ -94,11 +94,13 @@ static int breakSeal(float dx,float dy,float pitch,float near){
  }
  return 0;
 }
+static int barrel18(float,float,float,float);
+static void grenade18(float,float);
 static void shoot(){
  int g=BTL.gun,rounds=g==BUCK?10:1;
  for(int k=0;k<rounds;k++){
   float r=k?(k<4?.043:.085)*(ads?.62:1):0;
-  float spread=(ads?.002:.006)*heat+(key[16]?.018:0);
+  float spread=s.focus18>0?0:(ads?.002:.006)*heat+(key[16]?.018:0);
   float yaw=s.yaw+r*sn(k*2.4)+spread*sn(s.clock*53),pitch=s.pitch+r*cs(k*2.4)+spread*cs(s.clock*71);
   float dx=cs(yaw),dy=sn(yaw),near=g==BUCK?27:110;int target=-1,head=0;
   for(int i=0;i<16;i++)if(UTS[i].hp>0){
@@ -107,13 +109,14 @@ static void shoot(){
    if(d>0&&d<near&&ab(a*dy-b*dx)<.4*scale&&h>0&&h<1.92*scale&&clearLine(UTS[i].x,UTS[i].y)){
     target=i;near=d;head=h>1.47*scale;}
   }
+  if(barrel18(dx,dy,pitch,near))continue;
   if(breakSeal(dx,dy,pitch,near))continue;
   if(target>=0){
    int type=BTL.ai[target].role;
    float dmg=(g==0?43:g==1?29:19)*(1+.145*BTL.up[0]);
    if(g==BUCK)dmg*=cap(1.27-near*.045,.32,1);
    if(head)dmg*=g==2?1.32:2.22;else if(type==GUARD||type==CAPTAIN)dmg*=.58;
-   strike(target,dmg,0);BTL.spark=.13;BTL.sx=s.x+dx*near;BTL.sy=s.y+dy*near;BTL.sz=s.z+altitude(s.x,s.y)-altitude(BTL.sx,BTL.sy)+near*sn(pitch)/cs(pitch);
+   strike(target,dmg*(s.focus18>0?1.45f:1),0);BTL.spark=.13;BTL.sx=s.x+dx*near;BTL.sy=s.y+dy*near;BTL.sz=s.z+altitude(s.x,s.y)-altitude(BTL.sx,BTL.sy)+near*sn(pitch)/cs(pitch);
   }
  }
  eject14(g==BUCK);s.cool[1]=3;s.ammo--;s.cd=g==0?.23:g==1?.086:.68;BTL.burst=.074;
@@ -149,7 +152,7 @@ static void weapons(float dt){
   for(int i=0;i<16;i++)if(UTS[i].hp>0){
    float d=dist(UTS[i].x-BTL.bx,UTS[i].y-BTL.by);
    if(d<6.4&&clearLine(UTS[i].x,UTS[i].y))strike(i,220-24*d,0);
-  }sound(7);
+  }sound(7);grenade18(BTL.bx,BTL.by);
  }
  int size=capacity(BTL.gun);
  if(s.reload>0){s.reload-=dt;if(s.reload<=0){int n=size-s.ammo;if(n>s.spare)n=s.spare;s.ammo+=n;s.spare-=n;}}
@@ -188,7 +191,7 @@ static int post(int i,float x,float y,int role,int group,int reserve){
 }
 static int pack(int n,float x,float y,int group,int lead){
  int total=0;
- for(int i=0;i<16&&total<n;i++)if(UTS[i].hp<=0){
+ for(int i=0;i<16&&total<n;i++)if(UTS[i].hp<=0&&!(s.road.mode==4&&s.road.timer>0&&i==s.road.leader)){
   int k=(i+s.chapter*3+s.stage)%7;
   int type=!total?lead:k<2?SPRINTER:k==3&&s.chapter>=5?GUNNER:k==4&&s.chapter>=7?GUARD:k==5&&s.chapter>=9?DIVER:k==6&&s.chapter<9?REBEL:RAIDER;
   total+=post(i,x,y,type,group,BTL.phase!=0);
@@ -222,6 +225,7 @@ static Assault assault(){
  };
  return waves[s.chapter-4][s.stage<3?s.stage:2];
 }
+#include "encounter18.h"
 static void director(Goal g,float d,float dt){
  int tag=s.stage*4+(s.chapter==7&&!s.stage?s.found:0);
  if(tag!=BTL.tag){
@@ -260,8 +264,9 @@ static void wound(float amount){
  s.hp-=amount*(.82+.33*s.level)*(1-.09*BTL.up[2]);BTL.invul=.21;shove=1;s.hurt=.31;sound(3);
 }
 static void combat(float dt,Goal g,float distance){
- BTL.combo-=dt;BTL.invul-=dt;
- director(g,distance,dt);
+ s.focus18=cap(s.focus18-dt,0,2.2);BTL.combo-=dt;BTL.invul-=dt;
+ director(g,distance,dt);route18(g,distance,dt);
+ if(s.focus18>0)dt*=.53;
  for(int i=0;i<16;i++){
   Unit *f=UTS+i;Tactics *a=BTL.ai+i;
   if(f->hp<=0)continue;

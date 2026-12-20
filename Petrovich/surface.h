@@ -6,6 +6,7 @@ extern H wglGetProcAddress(const char*);
 extern H eglGetProcAddress(const char*);
 #define resolve eglGetProcAddress
 #endif
+static int uAsset18;
 static U shader,finishProgram;static int uPixel,uTorch;
 static int uLight,uProps,uPose;static float stride11,step11,flinch11;
 static void (*activate)(U),(*set4)(int,float,float,float,float);
@@ -20,8 +21,9 @@ static void setupSurface(){
 
  const char *vert="#version 120\nvarying vec3 p;varying vec3 local;varying vec2 uv;varying vec4 tint;"
  "uniform vec4 rowX,rowY,rowZ,shadow;varying vec3 sunCoord;"
- "uniform vec4 pose;varying vec3 smoothN;"
+ "uniform vec4 asset,prop;uniform vec4 pose;varying vec3 smoothN;"
  "void main(){vec4 v=gl_Vertex;float j=gl_MultiTexCoord0.z;vec3 n=gl_Normal;"
+ "if(asset.z>.5)v.y+=.13*v.z*sin(3.*prop.z+6.*v.x);"
  "if(pose.x>0.5){float ph=pose.y;float st=pose.z;float phase=sin(ph)*sign(j);"
  "float idle=sin(ph*.37+1.3);"
  "if(abs(j)==1.){float q=max(.0,.91-v.z);v.x+=phase*st*q*.37;v.z+=max(0.,cos(ph)*sign(j))*st*q*.17;v.x+=sin(3.43*q)*st*.062;}"
@@ -32,19 +34,31 @@ static void setupSurface(){
  "vec4 eye=vec4(p,1.);float height=dot(rowZ,eye);"
  "sunCoord=vec3(.5+(vec2(dot(rowX,eye),dot(rowY,eye))-shadow.xy*height)*shadow.z,.5-height/160.);local=v.xyz;uv=gl_MultiTexCoord0.xy;tint=gl_Color;gl_Position=gl_ModelViewProjectionMatrix*v;}";
  const char *frag="#version 120\nvarying vec3 smoothN;uniform vec4 lamp;uniform sampler2D albedo;uniform vec4 light;uniform vec4 prop;"
+ "uniform vec4 asset;uniform sampler2D detail18,other18,normal18,tile18;"
  "uniform vec4 skyAxis;uniform sampler2D skyEnv;uniform vec4 shadow;uniform sampler2D depthMap;varying vec3 sunCoord;"
  "varying vec3 p;varying vec3 local;varying vec2 uv;varying vec4 tint;"
- "void main(){vec3 sampleC=texture2D(albedo,uv).rgb;vec3 base=sampleC*tint.rgb;"
+ "void main(){vec4 raw=texture2D(albedo,uv);vec3 sampleC=raw.rgb;vec3 base=sampleC*tint.rgb;"
+ "vec4 packed18=vec4(.5,.5,.75,0.);vec2 st=uv;"
+ "if(asset.x>.5){packed18=texture2D(detail18,uv);if(asset.z>.5&&raw.a<.42)discard;"
+ "if(asset.w>.5)base*=mix(vec3(.69,.58,.46),vec3(1.),smoothstep(.0,.72,local.z));if(asset.y>.5)base=mix(base,vec3(.17,.24,.28),.54);}"
+ "else if(prop.x==1.||lamp.w>.5){vec2 p0=local.xy;float mask=smoothstep(-.45,.8,sin(.32*p0.x+.37*sin(p0.y))+cos(.43*p0.y+sin(.22*p0.x))+.23*sin(2.4*p0.x+1.6*p0.y));"
+ "st=p0*(lamp.w>.5?.27:.235);vec2 st2=mat2(.72,.69,-.69,.72)*st*.73;"
+ "vec3 diff=mix(texture2D(albedo,st).rgb,texture2D(other18,st2).rgb,mask);"
+ "packed18=mix(texture2D(detail18,st),texture2D(normal18,st2),mask);"
+ "if(lamp.w>.5)diff*=.83+.33*texture2D(tile18,uv).rgb;else diff=mix(diff,vec3(dot(diff,vec3(.299,.587,.114))),.55);base=diff*(lamp.w>.5?1.1:1.27)*min(vec3(1.05),tint.rgb*1.78);sampleC=diff;}"
  "vec3 V=normalize(-p),N=normalize(cross(dFdx(p),dFdy(p)));"
  "if(dot(smoothN,smoothN)>.001){N=normalize(smoothN);if(dot(N,V)<0.)N=-N;}"
  "vec3 sx=dFdx(p),sy=dFdy(p);vec3 rx=cross(sy,N),ry=cross(N,sx);float det=dot(sx,rx);"
  "vec3 grad=(rx*dFdx(sampleC.g)+ry*dFdy(sampleC.g))*sign(det)/max(abs(det),.0000001);"
  "float fade=1.-smoothstep(8.,45.,-p.z);N=normalize(N-grad*(.019*prop.w*fade)/(1.+.055*length(grad)));"
+ "if(asset.x>.5||prop.x==1.||lamp.w>.5){vec2 dd=dFdx(st),ee=dFdy(st);vec3 T=rx*dd.x+ry*ee.x,B=rx*dd.y+ry*ee.y;"
+ "vec2 xy=packed18.xy*2.-1.;N=normalize(N+(xy.x*T+xy.y*B)*inversesqrt(max(1.e-14,max(dot(T,T),dot(B,B))))*.82);}"
  "vec3 L=normalize(light.xyz);float nl=max(0.,dot(N,L)),nv=max(.04,dot(N,V));"
  "vec3 H=normalize(V+L);float nh=max(dot(N,H),0.);"
  "float road=step(.5,prop.x)*(1.-step(1.5,prop.x)),metal=step(1.5,prop.x);"
  "float moisture=road*prop.y*smoothstep(-.4,.8,sin(local.x*.72+sin(local.y*2.))+cos(local.y*.83)+5.*(sampleC.r-.89));"
  "float r=clamp(.83-.41*moisture-.34*metal+(sampleC.r-.9)*.3,.28,.96);"
+ "if(asset.x>.5||road>.5||lamp.w>.5){metal=packed18.a;r=clamp(packed18.b-.49*moisture,.21,.97);}"
  "vec3 f0=mix(vec3(.045),base,.55*metal);vec3 F=f0+(1.-f0)*pow(1.-clamp(dot(V,H),0.,1.),5.);"
  "float a=r*r*r*r,d=nh*nh*(a-1.)+1.,k=(r+1.)*(r+1.)*.125;"
  "float spec=a/(12.56637*d*d*(nv*(1.-k)+k)*(nl*(1.-k)+k));"
@@ -57,7 +71,7 @@ static void setupSurface(){
  "float az=atan(-R.x,-R.z*cos(skyAxis.y)-R.y*sin(skyAxis.y))+skyAxis.x;"
  "vec3 refl=texture2D(skyEnv,vec2(.5+az*.159155,.5-asin(clamp(alt,-1.,1.))*.31831),3.7).rgb;"
  "c+=min(vec3(1.6),refl)*(.04+.36*pow(1.-nv,3.))*max(moisture,lamp.z*.44)*skyAxis.z;}"
- "if(lamp.y>.5){float rim=pow(1.-clamp(nv,0.,1.),3.);float broad=.74+.32*max(0.,dot(N,normalize(vec3(.65,.55,.41))));"
+ "if(lamp.y>.5&&asset.x<.5){float rim=pow(1.-clamp(nv,0.,1.),3.);float broad=.74+.32*max(0.,dot(N,normalize(vec3(.65,.55,.41))));"
  "c=c*(.55+.45*broad)+vec3(.102,.083,.061)*rim*(.44+nl)*light.w;"
  "float grime=texture2D(albedo,uv*2.77).r;c*=clamp(.24+.87*grime,.69,1.09);"
  "if(lamp.z>.5){float reflection=smoothstep(.03,.31,reflect(-V,N).y);c+=vec3(.19,.235,.29)*reflection*(.15+.85*rim);}}"
@@ -72,7 +86,7 @@ static void setupSurface(){
  "if(lamp.x>.5&&p.z<-.6&&abs(prop.x-2.)>.1){float q=length(p.xy)/(-p.z);"
  "float beam=1.-smoothstep(.10,.39,q);c+=base*vec3(1.,.92,.74)*beam*(.42+nv)*2.1/(1.+dot(p,p)*.011);}"
  "float fog=abs(prop.x-2.)<.1?1.:clamp(exp(-gl_Fog.density*max(0.,-p.z)),0.,1.);"
- "float alpha=tint.a;"
+ "float alpha=asset.y>.5?.51:tint.a;if(asset.y>.5)c+=vec3(.09,.13,.17);"
  "if(lamp.y>.5&&abs(prop.x-2.)>.1)c*=.77+.23*smoothstep(-.05,.43,local.z);"
  "if(lamp.w>.5)alpha*=.84*(1.-smoothstep(12.,32.,length(p)));"
  "if(road>.5){float grit=texture2D(albedo,uv*3.9).g;"
@@ -120,7 +134,8 @@ static void setupSurface(){
    sampler16(uniform(hands17,"env"),3);uScene17=uniform(hands17,"scene");uView17=uniform(hands17,"view");activate(0);
   }
   if(sky17)uSky17=uniform(sky17,"light");
-  activate(shader);sampler16(uniform(shader,"skyEnv"),3);uWorld17=uniform(shader,"skyAxis");activate(0);
+  activate(shader);uAsset18=uniform(shader,"asset");sampler16(uniform(shader,"detail18"),2);
+  sampler16(uniform(shader,"tile18"),6);sampler16(uniform(shader,"other18"),4);sampler16(uniform(shader,"normal18"),5);sampler16(uniform(shader,"skyEnv"),3);uWorld17=uniform(shader,"skyAxis");activate(0);
   if(depth17){
    activate(depth17);sampler16(uniform(depth17,"sunMap"),1);activate(0);
    uLightSpace17=uniform(depth17,"lightSpace");uOrigin17=uniform(depth17,"origin");uAxes17=uniform(depth17,"axes");

@@ -35,6 +35,7 @@ static void texture(int id,int width,int h,int fmt,B*p,int mip){
 }
 static void ensure(int i){if(hd[i]&&!loaded[i]){texture(11+i,4096,4096,6407,hd[i],1);loaded[i]=1;}}
 #include "camera17.h"
+#include "library18.h"
 static void setupSurface();
 static void init(){
  setupSurface();
@@ -53,7 +54,7 @@ static void init(){
  for(int i=53;i<75;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*40;}
  for(int i=91;i<=92;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*40;}
  for(int i=75;i<91;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*24;}
- init17(p);glBlendFunc(770,771);glEnable(3042);
+ init18(init17(p));glBlendFunc(770,771);glEnable(3042);
 }
 float sn(float a){float x;__asm__("fsin":"=t"(x):"0"(a));return x;}
 float cs(float a){return sn(a+1.57079633f);}
@@ -64,11 +65,12 @@ float dist(float a,float b){return __builtin_sqrtf(a*a+b*b);}
 static float gameTime,notice,bob,blast[6],change;static int page,focus,ads,running=1,diff=1,info,hideHUD;
 static B key[256],tap[256];
 #include "kit.h"
+typedef struct {int tag,mode,leader,done,wave;float start,x,y,timer,hold,tx,ty,fuse;} Road18;
 typedef struct{float x,y,hp,wait,walk,stun,face;} Unit;
 typedef struct{
  float x,y,z,yaw,pitch,vz,hp,mana,energy,cool[3],reload,cd,hurt,hit,hold,progress[3],clock,waveAt,flash;
  int chapter,stage,ammo,kills,kits,raised,found,posts,mag[6],fort,essence,wave,pending,level,aspect,reinforced;
- Unit u[36];int pistol,spare,oldtown;float fall[36];int route,scene;float nx,ny,warm; B used[100];Battle fight;
+ Unit u[36];int pistol,spare,oldtown;float fall[36];int route,scene;float nx,ny,warm; B used[100];Battle fight;Road18 road;float focus18;
 } State;
 static State s,empty;static int mReset;
 #define BTL s.fight
@@ -93,7 +95,7 @@ static const W *path(int i){return i?L"KubanQuick07.sav":L"KubanAuto07.sav";}
 static Save slots[2];
 #endif
 static void save(int i){
- file.version=8;file.state=s;file.sum=hash(&s,sizeof s);
+ file.version=9;file.state=s;file.sum=hash(&s,sizeof s);
 #ifdef _WIN32
  H f=CreateFileW(L"Kuban07.tmp",0x40000000,0,0,2,128,0);U n=0;if(f==(H)-1){hint(3);return;}
  int ok=WriteFile(f,&file,sizeof file,&n,0);CloseHandle(f);
@@ -107,13 +109,13 @@ static void arm();static void restore14();static int torch;static void recoverPo
 static void load(int i){
 #ifdef _WIN32
  H f=CreateFileW(path(i),0x80000000u,1,0,3,128,0);U n=0;if(f==(H)-1){hint(4);return;}
- int ok=ReadFile(f,&file,sizeof file,&n,0);CloseHandle(f);if(!ok||n!=(file.version==7?8+__builtin_offsetof(State,fight):sizeof file)){hint(4);return;}
+ int ok=ReadFile(f,&file,sizeof file,&n,0);CloseHandle(f);if(!ok||n!=(file.version==7?8+__builtin_offsetof(State,fight):file.version==8?8+__builtin_offsetof(State,road):sizeof file)){hint(4);return;}
 #else
  file=slots[i];
 #endif
  State*p=&file.state;
- if((file.version!=7&&file.version!=8)||file.sum!=hash(p,file.version==7?__builtin_offsetof(State,fight):sizeof s)||p->chapter<4||p->chapter>11||p->stage<0||p->stage>3||p->scene<0||p->scene>16||p->hp<=0){hint(4);return;}
- s=*p;if(file.version==7){BTL=empty.fight;arm();}change=0;restore14();recoverPosition();mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
+ if((file.version!=7&&file.version!=8&&file.version!=9)||file.sum!=hash(p,file.version==7?__builtin_offsetof(State,fight):file.version==8?__builtin_offsetof(State,road):sizeof s)||p->chapter<4||p->chapter>11||p->stage<0||p->stage>3||p->scene<0||p->scene>16||p->hp<=0){hint(4);return;}
+ s=*p;if(file.version<=8){s.road=empty.road;s.focus18=0;}if(file.version==7){BTL=empty.fight;arm();}change=0;restore14();recoverPosition();mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
 }
 static int solid(float,float),clearLine(float,float);
 #ifndef _WIN32

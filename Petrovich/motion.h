@@ -29,6 +29,14 @@ static void locomotion(float dt){
   if(!a&&!b)a=-1;
   m.vx=k*(a*co-b*si);m.vy=k*(a*si+b*co);s.cool[2]=1.25;s.energy-=26;
   m.lv=-.68;sound(28);
+  // Reward a dodge inside a live attack's last quarter second.
+  int evade=s.road.fuse>0&&s.road.fuse<.26&&range(s.road.tx,s.road.ty)<5;
+  for(int j=0;j<16;j++){
+   Tactics t=BTL.ai[j];
+   if(UTS[j].hp>0&&t.role!=CALLER&&t.lock>0&&t.lock<.23&&range(t.tx,t.ty)<(t.role==CAPTAIN?3.7:t.role==DIVER?4.2:1.55))evade=1;
+  }
+  if(evade){s.focus18=2.2;BTL.invul=.37;s.energy=cap(s.energy+18,0,100);s.cool[0]=0;heat=0;}
+
  }
  if(sprint||s.cool[2]>1.09)s.cool[1]=cap(s.cool[1],.55,3);
  float speed=(crouch?1.85:ads?2.45:sprint?7:a<0?3.7:4.3)/(a&&b?1.414214:1);

@@ -41,7 +41,7 @@ static void shadowPass(int width,int height){
   if(amenity(i)==2)model(42,yardX(i),yardY(i),0,f>0?0:180);
   model(52,x-6*f,avenue(l.row,x-6*f)+6*f,0,-90*f);
  }
- skyline();road();
+ skyline();road();scenery18();
  for(int i=0;i<16;i++){
   Unit f=UTS[i];if(f.hp<=0||range(f.x,f.y)>span16*.8)continue;
   float k=sizeOfFoe(BTL.ai[i].role),scale[]={k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1};

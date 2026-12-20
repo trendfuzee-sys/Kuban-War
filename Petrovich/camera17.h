@@ -7,7 +7,7 @@ static float skin17[81][12],stream17[8193][8];
 static U hands17,sky17,depth17;
 static int uScene17,uView17,uSky17,uLightSpace17,uOrigin17,uAxes17,uWorld17,uAO17,uAir17;
 static float flashX17,flashY17;
-static void init17(B *p){
+static B *init17(B *p){
  joints17=*(U*)p;p+=4;
  for(int i=0;i<5;i++){
   frames17[i]=*(U*)p;p+=4;tracks17[i]=(float*)p;p+=frames17[i]*joints17*48;
@@ -25,4 +25,5 @@ static void init17(B *p){
    p+=n*h*(i==6?12:4);
   }
  }
+ return p;
 }
