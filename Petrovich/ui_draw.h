@@ -64,6 +64,8 @@ static void settings(){
    rect(538+4*v,y-2,8,23,c,255);figure(974,y,18,c,v);title(1014,y,17,c,L"%");
   }
   title(245,573,19,PAPER,L"Назад");
+  title(542,573,16,ready21?GREEN:PALE,ready21?L"МУЗЫКАЛЬНЫЙ ПАКЕТ   /   12 ТРЕКОВ":L"ВСТРОЕННАЯ МУЗЫКА");
+  if(ready21){figure(908,572,17,AMBER,request21+1);body(944,573,15,PALE,L"/ 12");}
   if(!opt[5]||!opt[6])body(245,613,15,RED,L"В основных настройках отключена музыка или эффекты.");
   body(222,657,15,PALE,L"TAB   Вкладки     ENTER   Проба эффекта     0   Сброс звука     ESC   Назад");
   return;
@@ -122,7 +124,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.0");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.1");
   body(675,670,13,PALE,L"УАЗ, ЛАЗ, КамАЗ, ГАЗ   /   Yo.Ri, Alt, Brout, LeroyCake   /   CC BY 4.0");
   body(675,687,13,PALE,L"FPS pistol animations  ·  Cransh, bumstrum, raimeiyonke  ·  CC BY 4.0");
  }else{

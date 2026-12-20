@@ -4,6 +4,7 @@ typedef struct {Sample20 clip;int bus;float pos,step,left,right;} Voice20;
 static Sample20 field20[24];
 static Voice20 voices20[24];
 static int voice20,variant20;
+#include "music21.h"
 static double cursor20;
 static float tail20[4096];static int tap20;
 static void initSound20(B *p){
@@ -39,7 +40,8 @@ static void mix20(short *pcm,int count){
   short *p=pcm+begin*2;
   static float sum[1024];
   for(int j=0;j<n*2;j++)sum[j]=p[j]*level[ENV20];
-  if(song>=8&&song<=16&&opt[5]){
+  if(ready21){if(opt[5])scoreMix21(sum,n,level[MUSIC20]);}
+  else if(song>=8&&song<=16&&opt[5]){
    B *wav=snd[song];short *m=(short*)(wav+44);
    int len=*(U*)(wav+40)/4;double inc=*(U*)(wav+24)/48000.;
    for(int j=0;j<n;j++){
