@@ -124,7 +124,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.4");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.5");
   body(675,670,13,PALE,L"УАЗ, ЛАЗ, КамАЗ, ГАЗ   /   Yo.Ri, Alt, Brout, LeroyCake   /   CC BY 4.0");
   body(675,687,13,PALE,L"FPS pistol animations  ·  Cransh, bumstrum, raimeiyonke  ·  CC BY 4.0");
  }else{
@@ -186,7 +186,13 @@ static void ending(){
  focusBar();title(112,636,19,AMBER,L"Вернуться в меню");
 }
 #include "radar.h"
+ if(pickup25()){
+  if(d<=3){plate(442,448,396,47,INK,228);title(491,462,18,PAPER,L"E     Взаимодействовать");}
+  if(gameTime<until&&feedback){plate(115,519,1050,42,INK,221);body(134,530,18,PAPER,feedback);}
+  return;
+ }
  if(field24()){
+  if(!job24()&&s.chapter<10&&!TR.wave&&d<55)body(50,121,15,PALE,L"CTRL    Подкрадись без фонаря, чтобы обойти охрану");
   int t=job24();body(50,96,16,AMBER,radio24[chapterNote24()][0]);figure(302,96,16,PAPER,TR.step+1);body(327,96,16,PALE,L"/ 12");
   const W *q=d>2.65?useLot(0):locked()?L"Устрани отряд у цели":TR.wave<waves24()?L"Подготовься к атаке":!t?L"E    Обыскать дом":t==1?L"E    Замкнуть в зелёной зоне":t==2?L"E    Проверить двор":L"Стрелки влево и вправо    /    E    Принять";
   if(d<16&&locked()){title(487,125,18,RED,L"Противников рядом");figure(709,124,20,PAPER,threats());}
@@ -274,6 +280,14 @@ static void atlas(){
 }
 #include "stars24.h"
 static void interface(){
+ if(page==1&&G25.cut){
+  int i=G25.cut;float t=G25.time;
+  rect(0,0,1280,68,INK,255);rect(0,623,1280,97,INK,255);
+  title(64,25,17,AMBER,storyGoal25().tag);body(1003,26,15,PALE,L"ПРОБЕЛ    Пропустить");
+  center24(640,656,20,PAPER,i==1?L"Петрович. С добрым утром. Теперь ещё и отмывать.":i==2?(t<4?L"Данил. У забора копай. Закопал, когда из Чечни вернулся.":L"Петрович. ТТ в промасленной тряпке. Да ты его как вчера спрятал."):i==3?L"Дед. Забирай ружьё, Петрович. В автобусе внуки.":i==4?L"Петрович. Патрульный до последнего прикрывал улицу. Возьму его автомат.":i==5?L"Петрович. БМП встала поперёк спуска. Помоги снять пулемёт.":t<2.7?L"Боец Кровчинского. Правительственный танк на дороге! Ложись!":t<5.4?L"Нина. Попал! Стой, кто это со стороны воды?":t<8.7?L"Петрович. Сзади! Уходи оттуда!":L"Нина. Его уже не вытащить. Забирай РПГ и беги к причалу!");
+  if(i==6)rect(0,68,1280,555,0xffcd88,202*cap(1-ab(t-2.7)*3,0,1));
+  return;
+ }
  if(page==1&&(book24||TR.read)){showBook24();return;}
  static float mapTime;
  static int wasMap;

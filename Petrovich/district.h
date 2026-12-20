@@ -18,7 +18,14 @@ static void ground(int id,U shade,int streets){
  }
  glEnd();surface(-1);glDisable(TEX);
 }
+static int damage25(int i){
+ if(!G25.live||s.chapter<6)return 0;
+ int group=(i*17+s.chapter*3)%10;
+ return group<=(s.chapter-6)+G25.disaster;
+}
 static int floors16(Lot l,int i){
+ if(G25.live&&s.chapter==4)return 0;
+ if(damage25(i)&&((i*17+s.chapter*3)%10<s.chapter-6+G25.disaster||G25.collapse<2.1))return 0;
  float core=core15(l.x,l.y);
  return core<17700&&(kind(i)==1||kind(i)==2)?(URBAN?3+(i*7+s.chapter)%5:core<8500&&i%3?1+i%2:0):0;
 }
@@ -43,6 +50,11 @@ static void neighborhood(){
   Lot l=lots[i];float x=l.x,y=l.y,f=l.f,d=range(x,y),r=f>0?0:180;
   float front=(x-s.x)*cx+(y-s.y)*cy,side=ab((x-s.x)*cy-(y-s.y)*cx);
   if(d>115+25*opt[10]||(d>25&&ab(s.pitch)<.94&&(front< -18||side>front*fov+35)))continue;
+  if(damage25(i)&&d<91){
+   float k=1-cap((G25.collapse-2.1)/1.9,0,1);
+   glPushMatrix();glTranslatef(x+5.18*l.c,y+5.18*l.t,altitude(x,y)-.12-.95*(1-k));glRotatef(l.deg+67,0,0,1);asset18(39);glPopMatrix();
+   if(G25.collapse>0&&d<44){glDepthMask(0);glEnable(TEX);smoke(s.yaw,x+5*l.c,y+5*l.t,0,gameTime,.61);glDisable(TEX);glDepthMask(1);}
+  }
   if(d>94){
    int style=mixBits(i*1543+s.chapter)%5;
    model((style?75+4*(style-1):43)+kind(i),x,y,0,l.deg+r);
@@ -83,7 +95,11 @@ static void neighborhood(){
   glPushMatrix();glTranslatef(x,y,0);glRotatef(l.deg,0,0,1);glTranslatef(-x,-y,0);
   float core=core15(x,y);
   int floors=floors16(l,i);
-  if(floors)tower10(x,y,floors);
+  if(floors){
+   glPushMatrix();
+   if(damage25(i)){float k=ease((4-G25.collapse)/1.9);glTranslatef(0,0,-k*floors*3.4);}
+   tower10(x,y,floors);glPopMatrix();
+  }
   if(d<48&&i%3==1&&!kind(i)){
    // Sagging wash line and wind-blown cloth on the sheltered side.
    glBegin(7);
@@ -119,7 +135,7 @@ static void neighborhood(){
   else if((s.chapter>=9||s.chapter==6)&&i%4==0)model(63,x,y,0,r);
   else if(!URBAN&&kind(i)&&((i+s.chapter)%3==0||s.chapter==10))model(64,x,y,.43,r);
   }
-  if(s.chapter==7&&i%9==0)model(61,x,y,4.7,r);
+  if(s.chapter==7&&i%9==0&&floors)model(61,x,y,3.15,r);
   if(d<32){
    glBegin(7);
    block10(x-3.98,y+1.6*f,.02,1.12,.91,.08,0x684d34);

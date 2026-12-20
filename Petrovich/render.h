@@ -156,7 +156,7 @@ static void smoke(float ya,float x,float y,float z,float time,float factor){
  glBlendFunc(770,1);glBindTexture(TEX,5);glBegin(7);
  float glow=(2+.21*cs(time*25)+.12*cs(time*39))*factor;
  color(0xff5609,145);quad(x,y,z+.38,a*glow,b*glow,glow);
- color(0xff640c,120);tile(x,y*.7,.044,2.4*factor,2*factor);
+ color(0xff640c,120);tile(x,y,.044,2.4*factor,2*factor);
  glEnd();glBindTexture(TEX,4);glBegin(7);
  for(int j=0;j<20;j++){
   float age=phase06(time*(1.12+.31*sn(j))+.153*j),size=(.34+.23*cs(j*2.2))*(1-age*.74)*factor;
@@ -229,6 +229,7 @@ static void characters(void){
 #include "shade16.h"
 #include "viewmodel17.h"
 #include "depth17.h"
+static float take25();static void props25();
 static void world(int width,int height){
  int mist=s.chapter>=10,night=s.chapter==5||s.chapter==9;
  glClearColor(.01,.02,.025,1);glClear(16640);flat();
@@ -259,7 +260,7 @@ static void world(int width,int height){
  if(page){
   if(PET&&!below22()){road();verge18();scenery18();}
   else if(!PET)for(int i=0;i<6;i++)if(s.mag[i])model(3,px(i),py(i),0,0);
-  characters();
+  props25();characters();
   if(!below22()){if(mist)spray(ya);climate(ya);}
  }
  if(shadowReady){activate(shader);set4(uShadow,0,0,0,0);activate(0);}
@@ -270,7 +271,10 @@ static void world(int width,int height){
   glPushMatrix();glTranslatef(push,.015+.42*push-.13*(1-grip)+.018*(1-lift),.04+.3*push+.102*(1-lift)-.09*sn(lift*3.14159)-.36*(1-grip)-.48*ease((age-9.43)/.38));
   drawHands17(0,lens);glPopMatrix();
  }
- if(page==1&&(!PET||ARMED)){
+ if(page==1&&G25.cut&&take25()>.01){
+  glClear(256);glPushMatrix();glTranslatef(0,.047,-.36*(1-take25())+.072);drawHands17(0,lens);glPopMatrix();
+ }
+ if(page==1&&!G25.cut&&(!G25.live||G25.mask)&&(!PET||ARMED)){
   glClear(256);glMatrixMode(5889);glPushMatrix();glLoadIdentity();
   double gun=.025*640/lens;glFrustum(-gun,gun,-gun*.5625,gun*.5625,.025,8);
   glMatrixMode(5888);glPushMatrix();
@@ -296,7 +300,20 @@ static void world(int width,int height){
   }
   float dip=s.reload>0?sn(s.reload*3.141593/reloadTime()):0;
   if(change>0)dip+=sn(change*8.98f);
-  if(BTL.punch>0){
+  if(G25.pin||BTL.gun==KEY25||(G25.live&&BTL.punch>0)){
+   float swing=BTL.punch>0?sn(BTL.punch*9.81748):0;
+   glPushMatrix();glTranslatef(.16*swing,.015+.1*swing,.032+.04*swing);drawHands17(0,lens);glPopMatrix();
+   glClear(256);
+   if(G25.pin){glTranslatef(.49,-.13,-.111);glRotatef(-26*ease(G25.hold*3),1,0,0);asset18(31);}
+   else{glTranslatef(.54+.24*swing,-.168+.12*swing,-.141+.07*swing);glRotatef(10+58*swing,0,0,1);glRotatef(56-90*swing,0,1,0);asset18(29);}
+  }else if(BTL.gun==PKM25||BTL.gun==RPG25){
+   glTranslatef(.63-.015*heat,-.17*(1-m.aim),-.174+.066*m.aim-.29*dip);
+   glRotatef(22*dip,0,1,0);
+   if(BTL.gun==4){
+    int n=lib18[33].count;if(!s.ammo&&phase<.76)lib18[33].count=n-1;
+    asset18(33);lib18[33].count=n;
+   }else asset18(32);
+  }else if(BTL.punch>0){
    float t=sn(BTL.punch*9.81748);
    glTranslatef(.41+.21*t,-.26+.26*t,-.21+.107*t);glRotatef(85*t-42,1,0,0);glRotatef(29*t,0,1,0);model(74,0,0,0,0);
   }else if(BTL.gun==BUCK){

@@ -204,10 +204,12 @@ static const W *useLot(int act){
     }
     s.essence++;BTL.parts+=2;
     if(TR.full){
-     TR.searches++;TR.practice[4]++;
+     TR.searches++;BTL.parts+=level25(4,2);
+     if(unlocked(3)){int *q=BTL.gun==3?&s.spare:reserve25(3);*q=cap(*q+14,0,150);}
+     if(unlocked(4)&&TR.searches%3==0){int *q=BTL.gun==4?&s.spare:reserve25(4);*q=cap(*q+1,0,5);}TR.practice[4]++;
      for(int j=0;j<3;j++)if(unlocked(j)){
       int *stock=j==BTL.gun?&s.spare:&BTL.box[j];
-      if(*stock<(j==2?32:100))*stock=cap(*stock+(j==2?2+TR.more[1]/2:(j?10:7)+TR.more[1]),0,j==2?32:100);
+      if(*stock<(j==2?32:100))*stock=cap(*stock+(j==2?2+TR.more[1]/2:(j?10:7)+TR.more[1]+2*level25(4,1)),0,j==2?32:100);
      }
      if(kind(i)<2)s.kits++;
      if(kind(i)==1)s.essence++;

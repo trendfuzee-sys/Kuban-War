@@ -53,6 +53,10 @@ static float gameTime,notice,bob,blast[6],change;static int page,focus,ads,runni
 static B key[256],tap[256];
 #include "kit.h"
 typedef struct {int practice[6];int full,step,stop,wave,read,more[3],notes[24],support,searches;float dial;} Trail24;
+enum {PKM25=3,RPG25,KEY25};
+typedef struct {int rescued,convoy,live,mask,clip[3],box[3],cut,rank[6],fork[6],pin,thrown,rocket,disaster,ambush;
+ float civilianX,civilianY,evac,time,gx,gy,gz,vx,vy,vz,fuse,hold,rx,ry,rz,dx,dy,dz,flight,collapse;} Gear25;
+#define G25 s.gear
 static int book24,wheel24;
 #define TR s.trail
 typedef struct {int tag,mode,leader,done,wave;float start,x,y,timer,hold,tx,ty,fuse;} Road18;
@@ -60,10 +64,22 @@ typedef struct{float x,y,hp,wait,walk,stun,face;} Unit;
 typedef struct{
  float x,y,z,yaw,pitch,vz,hp,pickup19,energy,cool[3],reload,cd,hurt,hit,hold,progress[3],clock,bonus19,flash;
  int chapter,stage,ammo,kills,kits,reloadTried19,found,posts,mag[6],fort,essence,wave,pending,level,aspect,reinforced;
- Unit u[36];int pistol,spare,oldtown;float fall[36];int route,scene;float nx,ny,warm; B used[100];Battle fight;Road18 road;float focus18;Trail24 trail;
+ Unit u[36];int pistol,spare,oldtown;float fall[36];int route,scene;float nx,ny,warm; B used[100];Battle fight;Road18 road;float focus18;Trail24 trail;Gear25 gear;
 } State;
 static State s,empty;static int mReset;
-static int field24(){return TR.full&&TR.step<TR.stop;}
+static int pickup25(){
+ if(!G25.live)return 0;
+ int v=G25.mask;
+ if(s.chapter==4)return !(v&32)?1:!(v&1)?2:0;
+ if(s.chapter==5&&s.stage==2&&TR.step>=12&&!(v&4))return 3;
+ if(s.chapter==6&&!(v&2))return 4;
+ if(s.chapter==9&&s.stage==1&&!(v&8))return 5;
+ if(s.chapter==10&&!(v&16))return 6;
+ return 0;
+}
+static int level25(int,int);
+static int medical25(){return 70+12*level25(2,2);}
+static int field24(){return !pickup25()&&TR.full&&TR.step<TR.stop;}
 static void leg24(){
  if(!TR.full)return;
  TR.stop=s.chapter==9?12:s.chapter==4&&!s.stage?0:s.chapter==10&&!s.stage&&s.reinforced?8:4*(s.stage+1);
@@ -72,7 +88,7 @@ static void leg24(){
 #define UTS s.u
 #define ICE (s.chapter==7)
 #define CAMP (s.chapter==8)
-#define URBAN (s.chapter==6||s.chapter==9)
+#define URBAN (s.chapter>=6&&s.chapter<=9)
 #define EST 0
 float px(int i){return 11+14*i;}float py(int i){return i%2?-4:4;}float ax(int i){return 18+i*20;}float ay(int i){return 0;}
 float range(float a,float b){return dist(s.x-a,s.y-b);}
@@ -92,7 +108,7 @@ static Save slots[2];
 static int arena20;
 static void save(int i){
  if(arena20)return;
- file.version=10;file.state=s;file.sum=hash(&s,sizeof s);
+ file.version=11;file.state=s;file.sum=hash(&s,sizeof s);
 #ifdef _WIN32
  H f=CreateFileW(L"Kuban07.tmp",0x40000000,0,0,2,128,0);U n=0;if(f==(H)-1){hint(3);return;}
  int ok=WriteFile(f,&file,sizeof file,&n,0);CloseHandle(f);
@@ -106,13 +122,17 @@ static void arm();static void restore14();static int torch;static void recoverPo
 static void load(int i){
 #ifdef _WIN32
  H f=CreateFileW(path(i),0x80000000u,1,0,3,128,0);U n=0;if(f==(H)-1){hint(4);return;}
- int ok=ReadFile(f,&file,sizeof file,&n,0);CloseHandle(f);if(!ok||n!=(file.version==7?8+__builtin_offsetof(State,fight):file.version==8?8+__builtin_offsetof(State,road):file.version==9?8+__builtin_offsetof(State,trail):sizeof file)){hint(4);return;}
+ int ok=ReadFile(f,&file,sizeof file,&n,0);CloseHandle(f);if(!ok||n!=(file.version==7?8+__builtin_offsetof(State,fight):file.version==8?8+__builtin_offsetof(State,road):file.version==9?8+__builtin_offsetof(State,trail):file.version==10?8+__builtin_offsetof(State,gear):sizeof file)){hint(4);return;}
 #else
  file=slots[i];
 #endif
  State*p=&file.state;
- if((file.version!=7&&file.version!=8&&file.version!=9&&file.version!=10)||file.sum!=hash(p,file.version==7?__builtin_offsetof(State,fight):file.version==8?__builtin_offsetof(State,road):file.version==9?__builtin_offsetof(State,trail):sizeof s)||p->chapter<4||p->chapter>11||p->stage<0||p->stage>3||p->scene<0||p->scene>16||p->hp<=0){hint(4);return;}
- arena20=book24=0;s=*p;if(file.version<=9){TR=empty.trail;TR.full=1;TR.step=TR.stop=s.chapter==9&&s.stage?12:s.stage*4;}if(file.version<=8){s.road=empty.road;s.focus18=0;}if(file.version==7){BTL=empty.fight;arm();}change=0;restore14();recoverPosition();mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
+ if((file.version!=7&&file.version!=8&&file.version!=9&&file.version!=10&&file.version!=11)||file.sum!=hash(p,file.version==7?__builtin_offsetof(State,fight):file.version==8?__builtin_offsetof(State,road):file.version==9?__builtin_offsetof(State,trail):file.version==10?__builtin_offsetof(State,gear):sizeof s)||p->chapter<4||p->chapter>11||p->stage<0||p->stage>3||p->scene<0||p->scene>16||p->hp<=0){hint(4);return;}
+ arena20=book24=0;s=*p;if(file.version<=9){TR=empty.trail;TR.full=1;TR.step=TR.stop=s.chapter==9&&s.stage?12:s.stage*4;}if(file.version<11){
+  G25=empty.gear;G25.live=TR.full;
+  if(G25.live)G25.mask=33|(s.chapter>4||s.stage==2?4:0)|(s.chapter>6||s.route&1?2:0)|(s.chapter>=10?8:0)|(s.chapter>10?16:0);
+  G25.clip[0]=50;G25.box[0]=30;G25.clip[1]=1;G25.box[1]=2;s.road=empty.road;
+ }if(file.version<=8){s.road=empty.road;s.focus18=0;}if(file.version==7){BTL=empty.fight;arm();}change=0;restore14();recoverPosition();mReset=1;diff=s.level;page=s.scene?(s.stage==3?6:5):1;hint(5);
 }
 static int solid(float,float),clearLine(float,float);
 #ifndef _WIN32
@@ -123,6 +143,7 @@ static int solid(float,float),clearLine(float,float);
 #include "journey.h"
 #include "open.h"
 #include "trail24.h"
+#include "story25.h"
 #include "motion.h"
 #include "lens14.h"
 #include "ui_control.h"
@@ -135,6 +156,7 @@ static void update(float dt){
  int before=sel,oldpage=page;
  parX=blend(parX,cap((mx-640)/640.f,-1,1),5,dt);parY=blend(parY,cap((my-360)/360.f,-1,1),5,dt);
  if(mReset){clearBrass();for(int i=0;i<100;i++){hinge14[i]=s.used[i]&1;leave23[i]=0;}resetView();kick=sideKick=heat=shove=0;}
+ if(page==1&&G25.cut){sceneStep25(dt);return;}
  if(page==1&&bookInput24(dt))return;
  if(uiInput(dt)){
   if(oldpage!=1&&(tap[1]||tap[13]||tap[27]))sound(18);
@@ -144,19 +166,20 @@ static void update(float dt){
  plan();if(key[9])return;if(!TR.full&&key['I']){workshop();return;}
  if(tap['L'])torch=!torch;
  if(tap[116])save(1);
- change-=dt;s.clock+=dt;s.cd-=dt;s.hurt-=dt;s.hit-=dt;s.cool[0]-=dt;
+ G25.collapse=cap(G25.collapse-dt,0,4);change-=dt;s.clock+=dt;s.cd-=dt;s.hurt-=dt;s.hit-=dt;s.cool[0]-=dt;
  for(int i=0;i<16;i++)if(UTS[i].hp>0)s.fall[i]=0;else if(UTS[i].x)s.fall[i]+=dt;
- if(tap['F']&&change<=0)cycleWeapon();
+ if(tap['F']&&!G25.pin&&change<=0)cycleWeapon();
  if(!arena20&&!below22())household(dt);
  float fromX=s.x,fromY=s.y;locomotion(dt);
  paceX20=(s.x-fromX)/dt;paceY20=(s.y-fromY)/dt;
- if(tap['H']&&s.hp<130&&s.kits){TR.practice[2]++;s.kits--;s.hp=cap(s.hp+70,0,130);sound(4);}
+ if(tap['H']&&s.hp<130&&s.kits){TR.practice[2]++;s.kits--;s.hp=cap(s.hp+medical25(),0,130);sound(4);}
  weapons(dt);
- survival(dt);help23(dt);if(!arena20&&!below22())passenger15(dt);
+ survival(dt);if(G25.live&&page==1&&!pickup25())evacuate25(dt);if(pickup25())return;help23(dt);if(!arena20&&!below22())passenger15(dt);
 }
 static int ox,oy;
 #include "surface.h"
 #include "render.h"
+#include "film25.h"
 #include "ui_draw.h"
 #include "pane14.h"
 static void draw(int w,int h){
@@ -164,7 +187,7 @@ static void draw(int w,int h){
  ox=(w-vw)/2;oy=(h-vh)/2;glViewport(ox,oy,vw,vh);
  if(mReset){clearBrass();for(int i=0;i<100;i++){hinge14[i]=s.used[i]&1;leave23[i]=0;}resetView();kick=sideKick=heat=shove=0;}
  syncUI();filtering20();direct21();
- if(dawn23()||film19()){float x=s.x,y=s.y,z=s.z,a=s.yaw,b=s.pitch,t=s.clock;if(dawn23())morningCamera23();else shot19();world(vw,vh);s.x=x;s.y=y;s.z=z;s.yaw=a;s.pitch=b;s.clock=t;}else world(vw,vh);
+ if(G25.cut&&page==1)film25(vw,vh);else if(dawn23()||film19()){float x=s.x,y=s.y,z=s.z,a=s.yaw,b=s.pitch,t=s.clock;if(dawn23())morningCamera23();else shot19();world(vw,vh);s.x=x;s.y=y;s.z=z;s.yaw=a;s.pitch=b;s.clock=t;}else world(vw,vh);
  if(opt[3]!=4)rect(0,0,1280,720,opt[3]>4?0xfff4dd:0,ab(opt[3]-4)*15);
  panelPass(vw,vh);
 }
@@ -184,7 +207,7 @@ void start(void){
  Class wc={32,proc,0,0,inst,0,LoadCursorW(0,(H)32512),0,0,L"KubanNative"};
  if(!RegisterClassW(&wc))fail();
  int sw=GetSystemMetrics(0),sh=GetSystemMetrics(1),w=sw>1930?1920:sw-60;if(w*9/16>sh-112)w=(sh-112)*16/9;int h=w*9/16;
- H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 2.4",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
+ H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 2.5",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
  if(!win)fail();
  H dc=GetDC(win);B fmt[40]={40,0,1,0,37,0,0,0,0,32,[23]=24};int id=ChoosePixelFormat(dc,fmt);
  if(!id||!SetPixelFormat(dc,id,fmt)||!wglMakeCurrent(dc,wglCreateContext(dc)))fail();
@@ -204,7 +227,7 @@ void start(void){
  int vw=w,vh=h;if(w*9>h*16)vw=h*16/9;else vh=w*9/16;
  int newx=(m.x-center.x)*1280/(vw?vw:1)+640,newy=(m.y-center.y)*720/(vh?vh:1)+360;
  mapPointer(&newx,&newy);moved=mx!=newx||my!=newy;mx=newx;my=newy;
- if(page==1&&!book24&&!TR.read){if(focus&&!key[9]&&!key[73]){float rate=(key[2]?.0011f:.0021f)*(.25f+.15f*opt[1]);s.yaw-=(m.x-center.x)*rate;s.pitch=cap(s.pitch-(m.y-center.y)*rate*(opt[7]?-1:1),-1.23,1.23);}
+ if(page==1&&!book24&&!TR.read&&!G25.cut){if(focus&&!key[9]&&!key[73]){float rate=(key[2]?.0011f:.0021f)*(.25f+.15f*opt[1]);s.yaw-=(m.x-center.x)*rate;s.pitch=cap(s.pitch-(m.y-center.y)*rate*(opt[7]?-1:1),-1.23,1.23);}
  else if(!focus){ShowCursor(0);focus=1;}SetCursorPos(center.x,center.y);}
  else if(focus){ShowCursor(1);focus=0;}
  update(dt);if(cacheJob)buildCache();stream();draw(w,h);SwapBuffers(dc);Sleep(2);

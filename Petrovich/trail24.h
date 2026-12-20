@@ -7,13 +7,19 @@ static Lot site24(){
  if(zone24!=s.chapter){
   zone24=s.chapter;float x=0,y=0;
   for(int j=0;j<12;j++){
+   if(j==4&&s.chapter!=4&&s.chapter!=9&&s.chapter!=10){x=s.chapter==5?52:s.chapter==8?0:s.chapter==7?-96:-48;y=s.chapter==5||s.chapter==11?-80:s.chapter==7?0:80;}
+   if(j==8&&s.chapter!=9){x=s.chapter==5?0:s.chapter==6?54:s.chapter==7?-48:s.chapter==10?46:96;y=s.chapter==4||s.chapter==7||s.chapter==11?-80:s.chapter==8?80:s.chapter==10?36:s.chapter==5?-41:0;}
+
    float best=9999;
    for(int i=1;i<100;i++){
     if(i%7==0||beacon(i)||i==3)continue;
     int seen=0;for(int k=0;k<j;k++)if(sites24[k]==i)seen=1;
     Lot l=lots[i];float u=entryX(l,9),v=entryY(l,9);
     if(seen||ab(v)>194||u< -185||u>280||solid(u,v)||solid(l.x,l.y))continue;
-    float score=ab(dist(x-u,y-v)-(235+(j*31+s.chapter*23)%100))+(mixBits(i+j*117+s.chapter*317)%47);
+    float step=dist(x-u,y-v);
+    float ax=s.chapter==4?(j<8?96:12):s.chapter==5?(j<4?52:0):s.chapter==6?(j<4?-48:j<8?54:144):s.chapter==7?(j<8?-72:144):s.chapter==8?j*9:s.chapter==9?96:s.chapter==10?39:j<4?-48:96;
+    float ay=s.chapter==4?(j<8?-80:0):s.chapter==5?(j<4?-80:j<8?-41:0):s.chapter==6?(j<4?80:j<8?0:80):s.chapter==7?(j<4?0:-80):s.chapter==8||s.chapter==9?80:s.chapter==10?12:-80;
+    float score=ab(step-39)+.91*dist(u-ax,v-ay)+(mixBits(i+j*117+s.chapter*317)%14);
     if(score<best){best=score;sites24[j]=i;}
    }
    Lot l=lots[sites24[j]];x=l.x;y=l.y;
@@ -25,23 +31,29 @@ static Goal objective24(){
  Lot l=site24();int t=job24();
  return (Goal){t?entryX(l,9):l.x,t?entryY(l,9):l.y,radio24[chapterNote24()][t+1],t==0?L"ДОМ":t==1?L"РЕМОНТ":t==2?L"ОБОРОНА":L"ЭФИР"};
 }
-static int waves24(){return job24()==2?2+(s.chapter>=8):1;}
+static int waves24(){return job24()==2?2+(s.chapter>=8):s.chapter==10?2:1;}
 static void deploy24(Goal g,float d){
+ if(G25.live&&!TR.wave&&!job24()&&s.chapter<10&&d<38&&key[17]&&s.cool[1]<=0&&!torch){
+  if(d<5){TR.wave=1;TR.practice[3]++;say(L"Прошёл тихо. Патруль не заметил тебя.");}
+  return;
+ }
  if(d>38||locked()||TR.wave>=waves24()||(TR.wave&&d>16))return;
  Lot l=site24();float x=entryX(l,9),y=entryY(l,9);
- int n=2+(s.chapter>=6)+(s.level>=3)+(job24()==2)+(TR.step%3==1)-!!TR.support;
+ int n=(s.chapter==10?7:s.chapter==11?5:2)+(s.chapter>=6)+(s.level>=3)+(job24()==2)+(TR.step%3==1)-!!TR.support;
  int role=s.chapter>=10?DIVER:TR.wave?SPRINTER:s.chapter>=7?GUARD:TR.step%2?REBEL:RAIDER;
  BTL.phase=TR.wave>0;
- if(pack(n,x,y,1,role)||d<4){TR.wave++;TR.support=0;if(TR.wave>1)say(L"Подкрепление со стороны дороги!");}
+ if(pack(n,x,y,1,role)||d<4){TR.wave++;if(TR.support)TR.support--;if(TR.wave>1)say(L"Подкрепление со стороны дороги!");}
 }
 static float target24(){return .2f+.1f*((chapterNote24()*5+3)%7);}
 static float sweep24(){return .5+.48*sn(s.clock*(2.5+.15*s.level));}
 static float band24(){return .09+.016*TR.more[2];}
 static void complete24(int answer){
- if(answer){TR.notes[chapterNote24()]=answer;if(answer==1)TR.support=1;else supplies(9);}
+ if(answer){TR.notes[chapterNote24()]=answer;if(answer==1)TR.support=1+level25(5,1);else supplies(9+4*level25(5,2));}
  TR.practice[3]++;if(job24()==1)TR.practice[1]+=2;if(job24()==3)TR.practice[5]+=2;
  if(job24()==2)TR.practice[2]+=2;
  s.road=empty.road;
+ G25.ambush=0;
+ if(s.chapter>=6&&job24()==2){G25.disaster++;G25.collapse=4;sound(7);}
  TR.step++;TR.wave=TR.read=0;TR.dial=s.hold=0;BTL.tag=-1;BTL.parts++;sound(4);save(0);
 }
 static void advance24(float d,float dt){

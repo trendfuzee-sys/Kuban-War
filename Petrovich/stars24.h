@@ -66,7 +66,35 @@ static void stars24(int i,float x,float size){
  center24(x,371,31*size,i==path24?PAPER:PALE,paths24[i][0]);
  for(int j=0;j<4;j++)rect(x+(j-2)*31,417,27,3,rank>j?AMBER:0x406379,255);
 }
+static void talentView25(){
+ int i=path24;
+ center24(640,116,29,PAPER,paths24[i][0]);
+ halo(640,190,50,50,AMBER,209);ring(640,190,5,5,1,PAPER,255);
+ for(int j=1;j<=2;j++){
+  float sign=j==1?-1:1,px=640,py=190;int chosen=j==branch25;U c=chosen?AMBER:0x79c6e2;
+  for(int n=0;n<3;n++){
+   float x=640+sign*(126+n*90),y=246+n*54+17*sn(n*2.35+gameTime*.7);
+   for(int a=1;a<6;a++)ray24(px,py,x,y,a,c,(chosen?235:136)/(a*a));
+   int learned=level25(i,j)>n;
+   halo(x,y,learned?49:29,learned?49:29,c,learned?220:128);
+   ring(x,y,learned?7:4,7,1,PAPER,255);ring(x,y,14,1.5,1,c,240);
+   if(chosen&&learn25>0&&n+1==level25(i,j))ring(x,y,15+68*(1-learn25),2,1,AMBER,230*learn25);
+   px=x;py=y;
+  }
+  float x=640+sign*282;
+  rect(x-248,406,496,87,chosen?0x204155:INK,223);
+  center24(x,418,23,c,branches25[i][(j-1)*2]);center24(x,457,16,PAPER,branches25[i][(j-1)*2+1]);
+ }
+ center24(640,524,18,PALE,*rank24(i)<2?L"Нужен второй ранг основного навыка":G25.fork[i]?L"Выбранная специализация сохраняется на весь рейс":L"Можно выбрать один из двух путей. На каждом по три ранга.");
+ int ok=train25(i);rect(360,574,560,60,ok?AMBER:0x182b39,250);
+ if(allowed25(i)){
+  U c=ok?INK:PALE;title(388,594,18,c,ok?L"ENTER    Изучить":L"Не хватает");figure(611,593,19,c,talentCost25(i));body(648,594,17,c,L"деталей");figure(771,593,19,c,talentStock25(i));body(797,594,17,c,L"матер.");
+ }else center24(640,594,18,PALE,G25.rank[i]==3?L"Путь освоен":L"Недоступно");
+}
 static void wheelView24(){
+ rect(935,578,280,56,0x1d3b4e,233);center24(1075,596,18,AMBER,branch25?L"B    К созвездиям":L"B    Выбрать путь");
+ if(branch25){talentView25();return;}
+ if(learn25>0)halo(640,236,190,145,AMBER,134*learn25);
  for(int j=-2;j<=2;j++){
   float q=j+scroll24;if(ab(q)<2)stars24((path24+j+6)%6,640+385*q,1.1-.36*ab(q));
  }
@@ -89,30 +117,34 @@ static void wheelView24(){
  center24(640,647,14,AMBER,i<3?L"Третий ранг закрепит одну из трёх боевых специальностей":L"Походные навыки совместимы с любой специальностью");
 }
 static void bag24(){
- static const W *const names[]={L"Пистолет",L"Автомат",L"Дробовик",L"Аптечка",L"Собрать аптечку",L"Снарядить патроны",L"Собрать гранату"};
+ static const W *const names[]={L"Пистолет",L"Автомат",L"Дробовик",L"Аптечка",L"Собрать аптечку",L"Снарядить патроны",L"Собрать гранату",L"ПКМ",L"РПГ-7",L"Гаечный ключ"};
  int i=row24;
  title(120,119,23,AMBER,L"СНАРЯЖЕНИЕ");title(685,119,23,AMBER,L"ПОЛЕВАЯ МАСТЕРСКАЯ");
- for(int j=0;j<7;j++){
-  float y=170+60*j;int on=j==i;
-  rect(115,y,495,56,on?0x28505b:INK,222);if(on)rect(115,y,4,56,AMBER,255);
-  title(139,y+17,20,on?PAPER:PALE,names[j]);
-  if(j<3&&!unlocked(j))body(489,y+19,16,PALE,L"Закрыто");
-  else if(j<4)figure(531,y+16,20,AMBER,j==3?s.kits:j==BTL.gun?s.ammo+s.spare:BTL.clip[j]+BTL.box[j]);
-  if(j==BTL.gun)body(380,y+19,16,GREEN,L"В руках");
+ for(int j=0;j<10;j++){
+  int gun=j<3?j:j>=7?j-4:-1;float y=158+44*j;int on=j==i;
+  rect(115,y,495,41,on?0x28505b:INK,222);if(on)rect(115,y,4,41,AMBER,255);
+  title(139,y+11,18,on?PAPER:PALE,names[j]);
+  if(gun>=0&&!unlocked(gun))body(489,y+11,16,PALE,L"Закрыто");
+  else if((gun>=0&&gun<5)||j==3)figure(531,y+10,18,AMBER,j==3?s.kits:gun==BTL.gun?s.ammo+s.spare:*clip25(gun)+*reserve25(gun));
+  if(gun==BTL.gun&&unlocked(gun))body(380,y+11,16,GREEN,L"В руках");
  }
  rect(659,170,502,416,INK,219);title(686,201,30,PAPER,names[i]);
- if(i<3){
+ if(i>=7){
+  int g=i-4;
+  body(686,279,18,PALE,g==3?L"БМП на спуске в катакомбы":g==4?L"Пост Кровчинского на берегу":L"Двор Петровича");
+  if(unlocked(g)&&g!=5){figure(686,338,31,PAPER,g==BTL.gun?s.ammo:*clip25(g));body(758,342,17,PALE,L"в оружии");figure(890,338,31,AMBER,g==BTL.gun?s.spare:*reserve25(g));body(970,342,17,PALE,L"в запасе");}
+ }else if(i<3){
   body(686,282,19,PALE,L"Магазин");body(883,282,19,PALE,L"В запасе");
   if(unlocked(i)){figure(686,315,38,AMBER,i==BTL.gun?s.ammo:BTL.clip[i]);figure(883,315,38,AMBER,i==BTL.gun?s.spare:BTL.box[i]);}
   body(686,401,17,PALE,i==0?L"Для одиночных точных выстрелов.":i==1?L"Стреляй короткими очередями.":L"Вблизи сбивает врага с ног.");
  }else if(i==3){
-  body(686,282,20,PALE,L"Восстановит до 70 здоровья");figure(686,338,34,PAPER,s.hp);body(762,350,18,PALE,L"/ 130");
+  body(686,282,20,PALE,L"Перевязаться и восстановить здоровье");figure(686,338,34,PAPER,s.hp);body(762,350,18,PALE,L"/ 130");
  }else{
   body(686,278,20,PALE,i==4?L"4 детали и 2 материала":i==5?L"3 детали и 1 материал":L"5 деталей и 2 материала");
-  body(686,337,19,GREEN,i==4?L"+1 аптечка":i==6?L"+1 граната":BTL.gun==2?L"+4 патрона для дробовика":BTL.gun?L"+10 патронов для автомата":L"+10 патронов для пистолета");
+  body(686,337,19,GREEN,i==4?L"+1 аптечка":i==6?L"+1 граната":BTL.gun>=4?L"Выбери другое оружие":BTL.gun==3?L"+10 патронов для ПКМ":BTL.gun==2?L"+4 патрона для дробовика":BTL.gun?L"+10 патронов для автомата":L"+10 патронов для пистолета");
  }
  rect(685,501,446,58,AMBER,244);
- center24(908,519,19,INK,i<3?(unlocked(i)?L"ENTER    Взять в руки":L"Откроется по сюжету"):i==3?L"ENTER    Использовать":L"ENTER    Собрать");
+ center24(908,519,19,INK,(i<3||i>=7)?(unlocked(i>=7?i-4:i)?L"ENTER    Взять в руки":L"Откроется по сюжету"):i==3?L"ENTER    Использовать":L"ENTER    Собрать");
  body(120,613,18,PALE,L"Гранаты");figure(216,611,20,PAPER,BTL.grenades);body(319,613,18,PALE,L"Обыскано домов");figure(494,611,20,PAPER,TR.searches);
  body(687,613,18,PALE,L"Спасено семей");figure(862,611,20,PAPER,s.oldtown);
 }
@@ -134,7 +166,7 @@ static void talk24(){
 }
 static void showBook24(){
  sky24();if(book24!=1)rect(0,0,1280,720,INK,108);
- title(66,43,21,PAPER,L"ПЕТРОВИЧ");int lv=1;for(int j=0;j<6;j++)lv+=*rank24(j);
+ title(66,43,21,PAPER,L"ПЕТРОВИЧ");int lv=1;for(int j=0;j<6;j++)lv+=*rank24(j)+G25.rank[j];
  body(212,47,15,AMBER,L"УР.");figure(251,43,20,PAPER,lv);
  for(int j=1;j<=3;j++){
   int active=j==(TR.read?3:book24);float x=360+180*(j-1);
@@ -143,6 +175,7 @@ static void showBook24(){
  }
  body(927,47,15,PALE,L"Детали");figure(994,44,18,PAPER,BTL.parts);body(1055,47,15,PALE,L"Материалы");figure(1166,44,18,PAPER,s.essence);
  rect(62,80,1156,1,PALE,74);
- if(book24==1)wheelView24();else if(book24==2)bag24();else talk24();
- center24(640,683,16,PALE,TR.read?L"Выбери ответ     /     1   или   2":book24==1?L"A   D    /    Колесо мыши     Вращать             W   S     Выбрать ранг             TAB     Разделы             ESC     Назад":book24==2?L"W   S    /    Колесо мыши     Выбор             TAB     Разделы             ESC     Назад":L"A   D     Листать записи             TAB     Разделы             ESC     Назад");
+ glPushMatrix();if(!TR.read)glTranslatef(0,34*(1-ease(opening25)),0);
+ if(book24==1)wheelView24();else if(book24==2)bag24();else talk24();glPopMatrix();
+ center24(640,683,16,PALE,TR.read?L"Выбери ответ     /     1   или   2":book24==1&&branch25?L"A   D    Выбор пути        ENTER    Изучить        B    Назад":book24==1?L"A   D    /    Колесо мыши     Вращать             W   S     Выбрать ранг             TAB     Разделы             ESC     Назад":book24==2?L"W   S    /    Колесо мыши     Выбор             TAB     Разделы             ESC     Назад":L"A   D     Листать записи             TAB     Разделы             ESC     Назад");
 }

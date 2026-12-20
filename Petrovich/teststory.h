@@ -14,6 +14,7 @@ static void storyTest(int route,int snaps){
   if(snaps&&i==0)frame("danil.ppm");
   for(int j=0;j<24&&page==1;j++){
    hitguards();Goal g=goal();s.x=g.x;s.y=g.y;for(int u=0;u<4;u++){update(.016);hitguards();}
+   if(pickup25()){press(69);assert(G25.cut);press(32);assert(!G25.cut);continue;}
    if(field24()){for(int z=0;z<5;z++){hitguards();update(.016);}hitguards();if(job24()==1)for(int z=0;z<230&&ab(sweep24()-target24())>.07;z++)update(.016);if(job24()==3)while(TR.dial<target24())press(39);int old=TR.step;press(69);if(TR.read)press(49+route%2);assert(TR.step==old+1);continue;}
    if(s.chapter==8&&!s.stage){press(route%2?'1':'2');continue;}
    if(receiver14()){for(int q=0;q<125&&s.progress[0]<frequency14();q++)press(39);press('E');assert(s.mag[3]);}

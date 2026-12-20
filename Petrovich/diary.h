@@ -6,6 +6,7 @@ static void road(){
  if(dawn23()&&age<12){morningProps23();return;}
  crowd23();
  if(casting)return;
+ if(pickup25())return;
  Goal g=goal();
  if(field24()){int t=job24();if(t==2)villager23(25,g.x,g.y,angle(s.x-g.x,s.y-g.y)*57.2958,s.clock);else if(t)prop18(t==1?14:16,g.x,g.y,0);return;}
  if(!(s.chapter==6&&s.stage==1)&&!(s.chapter==4&&!s.stage)&&!(s.chapter==5&&s.stage==2)&&!(s.chapter>=10&&s.stage==2)){

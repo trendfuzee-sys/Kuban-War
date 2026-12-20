@@ -4,11 +4,46 @@
 
 Код стратегии находится в корне репозитория. Все файлы этой версии FPS находятся в каталоге Petrovich.
 
-## Версия 2.4
+## Версия 2.5
 
-[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.4/KubanWar-2.4.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
+[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.5/KubanWar-2.5.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
 
 Сохраните EXE в отдельную папку с правом записи. Первый запуск возможен без дополнительных загрузок. Нажмите **P** в главном меню, чтобы заранее создать покрытия всех восьми районов. Подготовка добавит 8,59 ГБ к EXE и ускорит подгрузку участков. Esc прерывает подготовку после текущего участка. Повторный запуск пропускает готовые районы. Игра без кэша создаёт те же участки по мере движения. В низком режиме графики детальные покрытия не используются. Для освобождения места закройте игру и удалите только файлы Kuban10-04.map … Kuban10-11.map.
+
+### Версия 2.5 · Из станицы к морю
+
+Для полного вступления начните новую игру. Старые сохранения сохраняют доступ к ранее выданному оружию. Оружейные сцены запускаются по E рядом с целью. Пробел пропускает сцену и выдаёт предмет.
+
+1. В первый день Петрович выходит без оружия и забирает гаечный ключ из навоза.
+2. Во дворе Данила он откапывает ТТ из тайника времён чеченской войны.
+3. Перед посадкой в автобус дед отдаёт ружьё.
+4. В городе автомат остаётся у погибшего полицейского.
+5. На спуске в катакомбы пулемёт можно снять с застрявшей БМП.
+6. На берегу боец Кровчинского подбивает правительственный танк. После нападения нежити Эстона заберите РПГ.
+
+**Управление.** Клавиша F меняет оружие. В рюкзаке I можно выбрать конкретный ствол. ЛКМ наносит удар выбранным ключом, Q служит для быстрого удара. R запускает ручную перезарядку. Повторное нажатие в зелёной зоне ускоряет процесс, ошибка добавляет время. Дробовик заряжается по одному патрону. Огонь прерывает дозарядку, если в оружии уже есть патрон.
+
+**Граната.** Нажмите G для подготовки и отпустите для броска. В игре запал срабатывает после снятия чеки, включая время в руке. На экране виден остаток времени. ПКМ при броске сокращает дальность. Граната отскакивает от земли и препятствий. Взрыв опасен для самого Петровича.
+
+**Развитие.** В меню K нажмите B для просмотра двух путей текущего созвездия. Достигнув второго ранга основы, выберите путь клавишами A и D, подтвердите Enter. Покупка закрепляет выбор. У каждого пути три ранга. Всего доступно 24 базовых ранга и 36 рангов на альтернативных путях с ограничениями совместимости.
+
+**Мир.** Поручения сгруппированы вокруг ближайших домов. Можно подобраться к дому без фонаря на Ctrl, спасти связного или вступить в перестрелку. В городской части после боёв падают верхние этажи отдельных зданий. Разрушение постановочное. Старые задания с ящиком и бочкой отключены. На арене с волнами растут сила противников и число подкреплений, сокращается передышка.
+
+**Источники новых моделей.** Sketchfab через Objaverse, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Масштаб, ориентация, текстуры и анимационные кадры адаптированы для движка. Загрузки и SHA-256 перечислены в sources18.json.
+
+- [Grenade RGD-5](https://sketchfab.com/3d-models/886637c9482b4cc4960d0112684baac6) — _Alexandr, CC Attribution
+- [PKM Machine Gun](https://sketchfab.com/3d-models/79bc67a78b434e65950f0257fe5f09a5) — Li Zheng, CC Attribution
+- [RPG 7 ( Free Model )](https://sketchfab.com/3d-models/99c0af8a1803490a86edc48cd3bfc700) — javadbayat, CC Attribution
+- [Infantry Fighting Vehicle - IFV](https://sketchfab.com/3d-models/b269c080bfef4203bc4e25b554b01709) — Tom Zimmermann, CC Attribution
+- [T-90](https://sketchfab.com/3d-models/88442c85d6b94ce98d36f12f46b65a96) — sart99, CC Attribution
+- [Sapper Shovel](https://sketchfab.com/3d-models/bbeccddc996346b8bde4b66e16d1d12e) — Herr Wolf, CC Attribution
+- [Manure Heap Material I](https://sketchfab.com/3d-models/988b0894fc71497e9358a3371c39e12d) — ProjectNature, CC Attribution
+- [Dirt Pile - Photoscan (Optimized)](https://sketchfab.com/3d-models/03e17bc56a23488bb6f51cf215b34f5b) — Coozy, CC Attribution
+- [A Pile Of Concrete Debris - 3D Scan](https://sketchfab.com/3d-models/194bec2429da4b74b3926ac981616da8) — Alben Tan, CC Attribution
+- [Zombie Walk](https://sketchfab.com/3d-models/7625e9b55ed1486095df035bfd841915) — byigleass, CC Attribution
+- [Realistic Male Police Officer](https://sketchfab.com/3d-models/5378137d69c34df3bedf334af58a7950) — Realistic 3d, CC Attribution
+- [TT-33 Pistol](https://sketchfab.com/3d-models/a644aca2fc8d4b55a164e67dc1b8d732) — János István Papp, CC Attribution
+- [Ak-74](https://sketchfab.com/3d-models/14bf00d34e194a598f670970425a9d7f) — BRAIN_ZIP, CC Attribution
 
 ### Версия 2.4 · Созвездия Кубани
 

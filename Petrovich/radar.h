@@ -146,6 +146,7 @@ static void hud(){
  rect(83,40,28,1,AMBER,212);title(123,30,17,PAPER,episode(s.chapter));
  body(51,60,17,PAPER,g.text);
  }
+ if(G25.evac>0&&!below22()&&m.aim<.75)mark(G25.civilianX,G25.civilianY,2.1,GREEN,L"СВЯЗНОЙ",lensNow());
  if(fury20>0){title(577,178,18,RED,L"ФОРСАЖ");rect(572,201,32*fury20,3,RED,255);}
  if(opt[13]&&m.aim<.7)radar();
  grad(0,579,1280,141,INK,0,191,1);
@@ -160,7 +161,12 @@ static void hud(){
  if(torch)title(133,667,12,AMBER,L"СВЕТ");
  if(s.cool[1]>0)title(221,667,12,RED,L"ШУМ");
  else if(key[17]&&!torch)title(221,667,12,GREEN,L"ТИХО");
- if(ARMED){
+ if(BTL.gun==KEY25){title(1022,622,21,PAPER,gunName(KEY25));if(G25.mask)body(1022,652,16,AMBER,L"ЛКМ    Удар      F    Смена");}
+ else if(ARMED){
+  if(G25.pin||G25.thrown){
+   title(510,410,16,AMBER,G25.pin==1?L"СНЯТИЕ ЧЕКИ":G25.pin?L"ОТПУСТИ G ДЛЯ БРОСКА":L"ГРАНАТА");
+   rect(510,437,260*(G25.pin==1?1:G25.fuse/3.65),4,RED,255);
+  }
   halo(1240,653,497,112,INK,228);rect(1050,627,1,41,PALE,125);combatHUD();title(1080,607,15,PALE,gunName(BTL.gun));title(1217,607,13,AMBER,L"F");
   figure(1077,627,37,s.ammo<4?AMBER:PAPER,s.ammo);rect(1141,635,1,26,PALE,172);figure(1155,636,23,PALE,s.spare);
   float cell=156.f/capacity(BTL.gun);for(int j=0;j<capacity(BTL.gun);j++)rect(1080+cell*j,676,cell-1,3,j<s.ammo?PAPER:INK,225);
@@ -173,7 +179,7 @@ static void hud(){
    title(562,432,15,PAPER,L"R   В ЗЕЛЁНОЙ ЗОНЕ");
   }
   if(s.reload>0){rect(1080,676,153*cap(1-s.reload/reloadTime(),0,1),3,AMBER,255);title(1080,573,15,PAPER,L"Перезарядка");}
-  else if(s.ammo<4)title(1080,573,15,AMBER,L"R   Перезарядить");
+  else if(s.ammo<(BTL.gun==RPG25?1:4))title(1080,573,15,AMBER,L"R   Перезарядить");
   if(opt[9]){if(BTL.gun==BUCK)ring(640,360,ads?21:40,1,1,PAPER,145);ring(640,360,2,2,1,PAPER,255);if(s.hit>0)ring(640,360,10,2,1,RED,255);}
  }
  glPopMatrix();

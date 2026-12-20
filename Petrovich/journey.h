@@ -13,6 +13,7 @@ static void departure(int chapter,int route){
  arm();
  scene(2*(chapter-4));save(0);notice=0;
 }
+static void begin25();
 static void converse(){
  int id=s.scene-1;
  if(id==2||id==12){
@@ -24,14 +25,15 @@ static void converse(){
  if(!tap[13])return;
  if(id==15){page=6;s.stage=3;save(0);notice=0;return;}
  if(id%2){nextFight();return;}
- s.scene=0;page=1;leg24();save(0);notice=0;
+ s.scene=0;page=1;leg24();if(pickup25()==1)begin25();save(0);notice=0;
 }
 typedef struct {float x,y;const W *text;const W *tag;} Goal;
-static Goal objective24();
+static Goal objective24(),storyGoal25();
 static void advance24(float,float);
 static void deploy24(Goal,float);
 #include "events.h"
 static Goal goal(){
+ if(pickup25())return storyGoal25();
  if(field24())return objective24();
  int k=s.stage;
  switch(s.chapter){
@@ -77,6 +79,10 @@ static Goal goal(){
 #include "choice14.h"
 static void survival(float dt){
  Goal g=goal();float d=range(g.x,g.y);
+ if(pickup25()){
+  if(d<3&&tap['E']&&!G25.pin&&!G25.thrown&&!G25.rocket){G25.cut=pickup25();G25.time=0;s.reload=0;blockFire=1;sound(4);}
+  return;
+ }
  combat(dt,g,d);
  if(s.hp<=0){page=3;notice=0;return;}
  if(arena20)return;
@@ -96,7 +102,7 @@ static void survival(float dt){
  s.hold=0;
  if(s.chapter==4&&!s.stage)say(L"Данил. Аккумулятор сняли. Запасной в мастерской. Осторожно, там люди Борза.");
  if(s.chapter==7&&s.stage==0&&s.found<2){s.found++;sound(4);save(0);return;}
- if(s.chapter==5&&s.stage==0){s.route|=1;awardGun(RIFLE);BTL.grenades=2+(s.oldtown>=4);}
+ if(s.chapter==5&&s.stage==0){s.route|=1;if(!G25.live)awardGun(RIFLE);BTL.grenades=2+(s.oldtown>=4);}
 
  if(s.stage<2){
   int old=unlocked(RIFLE);
@@ -106,8 +112,8 @@ static void survival(float dt){
    for(int i=0;i<16;i++)UTS[i]=(Unit){0};
    say(L"Нина. Спускайся под общежитие. За поворотом засада.");
   }
-  if(s.chapter==4&&s.stage==2)awardGun(BUCK);
-  if(!old&&unlocked(RIFLE))awardGun(RIFLE);
+  if(s.chapter==4&&s.stage==2)if(!G25.live)awardGun(BUCK);
+  if(!old&&unlocked(RIFLE))if(!G25.live)awardGun(RIFLE);
   stopover(s.stage);return;
  }
  scene(2*(s.chapter-4)+1);save(0);notice=0;

@@ -26,4 +26,5 @@ with open('data','wb') as out:
  with open('actors20.bin','rb') as f:shutil.copyfileobj(f,out)
  with open('locations22.bin','rb') as f:shutil.copyfileobj(f,out)
  with open('village23.bin','rb') as f:shutil.copyfileobj(f,out)
+ with open('arsenal25.bin','rb') as f:shutil.copyfileobj(f,out)
  out.write(Path('sound20.bin').read_bytes())

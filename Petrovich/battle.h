@@ -1,50 +1,59 @@
 #include "cases14.h"
 #include "chiefs19.h"
-static int blockFire;
+static int blockFire,wave20;
 #define fury20 s.flash
 static int darkCabin();
 static int unlocked(int gun){
- if(!gun||arena20)return 1;
+ if(arena20)return gun<6;
+ if(G25.live)return !!(G25.mask&(1<<gun));
+ if(!gun||arena20)return gun<3;
+ if(gun>2)return 0;
  if(gun==BUCK)return s.chapter>4||(s.chapter==4&&s.stage>=2);
  return s.chapter>=7||(s.chapter==6&&s.stage>=2)||(s.route&1);
 }
 static void cycleWeapon();
 static void awardGun(int gun);
 static float kick,sideKick,heat,shove;
-static const W *gunName(int i){return i==0?L"Пистолет":i==1?L"Автомат":L"Дробовик";}
+static const W *gunName(int i){return i==5?(G25.mask?L"Гаечный ключ":L"Пустые руки"):i==4?L"РПГ-7":i==3?L"ПКМ":i==0?L"Пистолет":i==1?L"Автомат":L"Дробовик";}
 static const W *foeName(int r){
  switch(r){case HOUND:return L"Борз";case SCOPE:return L"Линза";case MORTAR:return L"Кочегар";case BELL:return L"Регент";case REBEL:return L"Казак-бунтарь";case SPRINTER:return L"Разведчик";case GUNNER:return L"Стрелок";case GUARD:return L"Броневик";
  case DIVER:return L"Подрывник";case CALLER:return L"Звонарь";case CAPTAIN:return L"Боцман Эстона";}
- return s.chapter>=9?L"Утопленник Эстона":L"Налётчик";
+ return s.chapter>=10?L"Утопленник Эстона":L"Налётчик";
 }
 static float sizeOfFoe(int r){return r==CAPTAIN?1.12:chief19(r)?1.055:r==GUARD?1.04:r==SPRINTER?.96:1;}
-static int capacity(int g){return (g==0?12:g==1?30:6)+(BTL.up[1]?g==0?6:g==1?12:2:0);}
-static float reloadTime(){return (BTL.gun==0?1.03:BTL.gun==1?1.55:1.75)*(BTL.up[1]>=2?.79:1);}
+static int capacity(int g){return g==3?50:g>=4?1:(g==0?12:g==1?30:6)+(BTL.up[1]?g==0?6:g==1?12:2:0);}
+static float reloadTime(){return (1-.07*level25(1,1))*(BTL.gun==3?5.4:BTL.gun==4?4.6:G25.live||arena20?(BTL.gun==0?1.76:BTL.gun==1?2.45:.73):(BTL.gun==0?1.03:BTL.gun==1?1.55:1.75))*(BTL.up[1]>=2?.79:1);}
+static int *clip25(int i){return i<3?BTL.clip+i:G25.clip+i-3;}
+static int *reserve25(int i){return i<3?BTL.box+i:G25.box+i-3;}
 static void arm(){
  for(int i=0;i<3;i++){BTL.clip[i]=capacity(i);BTL.box[i]=(TR.full?(i==0?18:i==1?28:6):i==0?42:i==1?90:18);}
  fury20=0;s.pistol=1;s.ammo=BTL.clip[0];s.spare=BTL.box[0];s.reload=0;
+ if(G25.live){
+  G25.clip[0]=50;G25.box[0]=25;G25.clip[1]=1;G25.box[1]=2;
+  if(!(G25.mask&1)){BTL.gun=KEY25;s.ammo=s.spare=s.pistol=0;}
+ }
  BTL.grenades=s.chapter>=6?2:0;BTL.tag=-1;heat=kick=sideKick=shove=0;
 }
 static void nextFight(){
  int rescued=s.mag[0],loss=s.mag[1],path=s.aspect,stock=s.essence,families=s.oldtown;
  int a=BTL.up[0],b=BTL.up[1],c=BTL.up[2],p=BTL.parts,k=s.kills,record=BTL.record;
- Trail24 past=TR;departure(s.chapter+1,s.route);TR=past;TR.step=TR.stop=0;BTL.up[0]=a;BTL.up[1]=b;BTL.up[2]=c;BTL.parts=p;BTL.record=record;s.kills=k;
+ Gear25 old=G25;Trail24 past=TR;departure(s.chapter+1,s.route);G25.live=old.live;G25.mask=old.mask;for(int j=0;j<6;j++){G25.rank[j]=old.rank[j];G25.fork[j]=old.fork[j];}TR=past;TR.step=TR.stop=0;BTL.up[0]=a;BTL.up[1]=b;BTL.up[2]=c;BTL.parts=p;BTL.record=record;s.kills=k;
  s.aspect=path;s.essence=stock;s.oldtown=families;
  s.mag[0]=rescued;s.mag[1]=loss;arm();if(families>=2)s.kits++;if(families>=4)BTL.grenades++;save(0);notice=0;
 }
 static void selectGun(int g){
- if(!unlocked(g))return;
- BTL.clip[BTL.gun]=s.ammo;BTL.box[BTL.gun]=s.spare;
- s.pickup19=0;BTL.gun=g;s.pistol=!g;s.ammo=BTL.clip[g];s.spare=BTL.box[g];s.reload=0;change=.35;sound(2);
+ if(!unlocked(g)||G25.pin)return;
+ *clip25(BTL.gun)=s.ammo;*reserve25(BTL.gun)=s.spare;
+ s.pickup19=0;BTL.gun=g;s.pistol=!g;s.ammo=*clip25(g);s.spare=*reserve25(g);s.reload=0;change=.35;sound(2);
 }
 static void restore14(){
- if(BTL.gun<0||BTL.gun>2){arm();return;}
+ if(BTL.gun<0||BTL.gun>5){arm();return;}
  if(!unlocked(BTL.gun)){selectGun(0);change=0;}
  if(!TR.full&&s.chapter==4)BTL.grenades=0;
 }
 static void cycleWeapon(){
- for(int j=1;j<3;j++){int g=(BTL.gun+j)%3;if(unlocked(g)){selectGun(g);return;}}
- say(L"В мастерской у аккумулятора остался дедов дробовик.");
+ for(int j=1;j<6;j++){int g=(BTL.gun+j)%6;if(unlocked(g)){selectGun(g);return;}}
+ say(L"Другого оружия пока нет.");
 }
 static void awardGun(int gun){
  if(!unlocked(gun))return;
@@ -53,6 +62,10 @@ static void awardGun(int gun){
 }
 #include "skills23.h"
 static void supplies(int n){
+ if(BTL.gun==KEY25||BTL.gun==RPG25){
+  if(unlocked(0))*reserve25(0)=cap(*reserve25(0)+n,0,100);
+  return;
+ }
  if(TR.full){int limit=BTL.gun==BUCK?32:100;if(s.spare<limit)s.spare=cap(s.spare+(BTL.gun==BUCK?(n+2)/3:n),0,limit);return;}
  s.spare=cap(s.spare+n,0,320);
  for(int i=0;i<3;i++)if(i!=BTL.gun&&unlocked(i))BTL.box[i]=cap(BTL.box[i]+(i==BUCK?2:i==RIFLE?9:4),0,320);
@@ -98,12 +111,19 @@ static int breakSeal(float dx,float dy,float pitch,float near){
 }
 static int barrel18(float,float,float,float);
 static void grenade18(float,float);
+static void ballistic25(float);
 static void shoot(){
+ if(BTL.gun==RPG25){
+  if(G25.rocket)return;
+  G25.rocket=1;G25.flight=0;G25.rx=s.x;G25.ry=s.y;G25.rz=s.z+altitude(s.x,s.y)-.12;
+  G25.dx=cs(s.yaw)*cs(s.pitch);G25.dy=sn(s.yaw)*cs(s.pitch);G25.dz=sn(s.pitch);
+  s.ammo--;s.cd=.9;BTL.burst=.12;kick=.082;sound(7);return;
+ }
  int g=BTL.gun,rounds=g==BUCK?10:1;
  for(int k=0;k<rounds;k++){
   float r=k?(k<4?.043:.085)*(ads?.62:1):0;
   float spread=s.focus18>0?0:(ads?.002:.006)*heat+(key[16]?.018:0);
-  if(BTL.up[0]>=2)spread*=.62;
+  spread*=1-.12*level25(0,1);if(BTL.up[0]>=2)spread*=.62;
   float yaw=s.yaw+r*sn(k*2.4)+spread*sn(s.clock*53),pitch=s.pitch+r*cs(k*2.4)+spread*cs(s.clock*71);
   float dx=cs(yaw),dy=sn(yaw),near=g==BUCK?27:110;int target=-1,head=0;
   for(int i=0;i<16;i++)if(UTS[i].hp>0){
@@ -116,7 +136,7 @@ static void shoot(){
   if(breakSeal(dx,dy,pitch,near))continue;
   if(target>=0){
    int type=BTL.ai[target].role;
-   float dmg=(g==0?37:g==1?26:14);
+   float dmg=(g==0?37:g==1?26:g==3?34:14);
    if(g==BUCK)dmg*=cap(1.27-near*.045,.32,1);
    if(head)dmg*=g==2?1.12:1.75;else if(type==GUARD||type==CAPTAIN)dmg*=BTL.up[0]>=3?.87:.58;
    if(!k){
@@ -127,9 +147,9 @@ static void shoot(){
    strike(target,dmg*(s.focus18>0?1.15f:1),0);BTL.spark=.13;BTL.sx=s.x+dx*near;BTL.sy=s.y+dy*near;BTL.sz=s.z+altitude(s.x,s.y)-altitude(BTL.sx,BTL.sy)+near*sn(pitch)/cs(pitch);
   }
  }
- eject14(g==BUCK);s.cool[1]=3;s.ammo--;s.cd=(g==0?.23:g==1?.086:.68)*(fury20>0?.66:arena20?.87:1);BTL.burst=.074;
- float rise=(g==0?.028:g==1?.016+.003*heat:.063)*(ads?.64:1);
- if(BTL.up[0])rise*=.74;
+ eject14(g==BUCK);s.cool[1]=3;s.ammo--;s.cd=(g==0?.23:g==1?.086:g==3?.079:.68)*(fury20>0?.66:arena20?.87:1);BTL.burst=.074;
+ float rise=(g==0?.028:g==1?.016+.003*heat:g==3?.024+.004*heat:.063)*(ads?.64:1);
+ rise*=1-.10*level25(0,2);if(BTL.up[0])rise*=.74;
  float sway=rise*.42*sn(s.clock*27+s.ammo*2.1);
  s.pitch=cap(s.pitch+rise,-1.23,1.23);s.yaw+=sway;
  kick+=rise*.8;sideKick+=sway*.85;heat=cap(heat+(g==1?.87:1.35),0,5);sound(g==BUCK?1:0);
@@ -145,16 +165,19 @@ static void weapons(float dt){
  s.pitch=cap(s.pitch-kick*amount,-1.23,1.23);s.yaw-=sideKick*amount;
  kick*=1-amount;sideKick*=1-amount;heat=cap(heat-dt*4.4,0,5);shove*=1-amount;
  BTL.burst-=dt;BTL.spark-=dt;BTL.punch-=dt;BTL.blastTime-=dt;
- if(tap['Q']&&s.cool[0]<=0){
+ if(G25.live||arena20)ballistic25(dt);
+ if(G25.pin||G25.cut||(G25.live&&!G25.mask))return;
+ if((tap['Q']||(BTL.gun==KEY25&&key[1]&&!blockFire))&&s.cool[0]<=0){
   int j=-1;float best=2.84;
   for(int i=0;i<16;i++)if(UTS[i].hp>0){
    float x=UTS[i].x-s.x,y=UTS[i].y-s.y,d=dist(x,y);
    if(d<best&&x*cs(s.yaw)+y*sn(s.yaw)>.24*d&&clearLine(UTS[i].x,UTS[i].y)){best=d;j=i;}
   }
   if(j>=0){strike(j,UTS[j].hp<BTL.ai[j].max*.35?9999:69+(BTL.up[2]>=2?13:0),1);sound(3);}
-  s.cool[0]=.57;BTL.punch=.32;
+  s.cool[0]=.57*(1-.09*level25(2,1));BTL.punch=.32;
  }
- if(tap['G']&&BTL.grenades&&BTL.blastTime<=0){
+ if(BTL.gun==KEY25)return;
+ if(!G25.live&&!arena20&&tap['G']&&BTL.grenades&&BTL.blastTime<=0){
   float t=0;
   for(float u=.2;u<=21;u+=.2){
    if(solid(s.x+cs(s.yaw)*u,s.y+sn(s.yaw)*u)||s.z+altitude(s.x,s.y)-altitude(s.x+cs(s.yaw)*u,s.y+sn(s.yaw)*u)+u*sn(s.pitch)-.004*u*u<0)break;
@@ -170,14 +193,17 @@ static void weapons(float dt){
  }
  int size=capacity(BTL.gun);
  if(s.reload>0){
+  if((G25.live||arena20)&&BTL.gun==BUCK&&key[1]&&s.ammo&&!blockFire){s.reload=0;return;}
   if(tap['R']&&!s.reloadTried19){
    s.reloadTried19=1;
    if(ab(1-s.reload/reloadTime()-reloadMark19())<=tolerance19()){
-    TR.practice[1]++;s.reload=0;s.focus18=BTL.up[1]>=3?2.3:.9;s.bonus19=.85;sound(4);
-   }else sound(17);
+    TR.practice[1]++;s.reload=(G25.live||arena20)?s.reload*.53:0;s.focus18=BTL.up[1]>=3?2.3:.9;s.bonus19=.85;sound(4);
+   }else{sound(17);if(G25.live||arena20)s.reload+=.38;}
   }
-  s.reload-=dt*(fury20>0?1.7:1);if(s.reload<=0){int n=size-s.ammo;if(n>s.spare)n=s.spare;s.ammo+=n;s.spare-=n;}}
- else if((tap['R']||(!s.ammo&&key[1]&&!blockFire))&&s.ammo<size&&s.spare){s.reloadTried19=0;s.reload=reloadTime();sound(2);}
+  s.reload-=dt*(fury20>0?1.7:1);if(s.reload<=0){int n=size-s.ammo;if(n>s.spare)n=s.spare;if((G25.live||arena20)&&BTL.gun==BUCK)n=1;
+  s.ammo+=n;s.spare-=n;
+  if((G25.live||arena20)&&BTL.gun==BUCK&&s.ammo<size&&s.spare){s.reload=reloadTime();s.reloadTried19=0;sound(2);}}}
+ else if((tap['R']||(!G25.live&&!arena20&&!s.ammo&&key[1]&&!blockFire))&&s.ammo<size&&s.spare){s.reloadTried19=0;s.reload=reloadTime();sound(2);}
  else if(!blockFire&&key[1]&&s.ammo&&s.cd<=0&&change<.12&&BTL.punch<=0)shoot();
 }
 static int threats(){
@@ -205,7 +231,7 @@ static int post(int i,float x,float y,int role,int group,int reserve){
   if(s.chapter==11&&s.stage==2&&ab(u-94)<6&&v>1&&v<5.4)continue;
   if(role==CAPTAIN&&v>0&&j<34)continue;
   if(!segmentFree(x,y,u,v))continue;
-  float life=vitality(role);
+  float life=vitality(role)*(arena20?1+.037*wave20:1);
   UTS[i]=(Unit){u,v,life,.49+.16*(i%5),0,0,(t+3.141593)*57.29578};
   BTL.ai[i]=(Tactics){role,group,life,0,u,v,0};s.fall[i]=0;return 1;
  }
@@ -216,6 +242,7 @@ static int pack(int n,float x,float y,int group,int lead){
  for(int i=0;i<16&&total<n;i++)if(UTS[i].hp<=0&&!(s.road.mode==4&&s.road.timer>0&&i==s.road.leader)){
   int k=(i+s.chapter*3+s.stage)%7;
   int type=!total?lead:k<2?SPRINTER:k==3&&s.chapter>=5?GUNNER:k==4&&s.chapter>=7?GUARD:k==5&&s.chapter>=9?DIVER:k==6&&s.chapter<9?REBEL:RAIDER;
+  if(G25.live&&s.chapter==10&&!chief19(type)&&type!=CALLER)type=i%4==0?DIVER:RAIDER;
   total+=post(i,x,y,type,group,BTL.phase!=0);
  }
  if(total&&range(x,y)<35)sound(2);return total;
@@ -249,6 +276,7 @@ static Assault assault(){
  return waves[s.chapter-4][s.stage<3?s.stage:2];
 }
 #include "encounter18.h"
+static void pressure25(Goal,float);
 static void director(Goal g,float d,float dt){
  int tag=s.stage*4+(s.chapter==7&&!s.stage?s.found:0);
  if(tag!=BTL.tag){
@@ -258,9 +286,18 @@ static void director(Goal g,float d,float dt){
  Assault w=assault();if(!w.count)return;
  if(!BTL.phase){
   int n=w.count+(s.level>=3)+(s.level==4)-(s.level==0)+(s.level>0&&s.chapter>=5)+(s.level>=2&&s.chapter>=8);
+  if(G25.live&&s.chapter==10)n+=6;
   if(s.chapter==8&&s.stage==1&&s.posts==1)n-=2;
   if(s.mag[2]&&n>2){n--;s.mag[2]=0;}else if(s.mag[1]>0&&n<7)n++;
-  if(pack(n,g.x,g.y,1,w.lead))BTL.phase=1;
+  if(pack(n,g.x,g.y,1,w.lead)){
+   BTL.phase=1;
+   if(G25.live&&s.chapter==10&&s.stage<2){
+    for(int j=0;j<16;j++)if(UTS[j].hp>0&&BTL.ai[j].group){
+     float coast=46+(j%2?1:-1)*(2.6+1.54*(j/2));
+     if(!solid(coast,29.4)){UTS[j].x=coast;UTS[j].y=29.4;UTS[j].stun=.17*j;}
+    }
+   }
+  }
   else if(d<3.1)BTL.phase=2;
   if(d>45)patrols(g);
  }
@@ -284,17 +321,18 @@ static void director(Goal g,float d,float dt){
 }
 static void wound(float amount){
  if(BTL.invul>0||s.cool[2]>1.09)return;
- s.hp-=amount*(.94+.39*s.level)*(BTL.up[2]?.88:1);BTL.invul=.17;shove=1;s.hurt=.31;sound(3);
+ s.hp-=amount*(arena20?1+.045*wave20:1)*(.94+.39*s.level)*(BTL.up[2]?.88:1);BTL.invul=.17;shove=1;s.hurt=.31;sound(3);
 }
 #include "attacks19.h"
 #include "arena20.h"
+
 static void combat(float dt,Goal g,float distance){
  fury20=cap(fury20-dt,0,4);
  s.focus18=cap(s.focus18-dt,0,2.2);BTL.combo-=dt;BTL.invul-=dt;
  if(arena20){horde20(dt);g.x=s.x;g.y=s.y;}else if(field24()){
-  if((TR.step+s.chapter)%2)route18(g,distance,dt);
+  pressure25(g,distance);
   deploy24(g,distance);
- }else{director(g,distance,dt);if(!below22())route18(g,distance,dt);}
+ }else{director(g,distance,dt);}
  if(s.focus18>0)dt*=.53;
  for(int i=0;i<16;i++){
   Unit *f=UTS+i;Tactics *a=BTL.ai+i;
@@ -347,7 +385,7 @@ static void combat(float dt,Goal g,float distance){
     if(threats()<7)pack(2,f->x,f->y,a->group,SPRINTER);
    }else if(type==GUNNER){if(miss<1.38)wound(19);}
    else if(boss){impact19(f,a,miss);continue;}
-   else if(type==DIVER){if(d<4.2)wound(26);if(s.chapter>=9)f->hp=0;else f->stun=1.4;sound(7);}
+   else if(type==DIVER){if(d<4.2)wound(26);if(s.chapter>=10)f->hp=0;else f->stun=1.4;sound(7);}
    else if(d<2.1)wound(type==GUARD?29:type==REBEL?22:14);
    f->wait=type==CALLER?6.5:type==GUNNER?1.38:1.24;
    continue;
@@ -360,7 +398,7 @@ static void combat(float dt,Goal g,float distance){
    a->lock=type==CALLER?1.55:type==GUNNER?.86:boss?windup19(type):type==DIVER?.91:type==GUARD?.57:.28;
    continue;
   }
-  float speed=(type==REBEL&&d<9?5.4:type==SPRINTER?5.12:type==DIVER?3.72:type==GUARD?1.76:2.52)*(.92+.055*s.level);
+  float speed=(arena20?1+cap(.028*wave20,0,.62):1)*(type==REBEL&&d<9?5.4:type==SPRINTER?5.12:type==DIVER?3.72:type==GUARD?1.76:2.52)*(.92+.055*s.level);
   float forward=d>reach?1:(type==GUNNER||type==SCOPE)&&d<7?-.6:0,strafe=(i%2?.29:-.29)*(d>4||type==GUNNER);
   if(arena20)speed*=1.23;
   if(!boss&&d>5&&d<19&&type==SPRINTER){

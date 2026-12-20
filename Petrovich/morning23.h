@@ -30,7 +30,7 @@ static void morningProps23(){
  glPushMatrix();
  glTranslatef((-.99+(wx+.99)*grab)*(1-fly)-.59*fly-.11*bounce,
  (-2.46+(wy+2.46)*grab)*(1-fly)-10.84*fly-.26*bounce,
- (.81+(wz-.81)*grab)*(1-fly)+.04*fly+2.5*fly*(1-fly)+.49*bounce*(1-bounce));
+ (.81+(wz-.81)*grab)*(1-fly)+.29*fly+2.5*fly*(1-fly)+.49*bounce*(1-bounce));
  glRotatef(28-17*grab+fly*525+37*bounce,0,0,1);
  glRotatef(-48*grab+408*fly+18*sn(bounce*3.14159),0,1,0);
  glRotatef(-25*grab*(1-fly),1,0,0);

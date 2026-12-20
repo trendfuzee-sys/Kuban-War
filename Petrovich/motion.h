@@ -25,10 +25,10 @@ static void locomotion(float dt){
  ads=key[2]&&ARMED;int crouch=key[17],sprint=key[16]&&s.energy>1&&a>0&&!ads&&!crouch;
  if(m.chapter!=s.chapter){m=idle;m.chapter=s.chapter;m.life=s.hp;m.stam=s.energy;m.yaw=s.yaw;m.air=cap(s.z-1.62,0,1.1);m.duck=cap((1.62-s.z)/.55,0,1);}
  s.cool[1]=cap(s.cool[1]-dt,0,3);s.cool[2]=cap(s.cool[2]-dt*(BTL.up[1]>=4&&s.cool[2]<1.09?2.36:1),0,2);
- if(tap['C']&&s.energy>=26&&!s.cool[2]&&m.air<.01&&!crouch){
+ if(tap['C']&&s.energy>=26-4*level25(3,2)&&!s.cool[2]&&m.air<.01&&!crouch){
   float k=16/(a&&b?1.414214:1);
   if(!a&&!b)a=-1;
-  m.vx=k*(a*co-b*si);m.vy=k*(a*si+b*co);s.cool[2]=1.25;s.energy-=fury20>0?8:26;
+  m.vx=k*(a*co-b*si);m.vy=k*(a*si+b*co);s.cool[2]=1.25;s.energy-=fury20>0?8:26-4*level25(3,2);
   m.lv=-.68;sound(28);
   // Reward a dodge inside a live attack's last quarter second.
   int evade=s.road.fuse>0&&s.road.fuse<.26&&range(s.road.tx,s.road.ty)<5;
@@ -62,7 +62,7 @@ static void locomotion(float dt){
   m.lv+=(-165*m.landing-18*m.lv)*h;m.landing+=m.lv*h;
  }
  float travel=dist(dx-s.x,dy-s.y),v=travel/dt;
- s.energy=cap(s.energy+dt*(sprint&&v>2?-17:11+2*TR.more[0]),0,100);
+ s.energy=cap(s.energy+dt*(sprint&&v>2?-17*(1-.12*level25(3,1)):11+2*TR.more[0]),0,100);
  m.aim=blend(m.aim,ads,17,dt);m.rush=blend(m.rush,sprint&&v>4,6,dt);
  m.lean=blend(m.lean,(-si*m.vx+co*m.vy)/5,9,dt);
  m.twist=blend(m.twist,cap((s.yaw-m.yaw)/dt,-3,3),13,dt);m.yaw=s.yaw;
@@ -86,10 +86,10 @@ static void locomotion(float dt){
  m.exhaust=blend(m.exhaust,1-s.energy*.01,2,dt);
  m.breathe+=dt*(1.9+3.4*m.exhaust);
  float p=m.pace*(1-.82*m.aim)*opt[14]*.25;
- m.cy=(.021*sn(bob)*p+.034*m.duck*opt[15]*.25);
- m.cz=-.024*cs(2*bob)*p+(.004+.012*m.exhaust)*sn(m.breathe)*opt[17]*.25+
-     m.landing*opt[16]*.25-.03*sn(m.reach*3.14159)*opt[18]*.25;
- m.roll=(m.lean*1.52+.24*m.twist)*opt[15]*.25+.34*sn(bob)*p+s.hurt*4*opt[18]*.25*(s.hurt>0);
+ m.cy=blend(m.cy,.021*sn(bob)*p+.034*m.duck*opt[15]*.25,24,dt);
+ m.cz=blend(m.cz,-.024*cs(2*bob)*p+(.004+.012*m.exhaust)*sn(m.breathe)*opt[17]*.25+
+     m.landing*opt[16]*.25-.03*sn(m.reach*3.14159)*opt[18]*.25,28,dt);
+ m.roll=blend(m.roll,(m.lean*1.52+.24*m.twist)*opt[15]*.25+.34*sn(bob)*p+s.hurt*4*opt[18]*.25*(s.hurt>0),24,dt);
  s.z=1.62-.55*m.duck+m.air;
  m.life=blend(m.life,s.hp,9,dt);m.stam=blend(m.stam,s.energy,12,dt);
  if(below22()){rain=wet=bolt=0;return;}
