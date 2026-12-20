@@ -56,7 +56,7 @@ static void radar(){
  if(!below22())for(int i=0;i<100;i++){
   float dx=(lots[i].x-s.x)*z,dy=(s.y-lots[i].y)*z;
   if(dist(dx,dy)>71)continue;
-  rect(x+dx-7,y+dy-5,14,11,beacon(i)&&!(s.used[i]&4)?0xca97cf:0x9ca49a,146);
+  rect(x+dx-7,y+dy-5,14,11,beacon(i)&&!(s.used[i]&4)?0xca97cf:occupied(i)?GREEN:s.used[i]&2?0x556266:0x9ca49a,146);
  }
  for(int j=0;j<16;j++)if(UTS[j].hp>0&&range(UTS[j].x,UTS[j].y)<46)
  ring(x+(UTS[j].x-s.x)*z,y-(UTS[j].y-s.y)*z,3,3,1,RED,255);
@@ -71,32 +71,27 @@ static void radar(){
  glPushMatrix();glTranslatef(x,y,0);glRotatef(-s.yaw*57.29578,0,0,1);
  color(PAPER,255);glBegin(4);glVertex3f(10,0,0);glVertex3f(-6,6,0);glVertex3f(-6,-6,0);glEnd();glPopMatrix();
 }
+#include "pathui23.h"
 static void inventory(){
  rect(0,0,1280,720,INK,212);plate(104,67,1072,586,0x182528,250);
- title(149,103,34,PAPER,L"МАСТЕРСКАЯ");title(893,115,17,AMBER,L"ДЕТАЛИ");figure(1038,104,30,AMBER,BTL.parts);
+ title(149,103,34,PAPER,L"МАСТЕРСКАЯ");title(555,115,16,GREEN,L"МАТЕРИАЛЫ");figure(689,107,25,GREEN,s.essence);title(893,115,17,AMBER,L"ДЕТАЛИ");figure(1038,104,30,AMBER,BTL.parts);
  rect(150,165,978,1,AMBER,135);
  for(int i=0;i<3;i++){
   int x=150+i*335;
   title(x,194,20,i==BTL.gun?AMBER:PALE,gunName(i));
   if(!unlocked(i)){body(x,229,15,AMBER,i==BUCK?L"Найти в мастерской":L"Спасти людей или завести тягач");}
   else{figure(x,227,29,PAPER,i==BTL.gun?s.ammo:BTL.clip[i]);title(x+56,235,17,PALE,L"/");figure(x+81,235,18,PALE,i==BTL.gun?s.spare:BTL.box[i]);}
-  int price=4+BTL.up[i]*4;
-  plate(x,304,298,173,BTL.parts>=price?0x493a28:0x253332,249);
-  figure(x+15,323,21,AMBER,i+1);
-  title(x+49,324,19,PAPER,i==0?L"УСИЛЕНИЕ":i==1?L"ПОДАЧА":L"БРОНЕЖИЛЕТ");
-  body(x+15,363,16,PALE,i==0?L"+20% урона оружия":i==1?BTL.up[i]?L"Перезарядка быстрее на 38%":L"Увеличенные магазины":L"–9% урона от врагов");
-  body(x+15,389,15,PALE,i==0?L"Для всех трёх стволов":i==1?L"Для всех трёх стволов":L"+25 к удару и +5 к лечению вблизи");
-  for(int j=0;j<2;j++)rect(x+15+j*36,441,30,4,j<BTL.up[i]?GREEN:0x485453,255);
-  if(BTL.up[i]==2)title(x+148,433,15,GREEN,L"МАКСИМУМ");
-  else{title(x+129,433,14,PALE,L"ДЕТАЛИ");figure(x+243,430,19,BTL.parts>=price?AMBER:RED,price);}
+  pathCard23(i,x);
  }
  title(150,507,15,GREEN,L"АПТЕЧКИ");figure(252,504,19,PAPER,s.kits);
  title(350,507,15,GREEN,L"ГРАНАТЫ");figure(449,504,19,PAPER,BTL.grenades);
  title(540,507,15,GREEN,L"В АВТОБУСЕ");figure(663,504,19,PAPER,people());
  title(737,507,15,GREEN,L"СВЯЗЬ");figure(813,504,19,PAPER,stations());title(839,507,15,PALE,L"/ 3");
  title(910,507,15,GREEN,L"УСТРАНЕНО");figure(1042,504,19,PAPER,s.kills);
- body(150,561,17,AMBER,L"Удерживай I и нажми 1, 2 или 3 для покупки. Детали и улучшения остаются между главами.");
- body(150,598,16,PALE,L"F   Смена оружия       G   Граната       Q   Удар и лечение при добивании       H   Аптечка");
+ body(150,561,17,AMBER,L"1 / 2 / 3    Купить ранг. Первые два доступны всем. Третий закрепляет один путь до конца игры.");
+ body(150,594,16,PALE,arena20?L"Арена. Для улучшений достаточно деталей.":L"Материалы ищи в домах. Помоги двум семьям ради аптечки в каждой новой главе, четырём — ради гранаты.");
+ if(!arena20)body(150,619,15,GREEN,L"4    Собрать аптечку за 2 материала и 4 детали. Можно носить до четырёх самодельных аптечек.");
+ if(!arena20){title(762,115,14,GREEN,L"СЕМЬИ");figure(834,111,19,GREEN,s.oldtown);}
 }
 static void combatHUD(){
  int n=threats(),aim=-1;float near=65;

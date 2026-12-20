@@ -93,7 +93,7 @@ static void helpRow(int j,const W *k,const W *t){
 static void controls(){
  rect(0,0,1280,720,INK,210);plate(123,59,1034,602,0x172327,240);
  title(176,85,36,PAPER,L"УПРАВЛЕНИЕ");rect(176,136,922,1,PALE,80);
- body(177,565,15,AMBER,L"В доме     B   Засов       Y   Свет       T   Перевязать раненую              F2   Изгиб экрана");
+ body(177,565,15,AMBER,L"В доме     B   Засов       Y   Свет       T   Отдать аптечку       J   Отдать 10 патронов       F2   Изгиб экрана");
  body(177,534,17,GREEN,L"I    Мастерская       V    Осмотреть оружие       C    Рывок       L    Фонарь");helpRow(0,L"W A S D",L"Движение");helpRow(1,L"SHIFT",L"Бег");helpRow(2,L"CTRL",L"Присесть");helpRow(3,L"Пробел",L"Прыжок");
  helpRow(4,L"E",L"Действие / удержать у цели");helpRow(5,L"H",L"Аптечка");helpRow(6,L"TAB",L"Удерживать карту");
  helpRow(7,L"ЛКМ / ПКМ",L"Огонь / прицеливание");helpRow(8,L"R / F",L"Перезарядка / оружие");helpRow(9,L"Q",L"Удар ключом      G    Граната");
@@ -124,7 +124,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.2");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.3");
   body(675,670,13,PALE,L"УАЗ, ЛАЗ, КамАЗ, ГАЗ   /   Yo.Ri, Alt, Brout, LeroyCake   /   CC BY 4.0");
   body(675,687,13,PALE,L"FPS pistol animations  ·  Cransh, bumstrum, raimeiyonke  ·  CC BY 4.0");
  }else{
@@ -149,6 +149,7 @@ static void home(){
  if(notice>0)body(75,611,18,AMBER,caption(info));
  body(75,657,16,PALE,L"W / S    Выбор       ENTER    Принять       ESC    Назад");
 }
+#include "opening23.h"
 #include "film19.h"
 static void dialogue(){
  int id=s.scene-1;
@@ -177,7 +178,7 @@ static void ending(){
  body(92,298,21,PAPER,s.route&1?L"Трое от клуба вернулись с вами.":L"У клуба никого. На двери список эвакуированных. Дождь размыл чернила.");
  body(92,342,21,PAPER,s.route&2?L"Двое с пристани помогают Нине выгрузить вещи.":L"Нина записала двоих с пристани в розыск.");
  if(s.mag[0]||s.mag[1]){
-  body(92,382,17,GREEN,L"Раненых вывезено");figure(286,379,20,PAPER,s.mag[0]);body(410,382,17,AMBER,L"Дворов разграблено");figure(614,379,20,PAPER,s.mag[1]);
+  body(92,382,17,GREEN,L"Жителей спасено");figure(286,379,20,PAPER,s.mag[0]);body(410,382,17,AMBER,L"Дворов разграблено");figure(614,379,20,PAPER,s.mag[1]);
  }
  body(92,420,21,AMBER,L"Флагман уничтожен. Адмирала никто не нашёл. Перемирие пока держится.");
  body(92,491,21,PAPER,L"Автобус пересёк границу края. Лена встречает людей у старой автостанции.");
@@ -242,6 +243,7 @@ static void atlas(){
    rect(x-9,y-7,18,14,(s.used[i]&2)?0x516259:0xb9ae8e,255);
    rect(x-2,y+7*l.f-1,4,3,DARK,255);glPopMatrix();
    rect(344+1.5*yardX(i),384-1.5*yardY(i),5,5,amenity(i)==0?0x57b8ff:amenity(i)==1?0xf0874b:WHITE,255);
+   if(occupied(i))rect(x-5,y-5,10,10,GREEN,255);
    if(beacon(i)&&!(s.used[i]&4))rect(x-6,y-6,12,12,0xd18aff,255);
   }
   Goal g=goal();rect(338+1.5*g.x,378-1.5*g.y,16,16,GOLD,255);
@@ -269,7 +271,7 @@ static void interface(){
  if(sub==1){settings();if(notice>0&&info==3)body(670,663,15,AMBER,caption(3));}
  else if(sub==2)controls();
  else if(sub==3)modal();
- else if(page==5){if(film19())interlude19();else dialogue();}
+ else if(page==5){if(dawn23())opening23();else if(film19())interlude19();else dialogue();}
  else if(page==6)ending();
  else if(page==1){if(key[9])atlas();else if(key['I'])inventory();else if(!hideHUD){opacity=.4+.15*opt[12];hud();opacity=1;}}
  else home();

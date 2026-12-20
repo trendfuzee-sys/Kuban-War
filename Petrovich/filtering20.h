@@ -13,7 +13,7 @@ static void filtering20(){
  }
  last=opt[10];
  if(limit<2)return;
- float factor=1<<last;if(factor>limit)factor=limit;
+ float factor=last==3?4:1<<last;if(factor>limit)factor=limit;
  for(int i=150;i<nextMap18;i++){
   glBindTexture(TEX,i);glTexParameterf(TEX,34046,i<158?factor:factor>4?4:factor);
   if(i<158)glTexParameteri(TEX,33084,last<2?1:0);

@@ -61,6 +61,14 @@ static void changeOpt(int i,int delta){
 }
 static int uiInput(float dt){
  syncUI();age+=dt;
+ if(page==5&&s.scene==1&&!sub&&age<18){
+  if(tap[32]){age=18;for(int j=0;j<24;j++)if(voices20[j].clip.pcm==field20[24].pcm)voices20[j].clip.count=0;return 1;}
+  if(age>=.55&&age-dt<.55)queue20(field20[24],ENV20,1,.95,0);
+  if(age>=4.58&&age-dt<4.58)sound(2);
+  if(age>=6.5&&age-dt<6.5)queue20(field20[7],ENV20,.87,.61,0);
+  if(age>=8.17&&age-dt<8.17)queue20(field20[24],ENV20,1.08,.84,.13);
+  if(age>=10.3&&age-dt<10.3)queue20(field20[5],ENV20,.88,.81,-.14);
+ }
  if(tap[113]){flatUI=!flatUI;if(!prefs(1))hint(3);return 1;}
  if(cacheJob){if(tap[27])cacheStop=1;return 1;}
  if(!page&&!sub&&(tap[117]||(tap[1]&&mx>=592&&mx<=1209&&my>=456&&my<531))){start20();blockFire=1;return 1;}

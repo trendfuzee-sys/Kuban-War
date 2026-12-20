@@ -2,6 +2,16 @@ static void shadowPass(int width,int height){
  shadowReady=0;
  if(!opt[10]||!sunPanel||!page||!PET||below22())return;
  int n=opt[10]==1?512:opt[10]==2?1024:2048;
+ // Cache in light space. Turning the camera only needs new eye-to-shadow rows.
+ static float stamp,px,py;static int chapter,stage,mode;
+ int dynamic=0;
+ for(int i=0;i<16;i++)if(UTS[i].hp>0){dynamic=1;break;}
+ if(resolution16==n&&chapter==s.chapter&&stage==s.stage&&mode==page&&
+    gameTime-stamp<(dynamic?.033f:.084f)&&ab(px-s.x)+ab(py-s.y)<.8){
+  activeTex(33985);glBindTexture(TEX,123);activeTex(33984);
+  lightRows();shadowReady=1;return;
+ }
+ stamp=gameTime;px=s.x;py=s.y;chapter=s.chapter;stage=s.stage;mode=page;
  bindPanel(36160,sunPanel);
  if(resolution16!=n){
   for(int j=0;j<2;j++){

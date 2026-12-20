@@ -33,15 +33,15 @@ static void direct21(){
  if(page==6){request21=11;boss=-1;return;}
  if(arena20){
   request21=arena[(wave20>0?(wave20-1)/3:0)%5];
-  target21=break20>0?.6:.91;boss=-1;return;
+  target21=1;boss=-1;return;
  }
  if(s.chapter<4||s.chapter>11)return;
  request21=chapter[s.chapter-4];
  if(page==5){target21=.56;boss=-1;return;}
- int nearby=0,leader=-1;
+ int leader=-1;
  for(int i=0;i<16;i++)if(UTS[i].hp>0){
   int r=BTL.ai[i].role;float d=range(UTS[i].x,UTS[i].y);
-  if(d<26)nearby++;
+
   if(chief19(r)&&(d<27||BTL.ai[i].lock>0))leader=r;
  }
  if(leader>=0){
@@ -50,6 +50,5 @@ static void direct21(){
  }
  if(boss>=0&&gameTime<untilBoss)request21=boss;
  else boss=-1;
- if(nearby||s.hurt>0||BTL.burst>0)target21=.82;
- if(gameTime<until&&feedback)target21=.57;
+
 }

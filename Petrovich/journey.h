@@ -4,7 +4,7 @@
 #define FROZEN 0
 static int people(){int n=0;for(int i=2;i<=9;i++)n+=(s.route>>i)&1;return 8+s.mag[0]+n+((s.route&1)?3:0)+((s.route&2)?2:0);}
 static void scene(int n){s.scene=n+1;page=5;notice=0;}
-static void stopover(int step){s.stage=step;s.hold=0;save(0);sound(4);}
+static void stopover(int step){s.stage=step;s.hold=0;s.warm=0;save(0);sound(4);}
 static void nextFight();
 static void departure(int chapter,int route){
  torch=0;mReset=1;s=empty;page=1;s.chapter=chapter;s.route=route;s.level=diff;s.z=1.62;s.hp=130;s.energy=100;s.pistol=1;
@@ -32,7 +32,7 @@ static Goal goal(){
  int k=s.stage;
  switch(s.chapter){
  case 4:
- if(!k)return (Goal){7,1,L"Выйти к калитке. Поговорить с Данилом",L"ДАНИЛ"};
+ if(!k)return (Goal){7,1,L"Узнать у Данила, как вывезти семьи",L"ДАНИЛ"};
  if(k==1)return (Goal){96,-80,L"Взять аккумулятор у мастерской",L"БАТАРЕЯ"};
  return (Goal){12,1,L"Поставить аккумулятор и завести машину",L"МОТОР"};
  case 5:
@@ -89,9 +89,9 @@ static void survival(float dt){
  s.hold+=dt;
  if(s.hold<(s.chapter==4&&s.stage==2?4.f:s.stage==1?2.f:.65f))return;
  s.hold=0;
- if(s.chapter==4&&!s.stage)say(L"Данил. На мосту наши бывшие. Старший взбунтовался. К мастерской лучше через левый берег.");
+ if(s.chapter==4&&!s.stage)say(L"Данил. Аккумулятор сняли. Запасной в мастерской. Осторожно, там люди Борза.");
  if(s.chapter==7&&s.stage==0&&s.found<2){s.found++;sound(4);save(0);return;}
- if(s.chapter==5&&s.stage==0){s.route|=1;awardGun(RIFLE);BTL.grenades=2;}
+ if(s.chapter==5&&s.stage==0){s.route|=1;awardGun(RIFLE);BTL.grenades=2+(s.oldtown>=4);}
 
  if(s.stage<2){
   int old=unlocked(RIFLE);

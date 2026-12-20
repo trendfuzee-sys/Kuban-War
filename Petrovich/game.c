@@ -119,11 +119,12 @@ static int solid(float,float),clearLine(float,float);
 #include "ui_control.h"
 #include "ambience.h"
 #include "director21.h"
+#include "aid23.h"
 static void update(float dt){
  gameTime+=dt;notice-=dt;
  int before=sel,oldpage=page;
  parX=blend(parX,cap((mx-640)/640.f,-1,1),5,dt);parY=blend(parY,cap((my-360)/360.f,-1,1),5,dt);
- if(mReset){clearBrass();for(int i=0;i<100;i++)hinge14[i]=s.used[i]&1;resetView();kick=sideKick=heat=shove=0;}
+ if(mReset){clearBrass();for(int i=0;i<100;i++){hinge14[i]=s.used[i]&1;leave23[i]=0;}resetView();kick=sideKick=heat=shove=0;}
  if(uiInput(dt)){
   if(oldpage!=1&&(tap[1]||tap[13]||tap[27]))sound(18);
   else if(oldpage!=1&&before!=sel)sound(17);
@@ -140,7 +141,7 @@ static void update(float dt){
  paceX20=(s.x-fromX)/dt;paceY20=(s.y-fromY)/dt;
  if(tap['H']&&s.hp<130&&s.kits){s.kits--;s.hp=cap(s.hp+70,0,130);sound(4);}
  weapons(dt);
- survival(dt);if(!arena20&&!below22())passenger15(dt);
+ survival(dt);help23(dt);if(!arena20&&!below22())passenger15(dt);
 }
 static int ox,oy;
 #include "surface.h"
@@ -150,9 +151,9 @@ static int ox,oy;
 static void draw(int w,int h){
  int vw=w,vh=h;if(w*9>h*16)vw=h*16/9;else vh=w*9/16;
  ox=(w-vw)/2;oy=(h-vh)/2;glViewport(ox,oy,vw,vh);
- if(mReset){clearBrass();for(int i=0;i<100;i++)hinge14[i]=s.used[i]&1;resetView();kick=sideKick=heat=shove=0;}
+ if(mReset){clearBrass();for(int i=0;i<100;i++){hinge14[i]=s.used[i]&1;leave23[i]=0;}resetView();kick=sideKick=heat=shove=0;}
  syncUI();filtering20();direct21();
- if(film19()){float x=s.x,y=s.y,z=s.z,a=s.yaw,b=s.pitch,t=s.clock;shot19();world(vw,vh);s.x=x;s.y=y;s.z=z;s.yaw=a;s.pitch=b;s.clock=t;}else world(vw,vh);
+ if(dawn23()||film19()){float x=s.x,y=s.y,z=s.z,a=s.yaw,b=s.pitch,t=s.clock;if(dawn23())morningCamera23();else shot19();world(vw,vh);s.x=x;s.y=y;s.z=z;s.yaw=a;s.pitch=b;s.clock=t;}else world(vw,vh);
  if(opt[3]!=4)rect(0,0,1280,720,opt[3]>4?0xfff4dd:0,ab(opt[3]-4)*15);
  panelPass(vw,vh);
 }
@@ -172,7 +173,7 @@ void start(void){
  Class wc={32,proc,0,0,inst,0,LoadCursorW(0,(H)32512),0,0,L"KubanNative"};
  if(!RegisterClassW(&wc))fail();
  int sw=GetSystemMetrics(0),sh=GetSystemMetrics(1),w=sw>1930?1920:sw-60;if(w*9/16>sh-112)w=(sh-112)*16/9;int h=w*9/16;
- H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 2.2",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
+ H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 2.3",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
  if(!win)fail();
  H dc=GetDC(win);B fmt[40]={40,0,1,0,37,0,0,0,0,32,[23]=24};int id=ChoosePixelFormat(dc,fmt);
  if(!id||!SetPixelFormat(dc,id,fmt)||!wglMakeCurrent(dc,wglCreateContext(dc)))fail();

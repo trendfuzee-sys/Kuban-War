@@ -5,9 +5,9 @@ static void meadow(){
   Lot l=lots[k];float x=l.x,y=l.y,f=l.f;
   float road=avenue(l.row,x);
   float near=range(x,y);
-  if(near>78||(near>28&&(x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw)<-20))continue;
+  if(near>78||(near>24&&ab(s.pitch)<.9&&((x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw))<near*.35-16)||(near>28&&(x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw)<-20))continue;
   U h=mixBits(k*634+s.chapter);
-  if(!URBAN&&near<63&&h%3!=1){
+  if(!URBAN&&near<63&&h%3!=1&&!(s.chapter==4&&k==3)){
    float b=y-f*8.6;
    glBegin(7);
    for(int a=-1;a<=1;a+=2){

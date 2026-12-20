@@ -38,3 +38,35 @@ with zipfile.ZipFile(bank) as z,open('sound20.bin','wb') as out:
   a*=min(27000/abs(a).max(),4800/np.sqrt(np.mean(a*a)))
   out.write(struct.pack('<I',len(a)));out.write(a.astype('<i2').tobytes())
   print(n,len(a))
+
+# The ordering is shared with mixer20.h. All sources are pinned and checked.
+import json
+from scipy.io import wavfile
+root=Path('s23');root.mkdir(exist_ok=True)
+manifest=json.loads(Path('audio23.json').read_text())
+with open('sound20.bin','ab') as out:
+ for n in ['medium.ogg','shot.ogg','click_001.wav','select_002.wav','confirmation_001.wav','Dull_thud.ogg','Thunder.ogg']:
+  p=get(n,*manifest[n])
+  if n.endswith('wav'):
+   rate,samples=wavfile.read(p);a=samples.astype(float)
+   if a.ndim==2:a=a.mean(1)
+  else:
+   buf=p.read_bytes();ptr=c.POINTER(c.c_short)()
+   if not buf[28:35]==b"\x01vorbis":
+    pages=[];off=0;serial=None
+    while off<len(buf):
+     assert buf[off:off+4]==b"OggS"
+     start=off+27+buf[off+26];end=start+sum(buf[off+27:start]);stream=buf[off+14:off+18]
+     if buf[start:start+7]==b"\x01vorbis":serial=stream
+     if stream==serial:pages.append(buf[off:end])
+     off=end
+    buf=b"".join(pages)
+   size=lib.stb_vorbis_decode_memory(buf,len(buf),c.byref(ch),c.byref(hz),c.byref(ptr))
+   assert size>0
+   a=np.ctypeslib.as_array(ptr,(size*ch.value,)).reshape(size,-1).mean(1);rate=hz.value
+   c.CDLL(None).free(ptr)
+  g=gcd(48000,rate);a=resample_poly(a,48000//g,rate//g)
+  a=a[max(0,np.argmax(abs(a)>.065*abs(a).max())-120):][:48000*(6 if n=='Thunder.ogg' else 4)]
+  k=min(7200,len(a)//10);a[-k:]*=np.linspace(1,0,k)
+  a*=min(26500/abs(a).max(),4900/np.sqrt(np.mean(a*a)))
+  out.write(struct.pack('<I',len(a)));out.write(a.astype('<i2').tobytes());print(n,len(a))

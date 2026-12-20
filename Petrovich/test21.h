@@ -12,13 +12,13 @@ static void musicTest21(){
  static float out[1024];for(int i=0;i<145;i++)scoreMix21(out,512,.5);
  assert(score21[0].gain==1&&out[1018]>out[1019]&&out[1019]>0);
  departure(4,0);direct21();assert(request21==1&&target21<.6);
- press(13);UTS[0]=(Unit){8,0,101};BTL.ai[0]=(Tactics){HOUND,1,101};direct21();assert(request21==8);
+ press(13);UTS[0]=(Unit){8,0,101};BTL.ai[0]=(Tactics){HOUND,1,101};direct21();assert(request21==8);BTL.burst=.07;s.hurt=.2;say(L"Тест");direct21();assert(target21==1);
  for(int i=0;i<80;i++)scoreMix21(out,512,.5);
  assert(score21[0].gain>0&&score21[8].gain>0);
  hitguards();gameTime+=4;direct21();assert(request21==1);
  page=2;direct21();assert(request21==1&&target21<.5);
  page=6;direct21();assert(request21==11);
- start20();direct21();assert(request21==10);wave20=4;direct21();assert(request21==8);
+ start20();direct21();assert(request21==10);wave20=4;direct21();assert(request21==8);BTL.burst=.07;s.hurt=.2;say(L"Тест");direct21();assert(target21==1);
  execute(2);ready21=0;
  puts("2.1 music bank, fade, menu, chapter, boss, pause, ending and arena PASS");
 }

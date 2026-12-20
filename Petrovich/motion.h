@@ -24,7 +24,7 @@ static void locomotion(float dt){
  float a=key['W']-key['S'],b=key['A']-key['D'],co=cs(s.yaw),si=sn(s.yaw);
  ads=key[2]&&ARMED;int crouch=key[17],sprint=key[16]&&s.energy>1&&a>0&&!ads&&!crouch;
  if(m.chapter!=s.chapter){m=idle;m.chapter=s.chapter;m.life=s.hp;m.stam=s.energy;m.yaw=s.yaw;m.air=cap(s.z-1.62,0,1.1);m.duck=cap((1.62-s.z)/.55,0,1);}
- s.cool[1]=cap(s.cool[1]-dt,0,3);s.cool[2]=cap(s.cool[2]-dt,0,2);
+ s.cool[1]=cap(s.cool[1]-dt,0,3);s.cool[2]=cap(s.cool[2]-dt*(BTL.up[1]>=4&&s.cool[2]<1.09?2.36:1),0,2);
  if(tap['C']&&s.energy>=26&&!s.cool[2]&&m.air<.01&&!crouch){
   float k=16/(a&&b?1.414214:1);
   if(!a&&!b)a=-1;

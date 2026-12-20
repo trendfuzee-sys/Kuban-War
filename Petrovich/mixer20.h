@@ -1,14 +1,14 @@
 enum {MASTER20=21,MUSIC20,BATTLE20,ENV20,MOVE20,UI20,OPTIONS20};
 typedef struct {short *pcm;int count;} Sample20;
 typedef struct {Sample20 clip;int bus;float pos,step,left,right;} Voice20;
-static Sample20 field20[24];
+static Sample20 field20[31];
 static Voice20 voices20[24];
 static int voice20,variant20;
 #include "music21.h"
 static double cursor20;
 static float tail20[4096];static int tap20;
 static void initSound20(B *p){
- for(int i=0;i<24;i++){
+ for(int i=0;i<31;i++){
   int n=*(U*)p;p+=4;
   field20[i]=(Sample20){(short*)p,n};p+=2*n;
  }
@@ -26,9 +26,9 @@ static void sound(int i){
   queue20(field20[(i<21?18:i<23?9:21)+variant20++%3],MOVE20,.88,.48,0);return;
  }
  if(i==7){queue20(field20[3],BATTLE20,.94,1,0);return;}
- if(i==2)queue20(field20[5+variant20++%2],BATTLE20,1.19,.33,.15);
- B *p=snd[i];
- queue20((Sample20){(short*)(p+44),*(U*)(p+40)/2},bus,*(U*)(p+24)/48000.f,bus==UI20?.52:.76,0);
+ int sample=i==0||i==1?25:i==2?5+variant20++%2:i==17?26:i==18?27:i==4?28:i==27?30:29;
+ float speed=i==1?.74:i==0?1.08+.018*(variant20++%4):i==28?.78:1;
+ queue20(field20[sample],bus,speed,bus==UI20?.37:i==4?.44:i==0?.58:.74,0);
 }
 static void play(int i){if(song!=i){song=i;cursor20=0;}}
 static void mix20(short *pcm,int count){

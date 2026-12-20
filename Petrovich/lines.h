@@ -1,6 +1,6 @@
 static const W *line(int i,int j){switch(i){
-case 0:switch(j){case 0:return L"Пустое место";case 1:return L"Данил";case 2:return L"Петрович, открывай! Наших из изолятора по дворам ловим.";case 3:return L"Петрович";case 4:return L"Даня, ты мне калитку погнёшь. Это ж мой лом!";case 5:return L"Данил";case 6:return L"У сарая бросили. Глянь, чего у тебя во дворе не хватает.";}break;
-case 1:switch(j){case 0:return L"Пустое место";case 1:return L"Данил";case 2:return L"Слушай, по пути бочка синяя не попадалась? С белым краном.";case 3:return L"Петрович";case 4:return L"Так вот из-за чего ты полстаницы поднял.";case 5:return L"Данил";case 6:return L"Да ну тебя. Нина звонила. Съезди к школе, ей одной страшно.";}break;
+case 0:switch(j){case 0:return L"Первый рейс";case 1:return L"Данил";case 2:return L"От школы звонили. Нина с детьми ждёт автобус. Дорогу к мосту уже перекрыли.";case 3:return L"Петрович";case 4:return L"Через мастерскую проскочим. А чего все на меня смотрят?";case 5:return L"Данил";case 6:return L"Ты у нас один эту развалюху с пол-оборота заводил. Глянь под капот.";}break;
+case 1:switch(j){case 0:return L"Первый рейс";case 1:return L"Данил";case 2:return L"Слышь, завелась! Сажай людей. За поворотом держись левее.";case 3:return L"Петрович";case 4:return L"На мосту кто? Опять наши сцепились?";case 5:return L"Данил";case 6:return L"Пока не знаю. Нина увела детей к клубу. Переставим аккумулятор в автобус и заберём всех.";}break;
 case 2:switch(j){case 0:return L"Беспокойная ночь";case 1:return L"Нина";case 2:return L"Шестеро в салоне. Ещё трое у клуба. Я им сказала ждать.";case 3:return L"Петрович";case 4:return L"Нин, я до клуба пешком. Ты за мной. Только фары погаси.";case 5:return L"Нина";case 6:return L"А если по автобусу ударят? Скажи сейчас, куда мне рулить.";case 7:return L"Свернуть к клубу за тремя людьми";case 8:return L"Сразу вывести шестерых из-под огня";}break;
 case 3:switch(j){case 0:return L"Беспокойная ночь";case 1:return L"Нина";case 2:return L"Петрович, ты видел того, в полосатой майке?";case 3:return L"Петрович";case 4:return L"С перевязанной головой? Я ему сам глаза закрыл.";case 5:return L"Нина";case 6:return L"Он сейчас за окном бежал. Я даже поворотник включила.";}break;
 case 4:switch(j){case 0:return L"Накладная";case 1:return L"Богдан";case 2:return L"В мешках мука была. Скажите Данилу, мы её уже съели.";case 3:return L"Араб";case 4:return L"Бодь, ну ты хоть скажи, что хлеб испекли.";case 5:return L"Петрович";case 6:return L"Парни, у меня автобус поперёк улицы. Кто тягач загнал?";}break;
@@ -17,7 +17,7 @@ case 14:switch(j){case 0:return L"Буду через час";case 1:return L"Д
 case 15:switch(j){case 0:return L"Буду через час";case 1:return L"Лена";case 2:return L"Пап, флагман разбили! Вижу вас. Ты хоть на ночь останешься?";case 3:return L"Петрович";case 4:return L"До утра. А там назад. Я ж людям сказал, что вернусь.";case 5:return L"Лена";case 6:return L"Я знаю. Я твою табличку с ворот в детстве сама красила.";}break;
 }return L"";}
 static const W *contextLine(int i,int j){switch(i){
-case 0:switch(j){case 0:return L"Лена просила перегнать её машину в Пятигорск. Я обещал к ужину.";case 1:return L"Повесил на ворота «Буду через час». Слышу, кто-то железом по калитке лупит.";}break;
+case 0:switch(j){case 0:return L"Лена просила перегнать её машину в Пятигорск. Я обещал к ужину.";case 1:return L"На окраине собралась вся улица. Данил впервые за утро понизил голос.";}break;
 case 1:switch(j){case 0:return L"К вечеру Данил выставил караулы. У кого мука есть, велел нести в правление.";case 1:return L"Ночью люди Кровчински пошли через сады. Мы с Ниной успели завести автобус.";}break;
 case 2:switch(j){case 0:return L"Думали пересидеть у студентов. К воротам подогнали тягач и вытащили ключ.";case 1:return L"С одной стороны казаки требуют вернуть продукты. С другой уже дань собирают.";}break;
 case 3:switch(j){case 0:return L"Кровчински жив. На въезде уже висят его расценки. Три ящика стекла за талон.";case 1:return L"Топлива в баке хватило ровно до рынка. Дальше автобус катили руками.";}break;
@@ -27,7 +27,7 @@ case 6:switch(j){case 0:return L"До рассвета крутились по �
 case 7:switch(j){case 0:return L"Кровчински дал горючее, Субидей отвёл посты, студенты ведут людей к машинам.";case 1:return L"Данил ушёл на берег. Нине дали один рейс. Обратную дорогу никто не обещал.";}break;
 }return L"";}
 static const W *where15(int i,int j){switch(i){
-case 0:switch(j){case 0:return L"НОВОТИТАРОВСКАЯ   /   ПЯТЬ СОРОК УТРА";}break;
+case 0:switch(j){case 0:return L"НОВОТИТАРОВСКАЯ   /   ПЯТЬ ПЯТНАДЦАТЬ УТРА";}break;
 case 1:switch(j){case 0:return L"СТАНИЦА   /   ШКОЛЬНЫЙ ДВОР";}break;
 case 2:switch(j){case 0:return L"ОБЩЕЖИТИЕ   /   ГРУЗОВОЙ ДВОР";}break;
 case 3:switch(j){case 0:return L"РЫНОК   /   ПРИЁМНЫЙ ПУНКТ";}break;
@@ -37,7 +37,7 @@ case 6:switch(j){case 0:return L"ПОБЕРЕЖЬЕ   /   ПРИСТАНЬ";}bre
 case 7:switch(j){case 0:return L"ПОСЛЕДНЯЯ СТАНИЦА   /   КОРДОН";}break;
 }return L"";}
 static const W *talk15(int i,int j){switch(i){
-case 0:switch(j){case 0:return L"Пустое место";case 1:return L"Нина, по рации";case 2:return L"У меня школьный автобус встал. У тебя провода есть?";case 3:return L"Петрович";case 4:return L"Есть. Только ключи от легковушки оставлю в сторожке.";case 5:return L"Нина";case 6:return L"И табличку сними. А то тебя уже час как ждут.";}break;
+case 0:switch(j){case 0:return L"Первый рейс";case 1:return L"Нина, по рации";case 2:return L"Мы у клуба. У малого ботинок слетел, так я его на руках донесла.";case 3:return L"Петрович";case 4:return L"Сколько вас там? В легковушку все не влезем.";case 5:return L"Нина";case 6:return L"Дотяни до школы. Там автобус стоит, только аккумулятор сел.";}break;
 case 1:switch(j){case 0:return L"Беспокойная ночь";case 1:return L"Нина";case 2:return L"Женщина с заднего ряда просит остановить. Её укачало.";case 3:return L"Петрович";case 4:return L"Где ж я тебе здесь встану? Тут с двух сторон палят.";case 5:return L"Нина";case 6:return L"Я знаю. Я ей так и сказала. Сама б сейчас вышла.";}break;
 case 2:switch(j){case 0:return L"Накладная";case 1:return L"Араб";case 2:return L"Тягач мой. Вернее, батин. Ключ под ковриком.";case 3:return L"Петрович";case 4:return L"Чего ж ты молчал?";case 5:return L"Араб";case 6:return L"Батя сказал никому не давать. Я думал, он ещё придёт.";}break;
 case 3:switch(j){case 0:return L"Обменный фонд";case 1:return L"Приёмщик";case 2:return L"Талон держи. У колонки сперва воду проверь.";case 3:return L"Петрович";case 4:return L"А это что за люди с папками?";case 5:return L"Приёмщик";case 6:return L"Выкупили у наших какие-то чертежи. Мне бы так стекло сдавать.";}break;

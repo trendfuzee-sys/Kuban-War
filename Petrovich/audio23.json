@@ -1,0 +1,30 @@
+{
+ "medium.ogg": [
+  "https://upload.wikimedia.org/wikipedia/commons/0/0d/Medium_rooster_crowing.ogg",
+  "318baa8a707dec66af08b6b7a4ed6b1a418cd792d1b4f52e7bf2cd502ee5befb"
+ ],
+ "shot.ogg": [
+  "https://raw.githubusercontent.com/manicdigger/manicdigger/0635de1d6d6817c30b74fd2c0399a359009fb9e6/data/local/M1GarandGun-SoundBible.com-15197884422.ogg",
+  "a97ca4aab91264ae19246398d7a50aa73aee41dff1f3678bc029dbb6d50ab032"
+ ],
+ "click_001.wav": [
+  "https://raw.githubusercontent.com/Calinou/kenney-interface-sounds/4596a49eaf5a533948d49a47467f606bcdea70ff/addons/kenney_interface_sounds/click_001.wav",
+  "ea67c9d78750e5a356bf53ef8c2063b52cc3ccdae6ae8afeec87f97f79ae692d"
+ ],
+ "select_002.wav": [
+  "https://raw.githubusercontent.com/Calinou/kenney-interface-sounds/4596a49eaf5a533948d49a47467f606bcdea70ff/addons/kenney_interface_sounds/select_002.wav",
+  "9f15b5f93716a3ff8842cff73ef932e81beac2d19972066f690154c1f9322f2b"
+ ],
+ "confirmation_001.wav": [
+  "https://raw.githubusercontent.com/Calinou/kenney-interface-sounds/4596a49eaf5a533948d49a47467f606bcdea70ff/addons/kenney_interface_sounds/confirmation_001.wav",
+  "f9d0ef5a5c740c2ac250ac3876db9e4340669044a5bf78ae09192918db3e2ebc"
+ ],
+ "Dull_thud.ogg": [
+  "https://upload.wikimedia.org/wikipedia/commons/5/5b/Dull_thud.ogg",
+  "5b91906d41bd57f1f6551e446d30fbff06ec59a39d22725140293ef4aec6cdb3"
+ ],
+ "Thunder.ogg": [
+  "https://upload.wikimedia.org/wikipedia/commons/9/93/Thunder.ogg",
+  "c66da284f376957f337230533671c004e08364b87b73959f067986cbfa8504dd"
+ ]
+}

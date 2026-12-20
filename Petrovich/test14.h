@@ -12,8 +12,8 @@ static void regression14(){
  s.x=48;s.y=ponura(48)+13;s.yaw=-1.52;s.pitch=-.11;frame("bridge.ppm");
  Lot l=lots[14];s.x=l.x;s.y=l.y-2*l.f;s.yaw=angle(-2.37,3.27*l.f);s.pitch=-.1;s.used[14]=1;
  update(.016);frame("house14.ppm");assert(occupied(14));press('B');press('Y');assert(darkCabin()&&s.used[14]&16);
- press('T');assert(s.mag[0]==1&&people()==9&&!occupied(14));save(1);s=empty;load(1);assert(s.mag[0]==1&&s.mag[2]&&s.used[14]&16);
- nextFight();assert(people()==9);press('1');update(.016);assert(locked());
+ press('T');assert(s.mag[0]==2&&people()==10&&!occupied(14));save(1);s=empty;load(1);assert(s.mag[0]==2&&s.mag[2]&&(s.used[14]&17)==1);
+ nextFight();assert(people()==10);press('1');update(.016);assert(locked());
  int n=threats();for(int i=0;i<100;i++){s.x=i*.12;update(.016);}assert(threats()==n);
  departure(6,0);press(13);s.stage=2;plan();Goal g=goal();s.x=g.x;s.y=g.y;
  for(int u=0;u<4;u++){update(.016);hitguards();}until=0;notice=0;

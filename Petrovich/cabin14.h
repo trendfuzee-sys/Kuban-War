@@ -1,4 +1,4 @@
-static float hinge14[100];
+static float hinge14[100],leave23[100];
 static int cabin(){
  if(below22())return -1;
  for(int i=0;i<100;i++){
@@ -10,14 +10,21 @@ static int cabin(){
 static int occupied(int i){return (i%7==0||beacon(i))&&!(s.used[i]&64);}
 static void household(float dt){
  for(int i=0;i<100;i++){
+  leave23[i]=cap(leave23[i]-dt,0,7);
   float t=(s.used[i]&1)?1:0;
   hinge14[i]=cap(hinge14[i]+(t?1:-1)*dt*3.7,0,1);
  }
  int i=cabin();if(i<0)return;
  B *state=s.used+i;
+ if(occupied(i)&&tap['J']){
+  if(s.spare<10){say(L"Чтобы прикрыть выход семьи, оставь им десять патронов.");return;}
+  s.spare-=10;*state=(*state&~16)|67;leave23[i]=7;s.oldtown++;s.mag[0]+=2;s.mag[2]=1;s.essence++;BTL.parts+=2;
+  sound(4);say(L"Родители. Патроны подошли. Доведу малого до автобуса. Инструменты забирай.");return;
+ }
  if(tap['T']&&occupied(i)){
   if(s.kits){
-   s.kits--;*state|=64;s.mag[0]++;s.mag[2]=1;
+   s.kits--;*state=(*state&~16)|67;leave23[i]=7;s.mag[0]+=2;s.mag[2]=1;
+   s.oldtown++;s.essence+=2;BTL.parts+=3;
    say(grateful15(i));
    sound(4);
   }else say(L"Хозяйка. Чистого бинта хватит. Глянь в аптеке, если там ещё что осталось.");

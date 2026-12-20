@@ -4,11 +4,48 @@
 
 Код стратегии находится в корне репозитория. Все файлы этой версии FPS находятся в каталоге Petrovich.
 
-## Версия 2.2
+## Версия 2.3
 
-[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.2/KubanWar-2.2.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
+[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.3/KubanWar-2.3.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
 
 Сохраните EXE в отдельную папку с правом записи. Первый запуск возможен без дополнительных загрузок. Нажмите **P** в главном меню, чтобы заранее создать покрытия всех восьми районов. Подготовка добавит 8,59 ГБ к EXE и ускорит подгрузку участков. Esc прерывает подготовку после текущего участка. Повторный запуск пропускает готовые районы. Игра без кэша создаёт те же участки по мере движения. В низком режиме графики детальные покрытия не используются. Для освобождения места закройте игру и удалите только файлы Kuban10-04.map … Kuban10-11.map.
+
+### Версия 2.3 · Первый рейс
+
+В 05:12 Петровича будит петух. На окраине казак Данил собирает жителей. У школьного автобуса сел аккумулятор, семьи с детьми ждут у клуба, а дорогу к мастерской контролируют люди Борза. Начните новую игру, чтобы увидеть вступление. Пробел переводит к разговору, Enter запускает миссию. Старые сохранения продолжают текущую главу.
+
+**Развитие.** Удерживайте I и нажимайте 1, 2 или 3. Первые два ранга доступны во всех ветках. Покупка третьего закрепляет специализацию до конца кампании. Цена по рангам составляет 4, 8, 14 и 22 детали. Ещё нужны 2 материала для третьего и 4 для четвёртого ранга. В арене материалы не требуются.
+
+- Стрелок контролирует отдачу и разброс, лучше пробивает броню и получает концентрацию за попадания в голову.
+- Механик увеличивает магазин, ускоряет перезарядку, дольше сохраняет концентрацию после точной перезарядки и быстрее восстанавливает рывок.
+- Спасатель снижает входящий урон, усиливает удар ключом и возвращает здоровье за ближний бой и серии.
+- I + 4 расходует 2 материала и 4 детали на аптечку, если в запасе меньше четырёх.
+
+**Дома.** В пустых домах ищите материалы, детали и припасы. Зелёным отмечены семьи, сиреневым — передатчики. В жилом доме T отдаёт аптечку, J оставляет десять запасных патронов, E у ящика забирает чужое. Помощь даёт материалы и детали, семья уходит к автобусу. Кража лишает награды и повышает сопротивление на следующих целях.
+
+После первой спасённой семьи на открытом участке во время боя к раненому или оставшемуся без запаса патронов Петровичу может прибежать помощница. Доставка доступна один раз на цель. Со следующей главы две спасённые семьи дают дополнительную аптечку, четыре — ещё и гранату.
+
+**Звук и графика.** Стрельба, попадания и подсказки больше не меняют громкость музыкального пакета. В диалоговых сценах и меню паузы приглушение сохраняется. На ультра карта теней 2048 обновляется по позиции и времени. Сокращено число объектов за пределами обзора, у дальних домов отключены мелкие детали. Анизотропная фильтрация земли ограничена 4×.
+
+**Источники 2.3.** Модели Sketchfab через Objaverse, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Изменены масштаб, ориентация, позы и текстуры, анимации преобразованы в наборы кадров. Для бойцов добавлен цикл шага.
+
+- [Survivor | Antoni Galmés Oliver](https://sketchfab.com/3d-models/survivor-antoni-galmes-oliver-d13155dadb914e9cb8c2998f638ddc02) — agalmes1, CC-BY-4.0
+- [Military Man](https://sketchfab.com/3d-models/military-man-f5eb5fe9f1b54ef79f9de937923c2fa8) — nlutchy, CC-BY-4.0
+- [Woman Standing Idle_Kinstyuri](https://sketchfab.com/3d-models/woman-standing-idle-kinstyuri-9aa5d0921ccb41fea29ec426e3b53610) — yuriannoue, CC-BY-4.0
+- [Little Boy 1](https://sketchfab.com/3d-models/little-boy-1-c9193e2b0899441ab4b968f254707d04) — adishah, CC-BY-4.0
+- [Man Standing W Briefcase Idle_Kinstyuri](https://sketchfab.com/3d-models/man-standing-w-briefcase-idle-kinstyuri-2bea7dce1a944ec0ae4aaa29f294caaa) — yuriannoue, CC-BY-4.0
+- [Old Man Idle](https://sketchfab.com/3d-models/old-man-idle-8ec8f8a2022d491fa0d74279c4f07304) — Jamie, CC-BY-4.0
+- [woman Model](https://sketchfab.com/3d-models/woman-model-8be2aa8fb0374d04a127ed1ee42050b1) — JonatanSantana, CC-BY-4.0
+- [Stylized Rooster](https://sketchfab.com/3d-models/stylized-rooster-c936331a082d4a17899522e6b050bebe) — Batuhan13, CC-BY-4.0
+- [Adjustable Spanner/Wrench](https://sketchfab.com/3d-models/adjustable-spannerwrench-e2f39f776fab45f58f2f6f1e540210ac) — Addere Creations, CC-BY-4.0
+- [Table](https://sketchfab.com/3d-models/table-1132fa2850a24917892733566bd68e74) — yryabchenko, CC-BY-4.0
+
+Записи переведены в моно 48 кГц, обрезаны и выровнены по уровню. Для разных видов оружия скорость воспроизведения одной записи изменена.
+
+- [Medium rooster crowing](https://commons.wikimedia.org/wiki/File:Medium_rooster_crowing.ogg) и [Dull thud](https://commons.wikimedia.org/wiki/File:Dull_thud.ogg) — pdsounds.org, общественное достояние.
+- [M1GarandGun](https://commons.wikimedia.org/wiki/File:Manic_Digger_-_M1GarandGun-SoundBible.com-15197884422.ogg) — ExE Productions, общественное достояние.
+- [Thunder](https://commons.wikimedia.org/wiki/File:Thunder.ogg) — Bidgee, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- [Interface Sounds](https://github.com/Calinou/kenney-interface-sounds) — Kenney, CC0.
 
 ### Версия 2.2 · Катакомбы и побережье
 

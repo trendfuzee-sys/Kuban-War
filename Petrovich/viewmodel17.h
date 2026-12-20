@@ -27,7 +27,7 @@ static void drawHands17(float phase,float lens){
  int night=s.chapter==5||s.chapter==9;
  if(hands17)activate(hands17);
  else glDisable(3042);
- for(int m0=0;m0<4;m0++){
+ for(int m0=0;m0<(dawn23()?1:4);m0++){
   Part17 r=parts17[m0];
   if(m0<2){
    if(hands17){

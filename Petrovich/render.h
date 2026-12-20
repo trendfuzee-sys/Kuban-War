@@ -26,6 +26,7 @@ static float parking16(float x,float y){
  return opt[10]?-.14:-.184;
 }
 #include "props18.h"
+#include "cast23.h"
 static void tile(float,float,float,float,float);
 static void model(int i,float x,float y,float z,float heading){
  float base=terrainView&&(x||y)?altitude(x,y):0;
@@ -175,6 +176,7 @@ static void fireFX(float ya){
  glDisable(TEX);glDepthMask(1);
 }
 static const W *caption(int k);
+#include "morning23.h"
 #include "diary.h"
 static void spray(float yaw){
  float t=gameTime,center=s.chapter==10?46:67;
@@ -263,6 +265,11 @@ static void world(int width,int height){
  if(shadowReady){activate(shader);set4(uShadow,0,0,0,0);activate(0);}
  if(!below22())fireFX(ya);terrainView=0;glPopMatrix();glDisable(FOG);
  ambient17(width,height,lens,ya,pi);
+ if(dawn23()&&age>4.45&&age<9.85){
+  float grip=ease((age-4.45)/1.16),release=ease((age-9.16)/.39);
+  glPushMatrix();glTranslatef(.09*(1-grip)+.055*release,.015,-.15*(1-grip)+.018-.45*ease((age-9.41)/.37));
+  drawHands17(0,lens);glPopMatrix();
+ }
  if(page==1&&(!PET||ARMED)){
   glClear(256);glMatrixMode(5889);glPushMatrix();glLoadIdentity();
   double gun=.025*640/lens;glFrustum(-gun,gun,-gun*.5625,gun*.5625,.025,8);

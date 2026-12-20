@@ -37,9 +37,23 @@ static void neighborhood(){
   model(28,0,0,0,0);
   for(int j=-1;j<2;j+=2)for(int k=-1;k<2;k++)model(27,k*163,265*j,0,0);
  }
+ float cx=cs(s.yaw),cy=sn(s.yaw);
+ float fov=640.f/lensNow()+.35+ab(s.pitch);
  for(int i=0;i<100;i++){
   Lot l=lots[i];float x=l.x,y=l.y,f=l.f,d=range(x,y),r=f>0?0:180;
-  if(d>115+25*opt[10]||(d>22&&(x-s.x)*cs(s.yaw)+(y-s.y)*sn(s.yaw)<-16))continue;
+  float front=(x-s.x)*cx+(y-s.y)*cy,side=ab((x-s.x)*cy-(y-s.y)*cx);
+  if(d>115+25*opt[10]||(d>25&&ab(s.pitch)<.94&&(front< -18||side>front*fov+35)))continue;
+  if(d>94){
+   int style=mixBits(i*1543+s.chapter)%5;
+   model((style?75+4*(style-1):43)+kind(i),x,y,0,l.deg+r);
+   int high=floors16(l,i);
+   if(high){
+    glPushMatrix();glTranslatef(x,y,0);glRotatef(l.deg,0,0,1);glTranslatef(-x,-y,0);
+    tower10(x,y,high);glPopMatrix();
+   }
+   model(47,x-9*f,y-3*f,0,i*71);model(48,x+3,y+9,0,i*37);
+   continue;
+  }
 
   glPushMatrix();glTranslatef(x,y,0);glRotatef(l.deg,0,0,1);glTranslatef(-x,-y,0);
   glBegin(7);block10(x-5.7,y-4.7,-.53,11.4,9.4,.51,0x4c4237);color(0x362b21,114);tile(x-1,y+1,-.013,7.6,6.1);
@@ -115,9 +129,18 @@ static void neighborhood(){
    block10(x+3.46,y-.27,.02,.56,1.51,1.92,0x4c3730);
    for(int j=0;j<4;j++)block10(x+3.4,y-.25,j*.45+.09,.08,1.46,.375,0x825c40);
    glEnd();
-   if(occupied(i)){
-    step11=s.clock*1.6f+i;
-    model(58,x-2.37,y+1.27*f,.03,r-42+6*sn(s.clock*1.8+i));
+   if(occupied(i)&&!dawn23()){
+    float t=s.clock+i,hide=.9*ease(s.cool[1]);
+    villager23(i%3==1?26:23,x-2.37,y+1.27*f,r-42+6*sn(t),t);
+    villager23(24,x-1.6-hide,y+(2.2+.22*sn(t))*f,r-65+20*sn(t*.7),t);
+    if(i%2)villager23(25,x+2.35,y+1.5*f,r-120+14*sn(t),t);
+   
+   }
+   if(leave23[i]>0&&(s.used[i]&64)){
+    float q=7-leave23[i],u=ease(q*.67),v=ease((q-1.42)/4.2);
+    villager23(27,x-2.37*(1-u),y+(1.27-10*v)*f,-90*f,s.clock*1.45);
+    float a=ease((q-.64)*.67),b=ease((q-2)/4.45);
+    villager23(24,x-1.6*(1-a),y+(2.2-10.7*b)*f,-90*f,s.clock*3);
    }
    if((s.used[i]&32)==0){
     glBegin(7);
@@ -127,7 +150,7 @@ static void neighborhood(){
   }
   if(d<55||hinge14[i]<.1){
    glPushMatrix();glTranslatef(x-1.2,y-4.9*f,0);
-   glRotatef(hinge14[i]*-96*f,0,0,1);glTranslatef(-x+1.2,-y+4.9*f,0);
+   glRotatef((dawn23()&&i==3?ease((age-6.42)/.76):hinge14[i])*-96*f,0,0,1);glTranslatef(-x+1.2,-y+4.9*f,0);
    glBegin(7);color(0x432d24,255);quad(x,y-4.9*f,1.25,1.2,0,1.25);
    color(0x715548,255);for(int k=-3;k<=3;k++)quad(x+k*.33,y-4.915*f,1.25,.154,0,1.2);
    color(0xe4be76,255);quad(x+.87,y-4.935*f,1,.14,0,.045);glEnd();glPopMatrix();
@@ -137,7 +160,7 @@ static void neighborhood(){
    color(0xffbf77,120);tile(x,y,.069,4.7,4.2);quad(x,y,2.77,.8*sn(s.yaw),-.8*cs(s.yaw),.66);
    glEnd();glBlendFunc(770,771);glDisable(TEX);glDepthMask(1);
   }
-  if(!(s.used[i]&2)&&d<22)model(5,x,y,0,r);
+  if(!dawn23()&&!(s.used[i]&2)&&d<22)model(5,x,y,0,r);
   if(beacon(i)&&d<85)model(32,x+2.7,y+2*f,0,r);
   glPopMatrix();
   model(d<62?(i%3?59:67):47,x-9*f,y-3*f,0,i*71);

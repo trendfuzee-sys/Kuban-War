@@ -198,14 +198,15 @@ static const W *useLot(int act){
    if(act){
     *v|=2;sound(4);
     if(occupied(i)){
-     *v|=64;s.mag[1]++;supplies(12);s.cool[1]=3;
+     *v|=64;s.mag[1]++;supplies(9);s.cool[1]=3;
      say(L"Хозяйка. Там всё, что у меня было! Соседи уже позвали охрану.");
      return L"Припасы забраны";
     }
-    if(ARMED&&kind(i)>=2){s.spare+=18;say(L"Нашёл в ящике 18 патронов.");}
-    else{s.kits+=1+(kind(i)==1);say(kind(i)==1?L"Медпункт. Взял две аптечки.":L"Взял аптечку. Для лечения нажми H.");}
+    s.essence++;BTL.parts+=2;
+    if(ARMED&&kind(i)>=2){supplies(12);say(L"Тайник. Материалы +1, детали +2 и боезапас.");}
+    else{s.kits++;if(kind(i)==1)s.essence++;say(kind(i)==1?L"Медпункт. Аптечка, материалы +2 и детали +2.":L"Аптечка, материалы +1 и детали +2.");}
    }
-   return occupied(i)?L"E    Забрать чужое     T    Помочь хозяйке":L"E    Обыскать ящик";
+   return occupied(i)?L"E    Забрать чужое     T / J    Помочь семье":L"E    Обыскать ящик";
   }
   if(beacon(i)&&dist(localX(l,s.x,s.y)-2.7,localY(l,s.x,s.y)-2*l.f)<2.3){
    if(*v&4)return L"Сигнал передан";
@@ -225,7 +226,7 @@ static const W *useLot(int act){
    if(act){
     if(!a){s.hp=cap(s.hp+25,0,130);say(L"Вода из колодца восстановила здоровье.");}
     if(a==1){s.energy=100;say(L"Погрелся у костра. Силы восстановлены.");}
-    if(a==2){*v|=8;if(ARMED){s.spare+=12;say(L"В бардачке нашёл 12 патронов.");}else{s.kits++;say(L"Забрал автомобильную аптечку.");}}
+    if(a==2){*v|=8;if(ARMED){s.spare+=8;BTL.parts+=2;say(L"В бардачке восемь патронов и две детали.");}else{s.kits++;say(L"Забрал автомобильную аптечку.");}}
     sound(4);
    }
    return !a?L"E    Напиться из колодца":a==1?L"E    Отдохнуть у костра":L"E    Обыскать машину";

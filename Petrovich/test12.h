@@ -5,12 +5,12 @@ static void combatTest(){
  s=empty;load(1);assert(s.chapter==6&&s.ammo==12&&BTL.grenades==2);
  diff=1;departure(4,0);press(13);update(.016);s.hp=60;
  for(int i=0;i<3;i++){UTS[i]=(Unit){1.65,0,66,2};s.cool[0]=0;press('Q');}
- assert(s.hp==102&&BTL.chain==3&&s.kills==3);
+ assert(s.hp==87&&BTL.chain==3&&s.kills==3);
  BTL.parts=12;key['I']=1;press('1');press('1');assert(BTL.up[0]==2&&!BTL.parts);key['I']=0;
  s.ammo=7;press('F');assert(BTL.gun==SIDEARM&&s.ammo==7&&BTL.grenades==0);
  s.stage=2;press('F');assert(BTL.gun==BUCK&&s.ammo==6);
  s.chapter=6;change=0;selectGun(RIFLE);assert(s.ammo==30);selectGun(BUCK);assert(s.ammo==6);
- UTS[0]=(Unit){2,0,143,1};shoot();assert(UTS[0].hp<=0&&s.ammo==5);
+ UTS[0]=(Unit){2,0,180,1};shoot();assert(UTS[0].hp>0&&s.ammo==5);shoot();assert(UTS[0].hp<=0);
  selectGun(0);assert(s.ammo==7);save(1);s.ammo=0;load(1);assert(s.ammo==7);
  nextFight();assert(BTL.up[0]==2&&s.kills==4);
  departure(6,0);press(13);update(.016);selectGun(BUCK);change=0;BTL.parts=7;
