@@ -1,7 +1,11 @@
 typedef unsigned int U;typedef unsigned char B;typedef long long L;typedef void* H;typedef unsigned short W;
 #define GL(n,...) extern void gl##n(__VA_ARGS__)
 GL(DrawElements,U,int,U,H);GL(GetFloatv,U,float*);GL(CopyTexImage2D,U,int,U,int,int,int,int,int);GL(NormalPointer,U,int,H);GL(DepthMask,B);GL(MultMatrixf,const float*);GL(Begin,U);GL(End,void);GL(Color4ub,B,B,B,B);GL(Vertex3f,float,float,float);GL(TexCoord2f,float,float);GL(Enable,U);GL(Disable,U);GL(MatrixMode,U);GL(LoadIdentity,void);GL(Frustum,double,double,double,double,double,double);GL(Ortho,double,double,double,double,double,double);GL(Rotatef,float,float,float,float);GL(Translatef,float,float,float);GL(PushMatrix,void);GL(PopMatrix,void);GL(Clear,U);GL(ClearColor,float,float,float,float);GL(Viewport,int,int,int,int);GL(BlendFunc,U,U);GL(BindTexture,U,U);GL(TexParameteri,U,U,int);GL(TexImage2D,U,int,int,int,int,int,U,U,const void*);GL(PixelStorei,U,int);GL(DrawArrays,U,int,int);GL(Fogfv,U,const float*);GL(Fogf,U,float);GL(Fogi,U,int);GL(EnableClientState,U);GL(DisableClientState,U);GL(VertexPointer,int,U,int,H);GL(ColorPointer,int,U,int,H);GL(TexCoordPointer,int,U,int,H);
+#ifdef _WIN32
+static B *assets;
+#else
 extern B assets[];
+#endif
 #ifdef _WIN32
 extern int waveOutOpen(H,U,H,L,L,U),waveOutPrepareHeader(H,H,U),waveOutWrite(H,H,U),waveOutReset(H),waveOutUnprepareHeader(H,H,U),waveOutClose(H);
 static struct {H buf;U size,recorded;L user;U flags,loops;L next,res;} wh;
@@ -222,12 +226,14 @@ extern L DefWindowProcW(H,U,L,L),DispatchMessageW(H);
 static L proc(H wnd,U msg,L a,L b){if(msg==522&&book24)wheel24=(short)(a>>16)>0?-1:1;if(msg==16||msg==2){running=0;return 0;}return DefWindowProcW(wnd,msg,a,b);}
 static void fail(void){MessageBoxW(0,L"Не удалось открыть окно OpenGL. Проверьте драйвер видеокарты.",L"Kuban War",16);ExitProcess(1);}
 extern int SetWindowLongW(H,int,int),SetWindowPos(H,H,int,int,int,int,U);
+#include "resources28.h"
 void start(void){
+ openPack28();
  SetProcessDPIAware();H inst=GetModuleHandleW(0);
  Class wc={32,proc,0,0,inst,0,LoadCursorW(0,(H)32512),0,0,L"KubanNative"};
  if(!RegisterClassW(&wc))fail();
  int sw=GetSystemMetrics(0),sh=GetSystemMetrics(1),w=sw>1930?1920:sw-60;if(w*9/16>sh-112)w=(sh-112)*16/9;int h=w*9/16;
- H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 2.7",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
+ H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 2.8",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
  if(!win)fail();
  H dc=GetDC(win);B fmt[40]={40,0,1,0,37,0,0,0,0,32,[23]=24};int id=ChoosePixelFormat(dc,fmt);
  if(!id||!SetPixelFormat(dc,id,fmt)||!wglMakeCurrent(dc,wglCreateContext(dc)))fail();

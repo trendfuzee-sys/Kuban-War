@@ -14,7 +14,7 @@ import subprocess
 import tempfile
 
 ROOT = Path.cwd()
-OUTPUT = 'KubanWar-2.7.exe'
+OUTPUT = 'KubanWar-2.8.exe'
 KERNEL=set("""
 CreateFileMappingW MapViewOfFile UnmapViewOfFile GetDiskFreeSpaceExW SetFilePointer DeleteFileW
  GetTickCount64 GetTickCount CreateFileW CreateFileA ReadFile WriteFile
@@ -101,17 +101,6 @@ def convert(source,dest):
     Path(dest).write_bytes(struct.pack('<HHIIIHH',0x8664,len(order),0,base+len(body),
                                       len(table)//18,0,0)+headers+body+table+strings)
 
-def resources(data,output):
-    """Write .rdata with public assets symbol without reading the whole resource into RAM."""
-    size=data.stat().st_size
-    if not 0<size<0x7f000000: raise ValueError("Resource size outside near-address range")
-    with output.open('wb') as f, data.open('rb') as src:
-        f.write(struct.pack('<HHIIIHH',0x8664,1,0,60+size,1,0,0))
-        f.write(struct.pack('<8sIIIIIIHHI',b'.rdata',0,0,size,60,0,0,0,0,0x40500040))
-        shutil.copyfileobj(src,f,1024*1024)
-        assert f.tell()==60+size
-        f.write(struct.pack('<8sIhHBBI',b'assets',0,1,0,2,0,4))
-
 def verify(binary,libs):
     dump=capture("objdump","-p",binary)
     if "pei-x86-64" not in dump or "(Windows GUI)" not in dump:
@@ -132,7 +121,24 @@ def verify(binary,libs):
 def main():
     with tempfile.TemporaryDirectory(dir=ROOT,prefix='.cross-') as tmp:
         os.chdir(tmp)
-        call("gcc",ROOT/"game.c","-c","-o","game.o","-D_WIN32","-D_WIN64","-mabi=ms",
+        Path("checksum.c").write_text("""
+#include <stdio.h>
+int main(void){
+ static unsigned char buf[1048576];
+ unsigned sum=2166136261u;
+ size_t n;
+ while((n=fread(buf,1,sizeof buf,stdin)))
+  for(size_t i=0;i<n;i++)sum=(sum^buf[i])*16777619u;
+ printf("%u",sum);
+ return ferror(stdin)!=0;
+}
+""")
+        call("gcc","-O3","checksum.c","-o","checksum")
+        data=ROOT/'data'
+        with data.open("rb") as src:
+            checksum=int(subprocess.check_output(["./checksum"],stdin=src))
+        print("Resource bytes and checksum:",data.stat().st_size,checksum,flush=True)
+        call("gcc",ROOT/"game.c",f"-DPACK_BYTES={data.stat().st_size}u",f"-DPACK_FNV={checksum}u","-c","-o","game.o","-D_WIN32","-D_WIN64","-mabi=ms",
              "-maccumulate-outgoing-args","-mno-red-zone","-O2","-ffreestanding",
              "-fshort-wchar","-fno-stack-protector","-fno-asynchronous-unwind-tables",
              "-fpie","-fno-jump-tables","-fno-tree-switch-conversion","-fno-ident",
@@ -150,11 +156,12 @@ def main():
             call("objcopy","-O","pe-x86-64","stub.o","stub.obj")
             call("ld","-mi386pep","--dll","-e","0","stub.obj","stub.def",
                  "--out-implib",lib+".a","-o","stub.dll")
-        resources(ROOT/'data',Path('assets.obj'))
+
         call("ld","-mi386pep","--subsystem","windows:6.0","--major-os-version","6",
              "-e","start","--nxcompat","--dynamicbase","--no-insert-timestamp",
-             "--no-keep-memory","-s","-o",OUTPUT,"game.obj","assets.obj",*[k+".a" for k in libs])
+             "--no-keep-memory","-s","-o",OUTPUT,"game.obj",*[k+".a" for k in libs])
         verify(OUTPUT,libs)
+        assert Path(OUTPUT).stat().st_size<4*1024*1024
         os.replace(OUTPUT,ROOT/OUTPUT)
         os.chdir(ROOT)
     print(ROOT/OUTPUT,(ROOT/OUTPUT).stat().st_size,"bytes")
