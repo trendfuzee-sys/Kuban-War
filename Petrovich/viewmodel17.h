@@ -7,6 +7,7 @@ static void pose17(int id,float phase,float weight){
   skin17[j][k]+=(v-skin17[j][k])*weight;
  }
 }
+#include "grip30.h"
 static int grip29;
 static void drawHands17(float phase,float lens){
  float aim=grip29?0:m.aim*(1-.98*sn(3.141593f*phase)),hip=1-aim;
@@ -15,6 +16,7 @@ static void drawHands17(float phase,float lens){
  pose17(0,t-(int)t,1);pose17(1,w-(int)w,cap(m.pace*hip,0,1));
  if(!grip29&&s.cd>0)pose17(2,1-s.cd/.23f,1);
  if(!grip29&&s.reload>0)pose17(s.ammo?3:4,phase,1);
+ if(grip29==2)support30();
  // Keep the rear sight below the reticle. glTF +Z is forward, +Y is up.
  float reloadLift=sn(3.141593f*phase);
  float right=.127f*hip-.100f*aim-.042f*reloadLift,up=-.239f+.115f*aim+.065f*reloadLift;
@@ -49,13 +51,6 @@ static void drawHands17(float phase,float lens){
      p[a]+=v->weight[j]*(mat[0]*v->pos[0]+mat[1]*v->pos[1]+mat[2]*v->pos[2]+mat[3]);
      p[a+3]+=v->weight[j]*(mat[0]*v->normal[0]+mat[1]*v->normal[1]+mat[2]*v->normal[2]);
     }
-   }
-   if(grip29==2){
-    // Shift the support hand onto the fore-end, with a continuous falloff at the elbow.
-    float w=0;
-    for(int j=0;j<4;j++)if(v->bone[j]>=18&&v->bone[j]<=45)w+=v->weight[j];
-    w=ease(w+.32*(1-w)*ease((p[2]-.07)/.28)*ease((p[0]+.01)/.11));
-    p[2]+=w*(BTL.gun==BUCK?.257:.215);p[1]+=.063*w;p[0]-=.036*w;
    }
    p[6]=v->uv[0];p[7]=v->uv[1];
    if(m0==1&&v->pos[2]>maxZ){

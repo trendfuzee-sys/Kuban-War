@@ -27,7 +27,7 @@ static void ensure(int i){if(hd[i]&&!loaded[i]){texture(11+i,4096,4096,6407,hd[i
 #include "camera17.h"
 #include "library18.h"
 #include "filtering20.h"
-static void setupSurface();
+static void setupSurface();static void setupGPU30();
 static void init(){
  setupSurface();
  B*p=assets;for(int i=0;i<43;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*24;}
@@ -45,7 +45,7 @@ static void init(){
  for(int i=53;i<75;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*40;}
  for(int i=91;i<=92;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*40;}
  for(int i=75;i<91;i++){cnt[i]=*(U*)p;p+=4;meshes[i]=p;p+=cnt[i]*24;}
- initSound20(init18(init17(p)));glBlendFunc(770,771);glEnable(3042);
+ initSound20(init18(init17(p)));setupGPU30();glBlendFunc(770,771);glEnable(3042);
 }
 float sn(float a){float x;__asm__("fsin":"=t"(x):"0"(a));return x;}
 float cs(float a){return sn(a+1.57079633f);}
@@ -210,7 +210,7 @@ static void draw(int w,int h){
  int vw=w,vh=h;if(w*9>h*16)vw=h*16/9;else vh=w*9/16;
  ox=(w-vw)/2;oy=(h-vh)/2;glViewport(ox,oy,vw,vh);
  if(mReset){clearBrass();for(int k=0;k<36;k++)spots29[k].chapter=0;for(int i=0;i<100;i++){hinge14[i]=s.used[i]&1;slam27[i]=0;leave23[i]=0;}resetView();kick=sideKick=heat=shove=0;}
- syncUI();filtering20();direct21();
+ syncUI();filtering20();streamFrame30();direct21();
  if(s.run.drive&&page==1)driveView26(vw,vh);else if(G25.cut&&page==1)film25(vw,vh);else if(dawn23()||film19()){float x=s.x,y=s.y,z=s.z,a=s.yaw,b=s.pitch,t=s.clock;if(dawn23())morningCamera23();else shot19();world(vw,vh);s.x=x;s.y=y;s.z=z;s.yaw=a;s.pitch=b;s.clock=t;}else world(vw,vh);
  if(opt[3]!=4)rect(0,0,1280,720,opt[3]>4?0xfff4dd:0,ab(opt[3]-4)*15);
  panelPass(vw,vh);
@@ -233,7 +233,7 @@ void start(void){
  Class wc={32,proc,0,0,inst,0,LoadCursorW(0,(H)32512),0,0,L"KubanNative"};
  if(!RegisterClassW(&wc))fail();
  int sw=GetSystemMetrics(0),sh=GetSystemMetrics(1),w=sw>1930?1920:sw-60;if(w*9/16>sh-112)w=(sh-112)*16/9;int h=w*9/16;
- H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 2.9",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
+ H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 3.0",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
  if(!win)fail();
  H dc=GetDC(win);B fmt[40]={40,0,1,0,37,0,0,0,0,32,[23]=24};int id=ChoosePixelFormat(dc,fmt);
  if(!id||!SetPixelFormat(dc,id,fmt)||!wglMakeCurrent(dc,wglCreateContext(dc)))fail();

@@ -34,6 +34,8 @@ static void hitguards(){for(int i=0;i<16;i++)UTS[i].hp=0;}
 int main(){
  int fd=open("data",O_RDONLY);struct stat dataFile;assert(fd>=0&&!fstat(fd,&dataFile));
  assets=mmap(0,dataFile.st_size,PROT_READ,MAP_PRIVATE,fd,0);assert(assets!=MAP_FAILED);
+ int city=open("district30.bin",O_RDONLY);struct stat cityData;assert(city>=0&&!fstat(city,&cityData));
+ districtPack30=mmap(0,cityData.st_size,PROT_READ,MAP_PRIVATE,city,0);assert(districtPack30!=MAP_FAILED);
  H d=eglGetDisplay(0),config;int count;
  if(!eglInitialize(d,0,0)||!eglBindAPI(0x30a2))return 1;
  int attr[]={0x3033,1,0x3040,8,0x3025,24,0x3024,8,0x3023,8,0x3022,8,0x3038};

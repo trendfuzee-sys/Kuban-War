@@ -44,12 +44,12 @@ static void model(int i,float x,float y,float z,float heading){
   base=sx=sy=0;
   if(!casting){
    glDepthMask(0);glEnable(TEX);glBindTexture(TEX,5);glBegin(7);
-   color(0x15121a,shadowReady?110:192);tile(x,y,altitude(x,y)+parking16(x,y)+.018,a*1.63,b*1.45);
+   color(0x15121a,shadowReady?110:192);tile(x,y,parking16(x,y)+.018,a*1.63,b*1.45);
   }
   for(int j=-1;j<=1;j+=2)for(int k=-1;k<=1;k+=2){
    float X=x+j*a*c-k*b*q,Y=y+j*a*q+k*b*c;
    float ground=parking16(X,Y),h=altitude(X,Y)+ground;
-   if(!casting){color(0x090909,207);tile(X,Y,h+.016,.52,.32);}
+   if(!casting){color(0x090909,207);tile(X,Y,ground+.016,.52,.32);}
    base+=h*.25;sx+=j*h/(4*a);sy+=k*h/(4*b);
   }
   if(!casting){glEnd();glDisable(TEX);glDepthMask(1);}
@@ -211,10 +211,13 @@ static void characters(void){
   if(f.hp<=0){
    if(s.fall[i]<=0)continue;
    float t=cap(s.fall[i]*1.7,0,1);
-   glPushMatrix();glTranslatef(f.x,f.y,altitude(f.x,f.y)+.02+.24*t*t);glRotatef(f.face,0,0,1);glRotatef(-88*t*t,0,1,0);
+   float dx=cs(f.face*.017453),dy=sn(f.face*.017453),ground=altitude(f.x,f.y);
+   float slope=cap((altitude(f.x-1.42*dx,f.y-1.42*dy)-ground)*40,-24,24);
+   float hit=cap((s.fall[i]-.588)*3.8,0,1),bounce=sn(hit*6.28318)*(1-hit);
+   glPushMatrix();glTranslatef(f.x,f.y,ground+.02+.24*t*t+.032*bounce);glRotatef(f.face,0,0,1);glRotatef((-88+slope)*t*t+7*bounce,0,1,0);
    if(skin20(i))actor20(i);else model(index,0,0,0,0);glPopMatrix();
    glEnable(TEX);glBindTexture(TEX,8);color(s.chapter>=10&&!arena20?0x0f2542:0x4b080e,209);glBegin(7);
-   float q=cap(s.fall[i]*.32,0,.84);tile(f.x-cs(f.face*.017453)*1.12,f.y-sn(f.face*.017453)*1.12,altitude(f.x,f.y)+.032,q,q*.74);glEnd();glDisable(TEX);
+   float q=cap(s.fall[i]*.32,0,.84);tile(f.x-cs(f.face*.017453)*1.12,f.y-sn(f.face*.017453)*1.12,.032,q,q*.74);glEnd();glDisable(TEX);
    continue;
   }
   stride11=f.stun>0?0:1;step11=f.walk*.85;flinch11=cap(f.stun*2,0,1);
@@ -240,13 +243,17 @@ static void world(int width,int height){
  glEnable(DEP);glEnable(FOG);
  float fog[]={mist?.41f:night?.14f:.76f,mist?.55f:night?.19f:.73f,mist?.63f:night?.26f:.68f,1};
  if(below22()){fog[0]=.014;fog[1]=.026;fog[2]=.04;}
- glFogfv(2918,fog);glFogi(2917,2048);glFogf(2914,below22()?.059:mist?.009:night?.012:URBAN?.008:.006);
- glMatrixMode(5889);glLoadIdentity();double w=.12*640/lens,t=w*.5625;glFrustum(-w,w,-t,t,.12,450);
+ glFogfv(2918,fog);glFogi(2917,2048);glFogf(2914,below22()?.059:s.chapter==7?.014+.006*sn(s.clock*.18):mist?.009:night?.012:URBAN?.008:.006);
+ glMatrixMode(5889);glLoadIdentity();double w=.12*640/lens,t=w*.5625;double jx=0,jy=0;
+ if(opt[10]==3&&sunPanel&&finishProgram&&page==1&&!s.run.drive&&!G25.cut&&!BTL.burst){
+  jx=(frame30&1?.43:-.43)*w/width;jy=(frame30&2?.43:-.43)*t/height;
+ }
+ glFrustum(-w+jx,w+jx,-t+jy,t+jy,.12,450);
  glMatrixMode(5888);glLoadIdentity();glRotatef(-90,1,0,0);glRotatef(90,0,0,1);glPushMatrix();
  glRotatef(page==1?m.roll:0,1,0,0);glRotatef(pi*57.29578,0,1,0);glRotatef(-ya*57.29578,0,0,1);float shift=page==1?m.cy:0;
  if(!below22()){sky13(night,mist);if(page&&PET)ridges22(night,mist); }terrainView=page&&PET;if(terrainView)plan();glEnable(DEP);glEnable(FOG);
  glTranslatef(page?-s.x+sn(ya)*shift:opt[8]?.22*sn(gameTime*.26):0,page?-s.y-cs(ya)*shift:opt[8]?.21*parX:0,page?-s.z-altitude(s.x,s.y)-(page==1?m.cz:0):-1.6f);
- shadowPass(width,height);
+ shadowPass(width,height);light30();
  if(sunPanel){activeTex(33987);glBindTexture(TEX,136);activeTex(33984);}
  if(!page){
   model(26,0,0,0,0);model(27,0,0,0,0);model(28,0,0,0,0);
@@ -350,7 +357,7 @@ static void world(int width,int height){
  if(m.exposure>.01)rect(0,0,1280,720,0xffdaae,18*m.exposure);
  if(bolt>0)rect(0,0,1280,720,0xbce9ff,bolt*110);
  }else{rect(0,0,1280,720,0x061526,72);halo(910,362,360,245,0x7cc9eb,41+12*sn(gameTime));}
- finishImage(width,height);temporal(width,height);
+ finishImage(width,height);if(opt[10]<3)temporal(width,height);
  if(night)rect(0,0,1280,720,0x0b1626,film19()?22:92);
  if(mist)rect(0,0,1280,720,0x102e3b,46);
  if(page==1&&BTL.burst>0){

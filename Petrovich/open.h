@@ -162,6 +162,11 @@ static int structure14(float x,float y){
   if(a<6.26&&b>-5.26&&b<5.26){
    if(b<-4.48)return a>.89||!(s.used[i]&1);
    float u=localX(l,x,y);
+   if(G25.live){
+    if(u< -3.72&&b<-.18)return 1;
+    if(u>3.44&&b< -2.96)return 1;
+    if((i==danil26&&s.chapter==4)&&ab(u-.4)<.91&&b>2.66)return 1;
+   }
    if(u>3.15&&u<4.37&&ab(b)<1.64)return 1;
    if(u< -2.63&&u> -4.18&&ab(b-1.6)<1.27)return 1;
    return a>4.52||b>3.65;

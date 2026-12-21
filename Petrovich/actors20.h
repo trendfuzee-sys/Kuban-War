@@ -1,4 +1,4 @@
-#include "anim27.h"
+
 static int skin20(int i){
  int r=BTL.ai[i].role;
  return chief19(r)||r==GUARD||r==DIVER||r==CALLER?18:19;

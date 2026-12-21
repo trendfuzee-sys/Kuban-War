@@ -4,11 +4,15 @@
 
 Код стратегии находится в корне репозитория. Все файлы этой версии FPS находятся в каталоге Petrovich.
 
-## Версия 2.9 · Встречная полоса
+## Версия 3.0 · Живая Кубань
 
-[Полная версия Windows x64 в ZIP](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.9/KubanWar-2.9.zip)
+[Полная версия Windows x64 в ZIP](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-3.0/KubanWar-3.0.zip)
 
-Распакуйте архив целиком в папку с правом записи. Запускайте KubanWar-2.9.exe рядом с KubanWar-2.9.pak. Пакеты от 2.8 и 2.7 не содержат новые модели и звуки. Сохранения и настройки совместимы.
+Распакуйте ZIP в папку с правом записи. Оставьте KubanWar-3.0.exe рядом с KubanWar-3.0.pak и District-3.0.pak. Сохранения и настройки 2.9 совместимы. Можно запускать EXE напрямую без сети. Дополнительный Kuban-Update.ps1 проверяет новые выпуски на GitHub и по запросу скачивает архив с проверкой SHA-256. Распакуйте его самостоятельно.
+
+- 57 моделей для улиц, дворов, комнат, подземелий и порта. Изменены контактные тени, освещение помещений, вид воды, ветра и снега.
+- На Windows участки ландшафта готовятся в фоне. Детальные текстуры подгружаются по мере надобности. На ультра включено временное сглаживание.
+- У длинноствольного оружия изменено положение поддерживающей руки. Жители плавнее движутся вблизи игрока.
 
 **P** в меню готовит две серии карт для восьми районов. Kuban10-04.map … Kuban10-11.map содержат цвет поверхности, Kuban29-04.map … Kuban29-11.map — компоненты нормалей и шероховатость. Высокие настройки используют оба слоя. Подготовка добавляет до 17,18 ГБ. Уже созданные файлы пропускаются. Esc останавливает подготовку после текущего участка. Для освобождения места закройте игру и удалите эти .map. Можно играть без предварительной подготовки.
 
@@ -16,6 +20,68 @@
 - В щитке вычисляйте номера жил по суммам. В релейном блоке погасите лампы, **R** сбрасывает схему. Для открытия сейфа восстановите четыре цифры. Регуляторы приёмника связаны по кругу.
 - Изменены положение ключа, хват длинного оружия, движения в сценах, реакции на удары и следы попаданий.
 - Дополнительный KubanMusic.kwm положите рядом с игрой. Поддерживаются личные банки на 12, 23 и 30 треков. Музыка пользователя в репозитории отсутствует.
+
+### Источники 3.0
+
+Sketchfab через Objaverse, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Изменены масштаб, ориентация, группировка сеток, разрешение и формат материалов. Адреса и SHA-256 указаны в sources18.json.
+
+- [Sofa](https://sketchfab.com/3d-models/03550a3529c24611a12aa158747374e0) — katjagricishina, CC Attribution
+- [Old TV](https://sketchfab.com/3d-models/d0ff257bc4fc4b5d9f9a0d319f174a00) — Blank2574, CC Attribution
+- [Old Fridge](https://sketchfab.com/3d-models/6b2862c241754f5d81690e8664e41091) — sergeilihandristov, CC Attribution
+- [Carpet](https://sketchfab.com/3d-models/8001f9f214f94388840f0ce40cd13937) — Lucas Garnier, CC Attribution
+- [Bicycle](https://sketchfab.com/3d-models/25aa85eeba944baea33ce5cde985ca49) — Lyskilde, CC Attribution
+- [Tractor](https://sketchfab.com/3d-models/1b258bcc01bf4ed0935ef73e80442c30) — selfie 3D scan, CC Attribution
+- [Well](https://sketchfab.com/3d-models/d8442bc92f224f0ebfa8446a1bca836d) — FlukierJupiter, CC Attribution
+- [Clothesline](https://sketchfab.com/3d-models/d3bd63036ab4405695f29625f8d9fcd6) — amurray56, CC Attribution
+- [Old Chair](https://sketchfab.com/3d-models/6e35f6fdf1264db4880049b802f18ea2) — A18K, CC Attribution
+- [Computer Desk](https://sketchfab.com/3d-models/05353724b7884bfb81211c7033a57fd4) — felixawani, CC Attribution
+- [Monitor](https://sketchfab.com/3d-models/9f6f9018f14a4dbea1ad1aea0ce89e7c) — portgl16, CC Attribution
+- [Bookshelf](https://sketchfab.com/3d-models/964ae9ee60394ca3bad68d5d4a4c6b04) — Fenes.Octavian.Romulus, CC Attribution
+- [Hospital Bed](https://sketchfab.com/3d-models/f8c13a19e84343e7b644c19f7b9488d3) — loxfear, CC Attribution
+- [School Desk](https://sketchfab.com/3d-models/a74180ee97bb4917b24cd48580663b44) — barism09, CC Attribution
+- [Primary School Chair](https://sketchfab.com/3d-models/7f3659af339045ce962e38529485731f) — Sean Thomas, CC Attribution
+- [Bench](https://sketchfab.com/3d-models/48e8f27984694d3e8bbf536320d23728) — Jamie McFarlane, CC Attribution
+- [Fire Hydrant](https://sketchfab.com/3d-models/d012d05e8bca49928a2944e043d93fb7) — TraianDumbrava, CC Attribution
+- [Street Lamp](https://sketchfab.com/3d-models/6881aa1e84b047d79860fa9297e05e22) — bez_glaza, CC Attribution
+- [Post Apocalyptic Shipping Container](https://sketchfab.com/3d-models/fa3e0b6d1b5d4756827ef06fd2c8516d) — Sahir Virmani, CC Attribution
+- [Wooden Boat](https://sketchfab.com/3d-models/55118b23a5494e4b81eed831b9f8c871) — o0ozexo0o, CC Attribution
+- [Buoy](https://sketchfab.com/3d-models/9b567716507942519b5ede5ab5dba6dd) — Lightningx, CC Attribution
+- [Old Industrial Pipe Pack (PBR)](https://sketchfab.com/3d-models/a10a6011334e4d11a7023d67705ac1d4) — SLASH / RENDAR, CC Attribution
+- [Oil barrel](https://sketchfab.com/3d-models/ec37cc2a844f4f0ca0873d85a8b3b976) — farsmok, CC Attribution
+- [Birch tree](https://sketchfab.com/3d-models/aa842dffd9654d33b8b91170ce83c172) — evolveduk, CC Attribution
+- [Pine Tree](https://sketchfab.com/3d-models/d45218a3fab349e5b1de040f29e7b6f9) — evolveduk, CC Attribution
+- [Empty beer bottles](https://sketchfab.com/3d-models/c5c009d8f7e6473c8eea32cbf5bab14e) — Ricardo Sanchez, CC Attribution
+- [Backpack](https://sketchfab.com/3d-models/5655596f9efe47deb09df57a79b44e04) — typhomnt, CC Attribution
+- [Bed](https://sketchfab.com/3d-models/679c0f112f894623917b0599e9bb9d17) — Ankledot, CC Attribution
+- [Kirza Boots](https://sketchfab.com/3d-models/fac9f2745c0f47f5b4e63e2aaf8228f8) — unwave, CC Attribution
+- [Blackboard](https://sketchfab.com/3d-models/34e922aab07a47df9f6032a8ac700cfd) — barism09, CC Attribution
+- [Excavator](https://sketchfab.com/3d-models/f9088f1cfaa74165a0a913afde00e2a3) — ROTFLOL, CC Attribution
+- [Gas Stove](https://sketchfab.com/3d-models/056ccf898f9e49acb6e3e370deabf184) — Lyskilde, CC Attribution
+- [VINTAGE RETRO RADIO](https://sketchfab.com/3d-models/26fb0de1015d4570bac28cd8b1fb0a62) — Pavlo_Holubov, CC Attribution
+- [industrial damaged fan](https://sketchfab.com/3d-models/cfe42bf12d1b475a9d3ef065022cf9a9) — Javaad, CC Attribution
+- [Log Pile (Game Ready / 2K PBR)](https://sketchfab.com/3d-models/3f4205a30a7d4adda50c775fb8cce06c) — Meerschaum Digital, CC Attribution
+- [Telephone pole](https://sketchfab.com/3d-models/a5ed4c7a97b640de882058e071488164) — Timothy Maes, CC Attribution
+- [Sink](https://sketchfab.com/3d-models/29eae075fd384a03aa0e4cb06d9794df) — KIFIR, CC Attribution
+- [Rock](https://sketchfab.com/3d-models/b66d5b63deb447299ca3effa904bc789) — Siesta, CC Attribution
+- [Sandbags](https://sketchfab.com/3d-models/8cda4370170746d393aa311a7c080c50) — Evan, CC Attribution
+- [Toolbox](https://sketchfab.com/3d-models/7cbe6ce8acc4422dbdd2c00ae5f6d370) — 3ddominator, CC Attribution
+- [VR train wagon](https://sketchfab.com/3d-models/2166fbecc064479fa5a3e07c36a36af1) — FDU_oficial, CC Attribution
+- [Traffic Light](https://sketchfab.com/3d-models/cec642dab9fc498a8977c26fdd79ed7c) — ASA21, CC Attribution
+- [Weathered Water Tower](https://sketchfab.com/3d-models/bff3a33dff32414e83fa57e650e701ce) — Pippa, CC Attribution
+- [Wooden Fence](https://sketchfab.com/3d-models/43f8b3127fba4800bfc3f36078393e87) — DmitriyGDS, CC Attribution
+- [Abandoned Bus Shelter](https://sketchfab.com/3d-models/ccf5a5e803d041c4b8dde747cbfea088) — Tom, CC Attribution
+- [Cinderblock/concrete brick](https://sketchfab.com/3d-models/2358b37cb7d142dca00aff66c678f5cd) — flewfatoo, CC Attribution
+- [Wheelbarrow](https://sketchfab.com/3d-models/b6b571899d484eb1b0f8798d1ba30d80) — Peter Nox, CC Attribution
+- [Pumpkin](https://sketchfab.com/3d-models/cc77931e16b740bf9c701ce0f82251ad) — Batuhan13, CC Attribution
+- [Abandoned Playground](https://sketchfab.com/3d-models/fee40d7bf3e24de5b694d7aa3486066a) — sergeilihandristov, CC Attribution
+- [Office Chair](https://sketchfab.com/3d-models/b228a29fa84544c2be501c295653ffe7) — Red Fox / nokillnando, CC Attribution
+- [Warehouse Building](https://sketchfab.com/3d-models/08a4f422bc634033b8023d53beaf8242) — rajibkc, CC Attribution
+- [Wardrobe](https://sketchfab.com/3d-models/e48bb01993c7464ea09a02465c87d25d) — rizky alamsyah, CC Attribution
+- [Windmill](https://sketchfab.com/3d-models/0730705327e045bd8cb98a888bd0f954) — Yury Misiyuk, CC Attribution
+- [Chainsaw](https://sketchfab.com/3d-models/8d1c55a879b046ba940414f5ee57f401) — Rescue3D Assets, CC Attribution
+- [Industrial Air Conditioner](https://sketchfab.com/3d-models/82797367c2b94fb1981e556577a3c898) — HusarL, CC Attribution
+- [Shipping container](https://sketchfab.com/3d-models/5c26a86ff20c4df689b5fbd760337845) — Evan, CC Attribution
+- [Farm Haystack](https://sketchfab.com/3d-models/5a2010858e8246799b2660ad835f0b85) — BytesCrafter, CC Attribution
 
 ### Источники 2.9
 

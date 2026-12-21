@@ -23,7 +23,8 @@ jobs:
           bash check.sh
           version=$(cat VERSION)
           cp -l data "KubanWar-$version.pak"
-          zip -1 "KubanWar-$version.zip" "KubanWar-$version.exe" "KubanWar-$version.pak"
+          cp -l district30.bin "District-$version.pak"
+          zip -1 "KubanWar-$version.zip" "KubanWar-$version.exe" "KubanWar-$version.pak" "District-$version.pak" Kuban-Update.ps1 README.md
           sha256sum "KubanWar-$version.zip" > SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -50,4 +51,4 @@ jobs:
           version=$(cat VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]]
           sha256sum -c SHA256.txt
-          gh release create "petrovich-$version" "KubanWar-$version.zip" SHA256.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --latest=false --title "Без номера · Петрович $version" --notes "Windows x64. Для полной установки распакуйте ZIP целиком и запустите EXE. Для 2.9 нужен новый PAK из архива. P в меню создаёт дополнительные карты материалов. С кэшем и личным банком музыки потребуется около 20 ГБ."
+          gh release create "petrovich-$version" "KubanWar-$version.zip" SHA256.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --latest=false --title "Без номера · Петрович $version" --notes "Windows x64. Для полной установки распакуйте ZIP целиком и запустите EXE. Для 3.0 нужны оба PAK из архива. P в меню создаёт дополнительные карты материалов. Дополнительный кэш занимает до 17,18 ГБ."

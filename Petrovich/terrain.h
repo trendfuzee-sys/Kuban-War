@@ -6,7 +6,7 @@ static int cacheJob,cacheDone,cacheError,cacheStop;
 static int terrainSlot[9];
 static U mixBits(U x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);}
 static int tintByte(int v){return v<0?0:v>255?255:v;}
-static void paintTile(int ch,int index){
+static void paintInto30(int ch,int index,B *tilePixels){
  static const U tones[]={0x958247,0x645445,0x99938c,0x727d6e,0xb3904b,0x716966,0x686f70,0x836651};
  U tone=tones[ch-4],seed=ch*770313u;
  int x0=(index%16)*1024,y0=(index/16)*1024;
@@ -43,6 +43,7 @@ static void paintTile(int ch,int index){
   }src=dst;
  }
 }
+static void paintTile(int ch,int index){paintInto30(ch,index,tilePixels);}
 // Bake slope XY and microsurface roughness for each ground tile, including the mip chain.
 static void material29(void){
  B *p=tilePixels;
@@ -94,9 +95,11 @@ static void buildCache(){
  }
 }
 #endif
-static int fetchTile(int ch,int id){
+static int fetchInto30(int ch,int id,B *tilePixels){
 #ifdef _WIN32
- H f=readMap(ch);if(!f)return 0;U n=0;
+ W path[]=L"Kuban10-04.map";if(ch>11){path[5]=50;path[6]=57;ch-=8;}path[8]=48+ch/10;path[9]=48+ch%10;
+ H f=CreateFileW(path,0x80000000u,1,0,3,128,0);if(f==(H)-1)return 0;U n=0,hi=0;
+ if(GetFileSize(f,&hi)!=MAP_BYTES||hi){CloseHandle(f);return 0;}
  int ok=SetFilePointer(f,id*TILE_BYTES,0,0)==(U)(id*TILE_BYTES)&&ReadFile(f,tilePixels,TILE_BYTES,&n,0)&&n==TILE_BYTES;CloseHandle(f);return ok;
 #else
  char path[]="Kuban10-04.map";if(ch>11){path[5]=50;path[6]=57;ch-=8;}path[8]='0'+ch/10;path[9]='0'+ch%10;

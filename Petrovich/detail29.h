@@ -5,7 +5,7 @@ static void drops29(){
   if(age<0||age>14||b.chapter!=s.chapter||range(b.x,b.y)>24)continue;
   U tint=b.blue?0x153768:0x680b12;
   color(tint,238*cap((14-age)*.4,0,1));
-  float ground=altitude(b.x,b.y);
+  float ground=0;
   for(int j=0;j<(b.big?15:7);j++){
    float a=2.39996*j+4.77*i,v=.54+.143*(j%6),up=.44+.28*(j%5);
    float t=cap(age,0,.92),flight=b.z+t*up-5.8*t*t;
@@ -16,7 +16,7 @@ static void drops29(){
     float dx=.46*v*cs(a),dy=.46*v*sn(a),x=b.x+dx,y=b.y+dy;
     if(j==0){x=b.x;y=b.y;}
     float r=j?.018+.014*(j%4):(.14+.15*b.big)*ease(age*2);
-    tile(x,y,altitude(x,y)+parking16(x,y)+.024,r,r*.79);
+    tile(x,y,parking16(x,y)+.024,r,r*.79);
    }
   }
  }

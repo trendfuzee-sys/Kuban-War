@@ -12,6 +12,7 @@ static int uLight,uProps,uPose;static float stride11,step11,flinch11;
 static void (*activate)(U),(*set4)(int,float,float,float,float);
 #include "sunlight.h"
 #include "shaders17.h"
+#include "light30.h"
 static void setupSurface(){
  U (*create)(U),(*make)(void);void (*source)(U,int,const char**,int*),(*compile)(U),(*attach)(U,U),(*link)(U),(*check)(U,U,int*);int (*uniform)(U,const char*);
 #define RES(var,name) var=(void*)resolve("gl" #name);if((L)var<=3)return
@@ -20,10 +21,11 @@ static void setupSurface(){
  RES(activate,UseProgram);RES(set4,Uniform4f);
 
  const char *vert="#version 120\nvarying vec3 p;varying vec3 local;varying vec2 uv;varying vec4 tint;"
- "uniform vec4 rowX,rowY,rowZ,shadow;varying vec3 sunCoord;"
+ "attribute vec4 placement;uniform vec4 rowX,rowY,rowZ,shadow;varying vec3 sunCoord;"
  "uniform vec4 asset,prop;uniform vec4 pose;varying vec3 smoothN;"
  "void main(){vec4 v=gl_Vertex;float j=gl_MultiTexCoord0.z;vec3 n=gl_Normal;"
- "if(asset.z>.5)v.y+=.13*v.z*sin(3.*prop.z+6.*v.x);"
+ "if(asset.x>.5&&asset.z>.5){float gust=sin(1.8*prop.z+placement.x*.22+placement.y*.35);v.y+=min(.18,.075*v.z)*gust;"
+ "if(asset.z>1.5){float a=placement.w;mat2 R=mat2(cos(a),sin(a),-sin(a),cos(a));v.xy=R*v.xy;n.xy=R*n.xy;v.xyz+=placement.xyz;}}"
  "if(pose.x>0.5){float ph=pose.y;float st=pose.z;float phase=sin(ph)*sign(j);"
  "float idle=sin(ph*.37+1.3);"
  "if(abs(j)==1.){float q=max(.0,.91-v.z);v.x+=phase*st*q*.37;v.z+=max(0.,cos(ph)*sign(j))*st*q*.17;v.x+=sin(3.43*q)*st*.062;}"
@@ -35,7 +37,7 @@ static void setupSurface(){
  "sunCoord=vec3(.5+(vec2(dot(rowX,eye),dot(rowY,eye))-shadow.xy*height)*shadow.z,.5-height/160.);local=v.xyz;uv=gl_MultiTexCoord0.xy;tint=gl_Color;gl_Position=gl_ModelViewProjectionMatrix*v;}";
  const char *frag="#version 120\nvarying vec3 smoothN;uniform vec4 lamp;uniform sampler2D albedo;uniform vec4 light;uniform vec4 prop;"
  "uniform vec4 asset;uniform sampler2D detail18,other18,normal18,tile18,relief29;"
- "uniform vec4 skyAxis;uniform sampler2D skyEnv;uniform vec4 shadow;uniform sampler2D depthMap;varying vec3 sunCoord;"
+ "uniform vec4 localLight,look30;uniform vec4 skyAxis;uniform sampler2D skyEnv;uniform vec4 shadow;uniform sampler2D depthMap;varying vec3 sunCoord;"
  "varying vec3 p;varying vec3 local;varying vec2 uv;varying vec4 tint;"
  "void main(){if(prop.x>5.5){"
  "vec2 xy=local.xy;float t=prop.z,d=length(p);vec2 st=xy*vec2(.031,.064);"
@@ -48,6 +50,10 @@ static void setupSurface(){
  "float glint=clamp(.53+n.y*.79+rip.x*.26+crest*.07,0.,1.);"
  "sea+=vec3(.56,.74,.83)*pow(glint,18.)*.84+vec3(.08,.14,.17)*smoothstep(8.,95.,d);"
  "float edge=abs(xy.y-31.7+n.x*.77+.23*sin(t*1.6+xy.x*.38)+rip.x*.32);float boat=abs(length((xy-vec2(51.95,44.))*vec2(.81,.34))-1.+.2*n.x);"
+ "vec3 refl=texture2D(skyEnv,vec2(.5+atan(-p.x,p.z)*.15915+rip.x*.025,.45-.15*abs(normalize(p).y)+n.y*.066),2.6).rgb;"
+ "float fresnel=pow(1.-clamp(abs(normalize(p).y),0.,1.),3.);sea=mix(sea,min(vec3(1.),refl)*vec3(.82,.93,1.),.09+.38*fresnel);"
+ "float shore=1.-smoothstep(.2,4.6,edge);sea+=vec3(.04,.137,.116)*shore;"
+ "float foam=sin(edge*8.-t*3.+4.*rip.x)+n.x*2.;sea+=vec3(.62,.75,.73)*shore*smoothstep(.74,1.42,foam);"
  "sea+=vec3(.24,.36,.38)*r*(1.-smoothstep(.0,.54,min(edge,boat*3.)));"
  "gl_FragColor=vec4(mix(gl_Fog.color.rgb,sea,exp(-.009*d)),1.);return;}"
  "vec4 raw=texture2D(albedo,uv);vec3 sampleC=raw.rgb;vec3 base=sampleC*tint.rgb;"
@@ -106,6 +112,10 @@ static void setupSurface(){
  "if(asset.w<-.5){float q=local.x;float side=local.y*(tint.r>tint.b?1.:-1.);"
  "float pool=exp(-.13*q*q-.083*(side-4.)*(side-4.)-.24*(local.z-2.7)*(local.z-2.7));"
  "c+=base*(.32+pool*(2.5+.12*sin(prop.z*8.)))*tint.rgb;}"
+ "if(localLight.w>.001){vec3 l=localLight.xyz-p;float q=dot(l,l);"
+ "c+=(base+.09)*vec3(1.,.51,.205)*(.19+.81*max(.0,dot(N,normalize(l))))*localLight.w/(.75+.13*q);}"
+ "if(look30.x>.01)c+=vec3(.99,.52,.15)*look30.x*(base+.11)*2.1/(1.+.21*dot(p,p));"
+ "if(asset.x>.5&&look30.w>.5&&asset.y<.5&&asset.x<1.5){float snow=smoothstep(.71,.95,N.y+(.5-raw.r)*.15);c=mix(c,vec3(.65,.73,.81)*(.72+.28*nl),snow*.64);}"
  "float fog=abs(prop.x-2.)<.1?1.:clamp(exp(-gl_Fog.density*max(0.,-p.z)),0.,1.);"
  "float alpha=asset.y>.5?.51:tint.a;if(asset.y>.5)c+=vec3(.09,.13,.17);"
  "if(lamp.y>.5&&abs(prop.x-2.)>.1)c*=.77+.23*smoothstep(-.05,.43,local.z);"
@@ -115,34 +125,42 @@ static void setupSurface(){
  "gl_FragColor=vec4(mix(gl_Fog.color.rgb,c,fog),alpha);}";
  U v=create(35633),f=create(35632),program=make();int ok=0;
  if(!v||!f||!program)return;
+ void (*assign30)(U,U,const char*)=(void*)resolve("glBindAttribLocation");if((L)assign30>3)assign30(program,6,"placement");
  source(v,1,&vert,0);source(f,1,&frag,0);compile(v);compile(f);attach(program,v);attach(program,f);link(program);check(program,35714,&ok);
  if(!ok)return;
- shader=program;uTorch=uniform(shader,"lamp");uPose=uniform(shader,"pose");uLight=uniform(shader,"light");uProps=uniform(shader,"prop");
+ shader=program;uLocal30=uniform(shader,"localLight");uLook30=uniform(shader,"look30");uTorch=uniform(shader,"lamp");uPose=uniform(shader,"pose");uLight=uniform(shader,"light");uProps=uniform(shader,"prop");
  const char *vs="#version 120\nvarying vec2 t;void main(){gl_Position=ftransform();t=gl_MultiTexCoord0.xy;}";
- const char *fs="#version 120\nvarying vec2 t;uniform vec4 pixel;uniform sampler2D scene;"
+ const char *fs="#version 120\nvarying vec2 t;uniform vec4 pixel,grade30,history30;uniform sampler2D scene,lastScene;"
  "float l(vec3 a){return dot(a,vec3(.299,.587,.114));}"
  "vec3 sampleAt(vec2 offset){return texture2D(scene,t+offset*pixel.xy).rgb;}"
  "void main(){vec3 c=sampleAt(vec2(0.)),a=sampleAt(vec2(-1.,0.)),b=sampleAt(vec2(1.,0.)),d=sampleAt(vec2(0.,1.)),e=sampleAt(vec2(0.,-1.));"
  "vec2 g=vec2(l(a-b),l(e-d));float contrast=length(g);vec2 dir=vec2(g.y,-g.x)/max(.001,contrast);"
  "vec3 mean=(a+b+d+e)*.25;vec3 edge=(sampleAt(.65*dir)+sampleAt(-.65*dir))*.5;"
  "c=mix(c,edge*.76+mean*.24,.73*smoothstep(.04,.31,contrast));"
+ "if(history30.z>0.){vec3 prev=texture2D(lastScene,t+history30.xy).rgb;"
+ "vec3 low=min(c,min(min(a,b),min(d,e))),high=max(c,max(max(a,b),max(d,e)));"
+ "float trust=history30.z*(1.-smoothstep(.055,.28,abs(l(prev)-l(c))));"
+ "c=mix(c,clamp(prev,low-.012,high+.012),trust);}"
+ "c=clamp(c+(c-mean)*.115,0.,1.);"
  "vec3 glow=vec3(0.);for(int i=0;i<8;i++){float q=float(i)*2.39996;vec2 v=vec2(cos(q),sin(q));"
  "glow+=max(vec3(0.),sampleAt(v*(3.+float(i)*1.85))-.69);}"
  "vec3 x=pow(max(c,vec3(0.)),vec3(2.2))*.79+.034*glow;"
  "vec3 film=x*(2.51*x+.03)/(x*(2.43*x+.59)+.14);"
  "c=mix(c,pow(clamp(film,0.,1.),vec3(.4545)),.67);"
+ "c*=grade30.rgb*grade30.w;"
  "vec2 q=t-.5;c*=1.-.28*dot(q,q);"
  "c+=vec3(.018,.006,-.013)*smoothstep(.35,.8,l(c));"
  "c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583))))-.5)*.014;gl_FragColor=vec4(c,1.);}";
  v=create(35633);f=create(35632);program=make();ok=0;
  source(v,1,&vs,0);source(f,1,&fs,0);compile(v);compile(f);attach(program,v);attach(program,f);link(program);check(program,35714,&ok);
- if(ok){finishProgram=program;uPixel=uniform(program,"pixel");}
+ if(ok){uHistory30=uniform(program,"history30");uGrade30=uniform(program,"grade30");finishProgram=program;uPixel=uniform(program,"pixel");}
  void (*allocate)(int,U*);
  RES(allocate,GenFramebuffers);RES(bindPanel,BindFramebuffer);RES(attachPanel,FramebufferTexture2D);
  RES(checkPanel,CheckFramebufferStatus);RES(blendPanel,BlendFuncSeparate);
 #undef RES
  setupSun(allocate,uniform);
  if(sunPanel){
+  if(finishProgram){activate(finishProgram);sampler16(uniform(finishProgram,"lastScene"),1);activate(0);}
   const char *fx[]={gunFS17,skyFS17,depthFS17};U *targets[]={&hands17,&sky17,&depth17};
   U g=create(35633);source(g,1,&vertex17,0);compile(g);
   for(int i=0;i<3;i++){

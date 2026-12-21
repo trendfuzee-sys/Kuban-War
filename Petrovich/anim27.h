@@ -1,13 +1,13 @@
 // Vertex cache interpolation uses the same frame pair in the light and camera passes.
-static void actorPose27(int id,float phase,float kneel){
+static void poseSmooth30(int id,float phase,float kneel,int period){
  static float posed[125000][8];
- Model18 *a=lib18+id;B *original[16];int n=0,k=(int)phase%24;
+ Model18 *a=lib18+id;B *original[16];int n=0,k=(int)phase%period;
  float t=phase-(int)phase;
  for(int j=0;j<a->count;j++){
   int count=actorCount20[id][j];
   original[j]=a->mesh[j].v;
   if(n+count>125000)continue;
-  float *p=(float*)original[j]+8*count*k,*q=(float*)original[j]+8*count*((k+1)%24);
+  float *p=(float*)original[j]+8*count*k,*q=(float*)original[j]+8*count*((k+1)%period);
   a->mesh[j].v=(B*)(posed+n);
   for(int m=0;m<count;m++,p+=8,q+=8){
    float *v=posed[n++];
@@ -22,3 +22,5 @@ static void actorPose27(int id,float phase,float kneel){
  }
  asset18(id);for(int j=0;j<a->count;j++)a->mesh[j].v=original[j];
 }
+
+static void actorPose27(int id,float phase,float kneel){poseSmooth30(id,phase,kneel,24);}

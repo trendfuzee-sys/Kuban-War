@@ -14,9 +14,9 @@ import subprocess
 import tempfile
 
 ROOT = Path.cwd()
-OUTPUT = 'KubanWar-2.9.exe'
+OUTPUT = 'KubanWar-3.0.exe'
 KERNEL=set("""
-CreateFileMappingW MapViewOfFile UnmapViewOfFile GetDiskFreeSpaceExW SetFilePointer DeleteFileW
+CreateThread CreateFileMappingW MapViewOfFile UnmapViewOfFile GetDiskFreeSpaceExW SetFilePointer DeleteFileW
  GetTickCount64 GetTickCount CreateFileW CreateFileA ReadFile WriteFile
  CloseHandle MoveFileExW MoveFileW GetLastError DeleteFileW Sleep ExitProcess
  GetModuleHandleW GetModuleHandleA GetModuleFileNameW GetModuleFileNameA
@@ -137,8 +137,12 @@ int main(void){
         data=ROOT/'data'
         with data.open("rb") as src:
             checksum=int(subprocess.check_output(["./checksum"],stdin=src))
+        district=ROOT/'district30.bin'
+        with district.open('rb') as src:
+            fnv=int(subprocess.check_output(["./checksum"],stdin=src))
+        print("District bytes",district.stat().st_size,flush=True)
         print("Resource bytes and checksum:",data.stat().st_size,checksum,flush=True)
-        call("gcc",ROOT/"game.c",f"-DPACK_BYTES={data.stat().st_size}u",f"-DPACK_FNV={checksum}u","-c","-o","game.o","-D_WIN32","-D_WIN64","-mabi=ms",
+        call("gcc",ROOT/"game.c",f"-DWORLD_BYTES={district.stat().st_size}u",f"-DWORLD_FNV={fnv}u",f"-DPACK_BYTES={data.stat().st_size}u",f"-DPACK_FNV={checksum}u","-c","-o","game.o","-D_WIN32","-D_WIN64","-mabi=ms",
              "-maccumulate-outgoing-args","-mno-red-zone","-O2","-ffreestanding",
              "-fshort-wchar","-fno-stack-protector","-fno-asynchronous-unwind-tables",
              "-fpie","-fno-jump-tables","-fno-tree-switch-conversion","-fno-ident",

@@ -21,6 +21,10 @@ static void vault22(){
   if(ab(s.x-x-4)>64)continue;
   float matrix[]={1,(v-y)/8,(w-z)/8,0,0,1,0,0,0,0,1,0,x+4,(y+v)*.5,(z+w)*.5,1};
   glPushMatrix();glMultMatrixf(matrix);
+  if(i%3==1)place30(M_PIPE,0,3.38,1.61,90);
+  if(i%5==1)place30(M_FAN,1,-3.41,1.28,0);
+  if(i%4==2)place30(M_DRUM,-2,3.03,.02,15);
+  if(i%5==0)place30(M_ROCK,.5,-3.12,-.31,38);
   tint20=i%3==0?0xffc48b:0x9abcca;asset18(22);tint20=WHITE;
   surface(0);glEnable(TEX);glBindTexture(TEX,154);
   color(i%3==0?0xe9a873:0x849ca8,255);
@@ -71,6 +75,10 @@ static void vault22(){
 static void port22(){
  glPushMatrix();glTranslatef(46,40.5,.04);asset18(20);glPopMatrix();
  float t=s.clock*1.35;
+ if(!casting){
+  for(int i=0;i<9;i++)place30(M_BUOY,11+i*9,55+2*sn(i)+.33*cs(t+i),-.72+.08*sn(t*1.6+i),i*38);
+  place30(M_DINGHY,39+.14*cs(t),44+.23*sn(t),-.85+.085*sn(t),73+3*sn(t));
+ }
  glPushMatrix();glTranslatef(51.95+.13*sn(t),44+.23*cs(t),-.65+.065*sn(t*1.6));
  glRotatef(3*sn(t*.6),0,0,1);glRotatef(3.1*cs(t),0,1,0);glRotatef(1.6*sn(t),1,0,0);asset18(21);glPopMatrix();
 }
@@ -85,7 +93,7 @@ static void sea22(){
    float x=46+60*b+435*b*b*b,y=31+36*a+395*a*a*a;
    float q=sn(y*1.9+x*.24+s.clock*1.9)+.55*sn(x*.9-y*3+s.clock*1.3)+.32*cs(x*2.7+y*5-s.clock*3);
    skyColor(0x0d3345,0x598196,.45+.25*q,cap((q-1.22)*1.3,0,.68),0xc7ebf1);
-   glVertex3f(x,y,-.66+.055*q);
+   glVertex3f(x,y,-.66+.071*q+.061*sn(.42*y+.147*x+s.clock*.83));
   }glEnd();
  }
  surface(-1);glDisable(TEX);

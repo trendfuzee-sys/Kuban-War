@@ -49,6 +49,10 @@ static void traffic26(){
    glPushMatrix();glMultMatrixf(mat);tint20=j%3?0x667280:0xe9a46c;asset18(22);tint20=WHITE;glPopMatrix();
    continue;
   }
+  if(j%75==32){shoulder29(M_TOWER,x,26,18);shoulder29(M_SHED,x,-25,0);}
+  if(j%37==21)shoulder29(M_TRACTOR,x,-9,16);
+  if(j%21==6)shoulder29(M_FENCE,x,6.3,0);
+  if(j%33==12)shoulder29(M_POLE,x,-7.2,0);
   if(j%47==11){
    shoulder29(70,x,-13,0);shoulder29(78,x-13,-8,0);
    shoulder29(79,x,12,90);
@@ -63,6 +67,7 @@ static void traffic26(){
    if(village&&j%3==0){glRotatef(-(int)(r%360)+90*(side<0),0,0,1);asset18(55+(r%2));}
    else if(!village||r%3)model(x-u>70?47:67,0,0,0,0);
    glPopMatrix();
+   if(area==1&&x-u<80&&opt[10]>1&&j%2)shoulder29(M_PINE,x,side*18,17*j);
    if(x-u<120&&opt[10]>0){
     float far=side*(23+(r>>6)%14);
     model(47,x-u+3,y+far,z+.105*(ab(far)-5),r%360);

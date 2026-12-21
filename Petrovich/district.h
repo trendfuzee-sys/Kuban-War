@@ -36,10 +36,11 @@ static int floors16(Lot l,int i){
  float core=core15(l.x,l.y);
  return core<17700&&(kind(i)==1||kind(i)==2)?(URBAN?3+(i*7+s.chapter)%5:core<8500&&i%3?1+i%2:0):0;
 }
+#include "district30.h"
 static void neighborhood(){
  plan();int night=s.chapter==5||s.chapter==9;
  ground(ICE?6:CAMP?2:s.chapter==10?1:0,night?0x393e43:ICE?0xe8f2ff:URBAN?0x827561:s.chapter>=10?0x515f67:0x9a8b55,0);
- terrainDetail();landmarks();
+ terrainDetail();landmarks();districtBackdrop30();
  if(s.chapter==6||s.chapter==9)for(int j=0;j<5;j++)prop18(54,-65+36*j,213,90);
  if(s.chapter==4||s.chapter==5)for(int j=0;j<9;j++)prop18(55+j%2,-110+44*j,200+5*sn(j*3.71),j*73);
  boulevard();skyline();meadow();
@@ -110,7 +111,7 @@ static void neighborhood(){
    if(damage25(i)){float k=ease((4-G25.collapse)/1.9);glTranslatef(0,0,-k*floors*3.4);}
    tower10(x,y,floors);glPopMatrix();
   }
-  if(d<48&&i%3==1&&!kind(i)){
+  if(d<48&&i%3==1&&!kind(i)&&mixBits(i*133+s.chapter*713)%5!=1){
    // Sagging wash line and wind-blown cloth on the sheltered side.
    glBegin(7);
    for(int k=-1;k<=1;k+=2)block10(x+4*k,y+5.9*f,0,.052,.052,2.28,0x443528);
@@ -140,7 +141,7 @@ static void neighborhood(){
   if(s.chapter==8&&d<80&&i%2)for(int j=0;j<4;j++)model(49,x-9+j*4,y+10*f,0,i*31+j*61);
   int style=mixBits(i*1543+s.chapter)%5;
   int inside26=(s.used[i]&1)||hinge14[i]>.01||(dawn23()&&i==3)||(ab(localX(l,s.x,s.y))<6&&ab(localY(l,s.x,s.y))<5);
-  shell26=!inside26;
+  shell26=1;
   model((style?75+4*(style-1):43)+kind(i),x,y,0,r);shell26=0;
   if(!floors){
   if((s.chapter==4&&i==50)||(s.chapter==5&&i==31)||(s.chapter==8&&i==68))model(62,x,y,0,r);
@@ -151,7 +152,9 @@ static void neighborhood(){
   if(fence26(i)&&d<64){
    glPushMatrix();glTranslatef(x+8.55,y,altitude(x,y));asset18(47);glPopMatrix();
   }
+  garden30(i,l,d);
   if(d<32&&inside26){
+   interior30(i,l,d);
    float ground=altitude(x,y);
    glPushMatrix();glTranslatef(x-3.38,y+1.6*f,ground);glRotatef(90,0,0,1);asset18(wing26(i)==56?50:kind(i)==0?48:kind(i)==3?57:50);glPopMatrix();
    glPushMatrix();glTranslatef(x+3.83,y,ground);glRotatef(180,0,0,1);asset18(kind(i)==1?49:kind(i)==2?50:51);glPopMatrix();
@@ -198,7 +201,7 @@ static void neighborhood(){
     glBegin(3);color(0x2c2523,181);
     for(int q=0;q<=24;q++){
      float u=q/24.f;
-     glVertex3f(a+(b-a)*u,h+(k-h)*u,6.73-.32*l-(.85+.22*l)*4*u*(1-u));
+     glVertex3f(a+(b-a)*u,h+(k-h)*u,6.73+.085*sn(s.clock*2.7+q*.17+i)*u*(1-u)*4-.32*l-(.85+.22*l)*4*u*(1-u));
     }glEnd();
    }
   }

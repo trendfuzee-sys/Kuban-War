@@ -1,3 +1,4 @@
+#include "anim27.h"
 static void poseAsset23(int id,int frame){
  Model18 *a=lib18+id;
  for(int j=0;j<a->count;j++)a->mesh[j].v+=frame*32*actorCount20[id][j];
@@ -14,7 +15,10 @@ static void villager23(int id,float x,float y,float a,float t){
  }
  int frame=id==27?(int)(t*25)%24:id==24?0:(int)(t*(id==23?2:1.2))%12;
  if(id==24)glRotatef(3*sn(t*2.7),0,1,0);
- poseAsset23(id,frame);glPopMatrix();
+ if(t>=0&&id!=24&&!casting&&range(x,y)<20)
+  poseSmooth30(id,t*(id==27?25:id==23?2:1.2),0,id==27?24:12);
+ else poseAsset23(id,frame);
+ glPopMatrix();
 }
 static int dawn23(){return page==5&&s.scene==1&&age<18&&!sub;}
 static void crowd23(){
