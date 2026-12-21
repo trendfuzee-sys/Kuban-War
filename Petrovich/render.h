@@ -287,7 +287,7 @@ static void world(int width,int height){
  }
  if(page==1&&!s.run.drive&&!G25.cut&&(!G25.live||G25.mask)&&(!PET||ARMED)){
   glClear(256);glMatrixMode(5889);glPushMatrix();glLoadIdentity();
-  double gun=.025*640/lens;glFrustum(-gun,gun,-gun*.5625,gun*.5625,.025,8);
+  double gunPlane33=.025*640/lens;glFrustum(-gunPlane33,gunPlane33,-gunPlane33*.5625,gunPlane33*.5625,.025,8);
   glMatrixMode(5888);glPushMatrix();
   float swap=change>0?cap(1-change/switchLength33,0,1):1;
   int gun=swap<.42?previous33:BTL.gun;
