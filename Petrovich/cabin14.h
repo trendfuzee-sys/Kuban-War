@@ -1,4 +1,4 @@
-static float hinge14[100],leave23[100];
+static float slam27[100],hinge14[100],leave23[100];
 static int cabin(){
  if(below22())return -1;
  for(int i=0;i<100;i++){
@@ -12,12 +12,17 @@ static void household(float dt){
  for(int i=0;i<100;i++){
   leave23[i]=cap(leave23[i]-dt,0,7);
   Lot l=lots[i];
-  if(!(s.used[i]&17)&&key[16]&&key['W']&&s.energy>2&&range(entryX(l,4.9),entryY(l,4.9))<1.48&&
+  if(!(s.used[i]&17)&&key[16]&&key['W']&&s.energy>2&&range(entryX(l,4.9),entryY(l,4.9))<2.1&&
     (l.c*sn(s.yaw)-l.t*cs(s.yaw))*l.f>.62){
-   s.used[i]|=1;hinge14[i]=.38;s.cool[1]=2;s.energy-=2;queue20(field20[34],ENV20,1.25,1,0);sound(3);
+   s.used[i]|=1;slam27[i]=.68;s.cool[1]=2;s.energy-=2;queue20(field20[34],ENV20,1.25,1,0);sound(3);
   }
   float t=(s.used[i]&1)?1:0;
-  hinge14[i]=cap(hinge14[i]+(t?1:-1)*dt*(key[16]?10:3.7),0,1);
+  if(slam27[i]>0&&t){
+   slam27[i]=cap(slam27[i]-dt,0,.68);
+   float u=cap((.68-slam27[i])/.32,0,1);
+   hinge14[i]=u<1?1.69*u*u*(3-2*u):1.57+.12*cs((.36-slam27[i])*19)*slam27[i]/.36;
+  }else{slam27[i]=0;hinge14[i]=cap(hinge14[i]+(t?1:-1)*dt*3.7,0,t&&hinge14[i]>1.1?1.57:1);}
+
  }
  int i=cabin();if(i<0)return;
  B *state=s.used+i;

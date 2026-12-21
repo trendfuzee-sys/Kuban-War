@@ -61,6 +61,8 @@ static void setupSurface(){
  "vec4 layerB=texture2D(normal18,st2);layerB.xy=.5+mat2(.72,-.69,.69,.72)*(layerB.xy-.5);"
  "packed18=mix(texture2D(detail18,st),layerB,mask);"
  "if(lamp.w>.5)diff*=.83+.33*texture2D(tile18,uv).rgb;else diff=mix(diff,vec3(dot(diff,vec3(.299,.587,.114))),.55);base=diff*(lamp.w>.5?1.1:1.27)*min(vec3(1.05),tint.rgb*1.78);sampleC=diff;}"
+ "if(skyAxis.w>1.5&&(lamp.w>.5||prop.x==1.)){float snowLayer=.58+.16*sin(.26*local.x+.3*sin(local.y))+.18*cos(local.y*.41)+.29*sampleC.r;"
+ "base=mix(base,vec3(.78,.87,.96)*(.84+.23*sampleC.g),smoothstep(.23,.82,snowLayer));}"
  "vec3 V=normalize(-p),N=normalize(cross(dFdx(p),dFdy(p)));"
  "if(dot(smoothN,smoothN)>.001){N=normalize(smoothN);if(dot(N,V)<0.)N=-N;}"
  "vec3 sx=dFdx(p),sy=dFdy(p);vec3 rx=cross(sy,N),ry=cross(N,sx);float det=dot(sx,rx);"
@@ -170,7 +172,7 @@ static void surface(int kind){
  if(kind<0){activate(0);return;}
  activate(shader);set4(uTorch,torch&&page==1,kind==3||kind==4,kind==4,kind==5);
  float a=page?s.yaw-.24f-(s.chapter-4)*.076f:0;
- if(sunPanel)set4(uWorld17,a,s.pitch,(s.chapter==5||s.chapter==9?.16:1),page?1:0);
+ if(sunPanel)set4(uWorld17,a,s.pitch,(s.chapter==5||s.chapter==9?.16:1),page?(s.chapter==7?2:1):0);
  set4(uLight,sn(a),sn(elevation16())/cs(elevation16()),-cs(a),(s.chapter==5||s.chapter==9?.27f:s.chapter>=10?.46f:1)+bolt*.6);
  set4(uPose,kind==3||kind==4,step11,stride11,flinch11);
  set4(uProps,kind==3||kind==5?0:kind,wet,s.clock,opt[10]*(kind>=3?.15f:.42f));

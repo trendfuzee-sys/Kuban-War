@@ -77,6 +77,7 @@ static Goal goal(){
 }
 #include "battle.h"
 #include "choice14.h"
+static void ask27(int);
 static void survival(float dt){
  Goal g=goal();float d=range(g.x,g.y);
  if(pickup25()){
@@ -88,6 +89,15 @@ static void survival(float dt){
  if(arena20)return;
  if(field24()){advance24(d,dt);return;}
  if(locked()||seals()){if(s.chapter!=10||s.stage!=1)s.hold=0;return;}
+ if(G25.live&&s.chapter==5&&!s.stage&&P27.club!=2){
+  if(P27.club==1){
+   P27.clubTime+=dt;
+   if(P27.clubTime>5){P27.club=2;s.route|=1;BTL.grenades=2+(s.oldtown>=4);stopover(1);}
+  }else if(d<=3.1&&(tap['E']||key['E']))ask27(6);
+  return;
+ }
+ if(G25.live&&s.chapter==8&&s.stage==1&&!P27.bike&&d<=3.1&&(tap['E']||key['E'])){ask27(7);return;}
+ if(G25.live&&below22()&&s.stage==2&&!P27.radio&&s.x>215&&(tap['E']||key['E'])){ask27(8);return;}
  if(trial14(d,dt)||special(d))return;
  if(s.chapter==10&&s.stage==1){
   if(d<7)s.hold+=dt;

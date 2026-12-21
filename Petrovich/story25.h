@@ -16,12 +16,15 @@ static void begin25(){
  s.yaw=angle(g.x-s.x,g.y-s.y);s.pitch=-.22;
 }
 static float length25(int id){return id==6?12.4:id==2?7.2:id==5?4.7:3.75;}
+static void startRide27(int);
 static void sceneStep25(float dt){
  int id=G25.cut;float t=G25.time;G25.time+=dt;
  if(id==2)for(int j=0;j<4;j++){float at=1.1+.94*j;if(t<at&&G25.time>=at)queue20(field20[5+j%2],ENV20,.68,.85,0);}
  if(id==6){
   if(t<2.1&&G25.time>=2.1)sound(1);
   if(t<2.69&&G25.time>=2.69)sound(7);
+  if(t<2.96&&G25.time>=2.96)queue20(field20[32],ENV20,.71,1,0);
+  if(t<4.26&&G25.time>=4.26)queue20(field20[1],ENV20,1.4,.74,0);
   if(t<5.55&&G25.time>=5.55)queue20(field20[6],BATTLE20,.47,1,0);
  }
  if(!tap[32]&&G25.time<length25(id))return;
@@ -29,13 +32,13 @@ static void sceneStep25(float dt){
  G25.mask|=1<<gun;G25.cut=0;G25.time=0;BTL.tag=-1;
  if(id==2){BTL.clip[0]=12;BTL.box[0]=18;}
  if(id==5)torch=1;
- if(id==3){s.run.drive=1;queue20(field20[38],ENV20,.82,.8,0);}
+ if(id==3){startRide27(1);queue20(field20[38],ENV20,.82,.8,0);}
  selectGun(gun);s.pickup19=1.28;change=0;blockFire=1;sound(4);
  say(id==1?L"Данил. Заходи ко мне во двор. Под рыхлой землёй лежит железный ящик.":id==2?L"Данил. Батя из Чечни привёз. Перед смертью показал, где искать. Сбереги патроны, Петрович.":id==3?L"Дед. Ружьё за спинку. Водилу ранило. За руль, Петрович!":id==4?L"Данил. Жетон с собой возьми. Родные должны знать.":id==5?L"Петрович. Лента на месте. Освещай спуск, я первый.":L"Данил. Это люди Эстона! Они лезут из воды!");
  save(0);
 }
 static void pressure25(Goal g,float d){
- if(!G25.live)return;
+ if(!G25.live||job24()==2||job24()==3||printer27()||(!job24()&&chapterNote24()%2==0))return;
 
  if(G25.ambush||d<27||d>68||indoors()||TR.step%3!=1)return;
  float a=angle(g.x-s.x,g.y-s.y);
@@ -97,12 +100,5 @@ static void evacuate25(float dt){
  if(!a->evac)return;
  float x=a->civilianX,y=a->civilianY,d=range(x,y);
  if(d>58||below22()){a->evac=0;return;}
- if(d<2.8){
-  a->evac=0;a->rescued++;s.kits++;BTL.parts+=3;TR.practice[2]+=2;
-  sound(4);say(L"Связной. Спасибо, механик. Бери перевязочный пакет. Я к своим.");return;
- }
- for(int j=0;j<16;j++)if(UTS[j].hp>0&&dist(UTS[j].x-x,UTS[j].y-y)<5.5)return;
- float step=dt*3.6/d;
- if(!solid(x+(s.x-x)*step,y))a->civilianX+=step*(s.x-x);
- if(!solid(a->civilianX,y+(s.y-y)*step))a->civilianY+=step*(s.y-y);
+ if(d<3&&tap[84])ask27(9);
 }

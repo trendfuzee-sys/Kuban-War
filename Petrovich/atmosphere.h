@@ -7,6 +7,15 @@ static void climate(float yaw){
  int n=opt[10]+1;
  float t=s.clock;
  glDepthMask(0);
+ if(s.chapter==7&&!m.inside){
+  glEnable(TEX);glBindTexture(TEX,5);glBegin(7);
+  for(int i=0;i<250*n;i++){
+   float z=10*(1-phase06(i*.647+t*.155)),a=s.x+sn(29*i)*16+.81*sn(t+i),b=s.y+cs(13*i)*17+.6*cs(t*2+i);
+   float r=.032+.022*(i%3);
+   color(0xf0faff,181);quad(a,b,z,r*sn(yaw),-r*cs(yaw),r);
+  }
+  glEnd();glDisable(TEX);
+ }
  if(!m.inside&&rain>.03){
   glBegin(1);color(0xc3eeff,85*rain);
   for(int i=0;i<240*n;i++){
@@ -14,7 +23,7 @@ static void climate(float yaw){
    glVertex3f(a,b,z);glVertex3f(a+.07,b,z-.41);
   }glEnd();
  }
- if(!m.inside&&rain<.4f){
+ if(s.chapter!=7&&!m.inside&&rain<.4f){
   glBegin(4);
   for(int i=0;i<35*n;i++){
    float x=s.x+16*sn(i*93+.13*t),y=s.y+14*cs(17*i+.06*t),z=2.3+2.2*sn(t*.57+i*16);

@@ -104,13 +104,13 @@ static void combatHUD(){
    else title(737,35,15,AMBER,BTL.panic?L"II ФАЗА":L"I ФАЗА");
    rect(443,64,370,5,INK,238);rect(443,64,370*f.hp/a.max,5,0xc283eb,255);
   }
-  if(a.lock>0){
+  if(a.lock>0&&a.role!=GUNNER){
    float t=angle(x,y)-s.yaw;
    ring(640-sn(t)*94,360-cs(t)*94,6,3,1,a.role==CALLER?GREEN:RED,255);
   }
   if(d<near&&x*cs(s.yaw)+y*sn(s.yaw)>0&&ab(y*cs(s.yaw)-x*sn(s.yaw))<.55&&clearLine(f.x,f.y)){near=d;aim=i;}
  }
- if(!arena20&&n&&range(goal().x,goal().y)<43){title(52,90,14,AMBER,L"ЗАЧИСТКА");figure(157,88,17,PAPER,n);}
+ if(!arena20&&!field24()&&n&&range(goal().x,goal().y)<43){title(52,90,14,AMBER,L"ЗАЧИСТКА");figure(157,88,17,PAPER,n);}
  if(!arena20&&n&&range(goal().x,goal().y)<4&&aim<0){
   float nearest=100;int k=-1;
   for(int j=0;j<16;j++)if(UTS[j].hp>0&&BTL.ai[j].group&&range(UTS[j].x,UTS[j].y)<nearest){
@@ -146,6 +146,8 @@ static void hud(){
  rect(83,40,28,1,AMBER,212);title(123,30,17,PAPER,episode(s.chapter));
  body(51,60,17,PAPER,g.text);
  }
+ if(P27.delivery)body(52,501,16,AMBER,L"U    Свёрток соседей");
+ if(G25.evac>0&&range(G25.civilianX,G25.civilianY)<3)body(486,395,17,AMBER,L"T    Поговорить со связным");
  if(G25.evac>0&&!below22()&&m.aim<.75)mark(G25.civilianX,G25.civilianY,2.1,GREEN,L"СВЯЗНОЙ",lensNow());
  if(fury20>0){title(577,178,18,RED,L"ФОРСАЖ");rect(572,201,32*fury20,3,RED,255);}
  if(opt[13]&&m.aim<.7)radar();
@@ -168,6 +170,12 @@ static void hud(){
    figure(x+6,y+8,14,on?AMBER:PALE,j+1);title(x+21,y+9,12,on?AMBER:PAPER,ready?names[j]:L"—");
   }
  }
+ if(G25.live&&key[17]&&!arena20){
+  float alert=0;
+  for(int i=0;i<16;i++)if(UTS[i].hp>0&&P27.alert[i]>alert)alert=P27.alert[i];
+  rect(488,583,304,3,INK,193);rect(488,583,304*alert,3,alert>.56?RED:AMBER,228);
+  body(516,555,15,PALE,alert>.56?L"Замечен   /   Уйди за укрытие":L"Тихо   /   Q со спины вплотную");
+ }
  if(G25.live&&((s.chapter==7&&s.found&&s.stage<2&&!s.run.lost)||(below22()&&s.stage==1))){
   rect(44,534,305,40,INK,183);
   body(54,542,15,PAPER,s.chapter==7?L"Стекло в сумке   /   Сбавь темп":L"Шаги за спиной   /   L   Фонарь");
@@ -176,7 +184,7 @@ static void hud(){
  if(torch)title(133,667,12,AMBER,L"СВЕТ");
  if(s.cool[1]>0)title(221,667,12,RED,L"ШУМ");
  else if(key[17]&&!torch)title(221,667,12,GREEN,L"ТИХО");
- if(BTL.gun==KEY25){title(1022,622,21,PAPER,gunName(KEY25));if(G25.mask)body(1022,652,16,AMBER,L"ЛКМ    Удар      F    Смена");}
+ if(BTL.gun==KEY25){combatHUD();title(1022,622,21,PAPER,gunName(KEY25));if(G25.mask)body(1022,652,16,AMBER,L"ЛКМ    Удар      F    Смена");}
  else if(ARMED){
   if(G25.pin||G25.thrown){
    title(510,410,16,AMBER,G25.pin==1?L"СНЯТИЕ ЧЕКИ":G25.pin?L"ОТПУСТИ G ДЛЯ БРОСКА":L"ГРАНАТА");

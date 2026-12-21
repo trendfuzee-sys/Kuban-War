@@ -24,7 +24,7 @@ static int hasSave(int slot){
 #ifdef _WIN32
  H f=CreateFileW(path(slot),0x80000000u,1,0,3,128,0);if(f==(H)-1)return 0;CloseHandle(f);return 1;
 #else
- return slots[slot].version==7||slots[slot].version==8||slots[slot].version==9||slots[slot].version==10||slots[slot].version==11||slots[slot].version==12;
+ return slots[slot].version==7||slots[slot].version==8||slots[slot].version==9||slots[slot].version==10||slots[slot].version==11||slots[slot].version==12||slots[slot].version==13;
 #endif
 }
 static int mx,my,moved,sel,sub,backSel,prevPage=-1,prevScene,confirm,available,quick;

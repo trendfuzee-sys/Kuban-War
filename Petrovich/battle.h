@@ -125,12 +125,12 @@ static void shoot(){
   float spread=s.focus18>0?0:(ads?.002:.006)*heat+(key[16]?.018:0);
   spread*=1-.12*level25(0,1);if(BTL.up[0]>=2)spread*=.62;
   float yaw=s.yaw+r*sn(k*2.4)+spread*sn(s.clock*53),pitch=s.pitch+r*cs(k*2.4)+spread*cs(s.clock*71);
-  float dx=cs(yaw),dy=sn(yaw),near=g==BUCK?27:110;int target=-1,head=0;
+  float dx=cs(yaw),dy=sn(yaw),near=g==BUCK?27:110;int target=-1,head=0,leg=0;
   for(int i=0;i<16;i++)if(UTS[i].hp>0){
    float a=UTS[i].x-s.x,b=UTS[i].y-s.y,d=a*dx+b*dy,h=s.z+altitude(s.x,s.y)-altitude(UTS[i].x,UTS[i].y)+d*sn(pitch)/cs(pitch);
    float scale=sizeOfFoe(BTL.ai[i].role);
-   if(d>0&&d<near&&ab(a*dy-b*dx)<.4*scale&&h>0&&h<1.92*scale&&clearLine(UTS[i].x,UTS[i].y)){
-    target=i;near=d;head=h>1.47*scale;}
+   if(d>0&&d<near&&ab(a*dy-b*dx)<.4*scale&&h>0&&h<(P27.leg[i]>.2?1.54:1.92)*scale&&clearLine(UTS[i].x,UTS[i].y)){
+    target=i;near=d;head=h>(P27.leg[i]>.2?1.08:1.47)*scale;leg=h<.73*scale;}
   }
   if(barrel18(dx,dy,pitch,near))continue;
   if(breakSeal(dx,dy,pitch,near))continue;
@@ -138,7 +138,15 @@ static void shoot(){
    int type=BTL.ai[target].role;
    float dmg=(g==0?37:g==1?26:g==3?34:14);
    if(g==BUCK)dmg*=cap(1.27-near*.045,.32,1);
-   if(head)dmg*=g==2?1.12:1.75;else if(type==GUARD||type==CAPTAIN)dmg*=BTL.up[0]>=3?.87:.58;
+   int armored=(G25.live||arena20)&&(type==GUARD||type==CAPTAIN||type==MORTAR);
+   if(head)dmg*=armored?1.48:g==BUCK?1.12:2.24;
+   else if(leg){
+    dmg*=.67;
+    if(!chief19(type)&&P27.leg[target]<=0){
+     P27.leg[target]=1.06;UTS[target].stun=.76;BTL.ai[target].lock=0;
+    }
+   }else if(armored)dmg*=g==PKM25?.65:BTL.up[0]>=3?.52:.32;
+   P27.alert[target]=1;
    if(!k){
     float pan=cap((UTS[target].x-s.x)*sn(s.yaw)-(UTS[target].y-s.y)*cs(s.yaw),-1,1);
     queue20(field20[type==GUARD||type==MORTAR?5:21+variant20++%3],BATTLE20,head?1.31:.8,.42,pan*.6);
@@ -173,8 +181,14 @@ static void weapons(float dt){
    float x=UTS[i].x-s.x,y=UTS[i].y-s.y,d=dist(x,y);
    if(d<best&&x*cs(s.yaw)+y*sn(s.yaw)>.24*d&&clearLine(UTS[i].x,UTS[i].y)){best=d;j=i;}
   }
+  if(j>=0&&G25.live&&tap['Q']&&key[17]&&P27.alert[j]<.5&&best<1.85&&!chief19(BTL.ai[j].role)&&BTL.ai[j].role!=GUARD){
+   float a=UTS[j].face*.01745329;
+   if((s.x-UTS[j].x)*cs(a)+(s.y-UTS[j].y)*sn(a)<-.45*best){
+    strike(j,9999,1);s.cool[0]=.61;BTL.punch=.32;TR.practice[3]++;queue20(field20[29],MOVE20,.84,.42,0);return;
+   }
+  }
   if(j>=0&&tap['Q']&&UTS[j].hp<BTL.ai[j].max*.35&&(G25.live||arena20)){
-   s.run.enemy=j;s.run.fin=.64;UTS[j].stun=.7;BTL.punch=.31;s.cool[0]=.8;return;
+   s.run.enemy=j;s.run.fin=1.68;UTS[j].stun=1.75;BTL.punch=.31;s.cool[0]=1.76;s.reload=0;return;
   }
   if(j>=0){strike(j,UTS[j].hp<BTL.ai[j].max*.35?9999:69+(BTL.up[2]>=2?13:0),1);sound(3);}
   s.cool[0]=.57*(1-.09*level25(2,1));BTL.punch=.32;
@@ -236,6 +250,7 @@ static int post(int i,float x,float y,int role,int group,int reserve){
   if(!segmentFree(x,y,u,v))continue;
   float life=vitality(role)*(arena20?1+.037*wave20:1);
   UTS[i]=(Unit){u,v,life,.49+.16*(i%5),0,0,(t+3.141593)*57.29578};
+  P27.vx[i]=P27.vy[i]=P27.alert[i]=P27.leg[i]=P27.shot[i]=0;
   BTL.ai[i]=(Tactics){role,group,life,0,u,v,0};s.fall[i]=0;return 1;
  }
  return 0;
@@ -346,10 +361,19 @@ static void combat(float dt,Goal g,float distance){
    float hp=f->hp,max=a->max;
    if(post(i,s.x,s.y,type,1,1)){f->hp=hp;a->max=max;continue;}
   }
-  f->stun-=dt;if(f->stun>0)continue;
+  P27.leg[i]=cap(P27.leg[i]-dt,0,2);P27.shot[i]=cap(P27.shot[i]-dt,0,1);f->stun-=dt;if(f->stun>0)continue;
   if(rushing19(f,a,dt))continue;
   float sight=arena20?65:s.cool[1]>0?48:torch?39:darkCabin()?6:key[17]?10:a->group?35:27;
-  if(d>sight||!clearLine(f->x,f->y)){
+  int visible=d<sight&&clearLine(f->x,f->y);
+  if(G25.live&&!arena20&&!boss){
+   float facing=f->face*.017453293;
+   float front=((s.x-f->x)*cs(facing)+(s.y-f->y)*sn(facing))/(d+.01);
+   int loud=s.cool[1]>0||torch;
+   float rate=loud||d<2.1?50:front>.37?(key[17]?1.28:3.85):d<5&&!key[17]?1.7:-.75;
+   P27.alert[i]=cap(P27.alert[i]+dt*(visible?rate:-.37),0,1);
+   if(P27.alert[i]<.58)visible=0;
+  }
+  if(!visible){
    a->lock=0;
    if((boss||arena20||below22()||(a->group&&d<19&&s.cool[1]>0))&&d<sight&&d>2&&flankMove20(f,i,dt))continue;
    float x=a->group?g.x:a->tx,y=a->group?g.y:a->ty;
@@ -364,12 +388,16 @@ static void combat(float dt,Goal g,float distance){
      else if(!solid(f->x,v))f->y=v;
      else if(!solid(u,f->y))f->x=u;
      else continue;
-     f->walk+=dt*6;f->face=angle(tx-f->x,ty-f->y)*57.29578f;
+     f->walk+=dt*9;
+     float turn=angle(tx-f->x,ty-f->y)-f->face*.017453293;
+     f->face+=cap(angle(cs(turn),sn(turn)),-dt*4,dt*4)*57.29578;
     }
    }
    continue;
   }
-  a->blind=0;f->face=angle(s.x-f->x,s.y-f->y)*57.29578f;
+  a->blind=0;
+  float turn=angle(s.x-f->x,s.y-f->y)-f->face*.017453293;
+  f->face+=cap(angle(cs(turn),sn(turn)),-dt*6,dt*6)*57.29578;
   if(type==REBEL&&f->wait<=0&&d>3){
    int rival=-1;float best=3.8;
    for(int j=0;j<16;j++)if(j!=i&&UTS[j].hp>0&&BTL.ai[j].role!=REBEL&&!chief19(BTL.ai[j].role)){
@@ -386,11 +414,16 @@ static void combat(float dt,Goal g,float distance){
    float miss=range(a->tx,a->ty);
    if(type==CALLER){
     if(threats()<7)pack(2,f->x,f->y,a->group,SPRINTER);
-   }else if(type==GUNNER){if(miss<1.38)wound(19);}
+   }else if(type==GUNNER){
+    float dx=a->tx-f->x,dy=a->ty-f->y;
+    float off=ab((s.x-f->x)*dy-(s.y-f->y)*dx)/(dist(dx,dy)+.01);
+    P27.shot[i]=.085;sound(0);
+    if(off<.39&&segmentFree(f->x,f->y,s.x,s.y)&&(!key[17]||s.clock-(int)s.clock>.33))wound(12);
+   }
    else if(boss){impact19(f,a,miss);continue;}
    else if(type==DIVER){if(d<4.2)wound(26);if(s.chapter>=10)f->hp=0;else f->stun=1.4;sound(7);}
    else if(d<2.1)wound(type==GUARD?29:type==REBEL?22:14);
-   f->wait=type==CALLER?6.5:type==GUNNER?1.38:1.24;
+   f->wait=type==CALLER?6.5:type==GUNNER?.91:1.24;
    continue;
   }
   f->wait-=dt;
@@ -398,7 +431,7 @@ static void combat(float dt,Goal g,float distance){
   if(d<=reach&&f->wait<=0){
    a->tx=(type==DIVER||type==BELL)?f->x:s.x;a->ty=(type==DIVER||type==BELL)?f->y:s.y;
    if(boss)aim20(f,a);
-   a->lock=type==CALLER?1.55:type==GUNNER?.86:boss?windup19(type):type==DIVER?.91:type==GUARD?.57:.28;
+   a->lock=type==CALLER?1.55:type==GUNNER?.245:boss?windup19(type):type==DIVER?.91:type==GUARD?.57:.28;
    continue;
   }
   float speed=(arena20?1+cap(.028*wave20,0,.62):1)*(type==REBEL&&d<9?5.4:type==SPRINTER?5.12:type==DIVER?3.72:type==GUARD?1.76:2.52)*(.92+.055*s.level);
@@ -425,9 +458,12 @@ static void combat(float dt,Goal g,float distance){
    float x=f->x-UTS[j].x,y=f->y-UTS[j].y,r=dist(x,y);
    if(r<1.05){vx+=x*(1.05-r)/(r+.01);vy+=y*(1.05-r)/(r+.01);}
   }
-  float x=f->x+dt*speed*vx,y=f->y+dt*speed*vy;
+  float blend27=cap(dt*8.6,0,1);
+  P27.vx[i]+=(speed*vx-P27.vx[i])*blend27;P27.vy[i]+=(speed*vy-P27.vy[i])*blend27;
+  float ox=f->x,oy=f->y;
+  float x=ox+dt*P27.vx[i],y=oy+dt*P27.vy[i];
   if(!solid(x,f->y))f->x=x;
   if(!solid(f->x,y))f->y=y;
-  f->walk+=dt*speed*4.5*dist(vx,vy);
+  f->walk+=dist(f->x-ox,f->y-oy)*14.25;
  }
 }

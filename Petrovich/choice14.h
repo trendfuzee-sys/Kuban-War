@@ -4,8 +4,8 @@ static int receiver14(){return (s.chapter==6||s.chapter==9)&&s.stage==2&&!s.mag[
 static float frequency14(){return s.chapter==6?(s.route&1?.56:.36):(s.mag[1]?.82:.71);}
 static int winch14(){return s.chapter==11&&s.stage==1&&s.mag[5]<3;}
 static float target19(){return s.mag[5]==0?.32:s.mag[5]==1?.74:.46;}
-static float width19(){return .175-.018*s.mag[5]-.009*s.level;}
-static float needle14(){return .5+.47*sn(s.clock*(2.45+.39*s.mag[5]));}
+static float width19(){return G25.live?.115-.013*s.mag[5]-.006*s.level:.175-.018*s.mag[5]-.009*s.level;}
+static float needle14(){return .5+.47*sn(s.clock*(2.45+.39*s.mag[5])+(G25.live?.46*sn(s.clock*3.67):0));}
 static int trial14(float d,float dt){
  if(d>3.1)return 0;
  if(receiver14()){

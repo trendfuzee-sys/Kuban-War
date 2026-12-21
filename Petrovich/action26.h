@@ -1,25 +1,4 @@
-static float obstacle26(int j){return 34+43*j;}
-static float side26(int j){return j==1||j==2||j==4||j==7?-1.83:1.83;}
-static void drive26(float dt){
- __typeof__(s.run) *r=&s.run;
- s.clock+=dt;r->crash=cap(r->crash-dt,0,1);
- r->velocity=cap(r->velocity+dt*(key['W']?9:-2)-dt*key['S']*21,0,24);
- r->steer=blend(r->steer,key['A']-key['D'],7,dt);
- r->lane=cap(r->lane+dt*r->steer*(2+.28*r->velocity),-3.49,3.49);
- r->road+=dt*r->velocity;
- if(r->gate<8&&r->road>=obstacle26(r->gate)-4){
-  if(ab(r->lane-side26(r->gate))<2.22){
-   sound(3);queue20(field20[32],ENV20,.78,.7,0);r->hits++;r->crash=.8;r->velocity=2;
-   r->lane=side26(r->gate)>0?-.75:.75;
-  }else queue20(field20[33],ENV20,1.4,.45,.2);
-  r->gate++;
- }
- if(r->road>=370){
-  r->drive=0;if(r->hits<=2){s.essence++;BTL.parts+=2;}
-  say(r->hits<=2?L"Дед. Ни одной склянки не разбил! Забирай запчасти.":L"Дед. Живы все? Тогда выходим. Дальше мост пешком.");
-  s.pickup19=0;mReset=blockFire=1;scene(3);save(0);
- }
-}
+#include "trip27.h"
 static void districtRules26(float dt){
  if(!G25.live)return;
  if(s.chapter==7&&s.found&&s.stage<2&&!s.run.lost){
@@ -41,9 +20,21 @@ static int actions26(float dt){
  __typeof__(s.run) *r=&s.run;
  if(r->fin>0){
   Unit *u=UTS+r->enemy;float a=angle(u->x-s.x,u->y-s.y);
-  s.yaw=a;r->fin-=dt;float t=cap(1-r->fin/.64,0,1);
-  s.pitch=-.31*sn(t*3.14159);BTL.punch=.32*(1-t);
-  if(r->fin<=.32&&r->fin+dt>.32&&u->hp>0){strike(r->enemy,9999,1);sound(3);kick=.14;}
+  s.yaw=a;float old=1.68-r->fin;r->fin=cap(r->fin-dt,0,1.68);float t=1.68-r->fin;
+  static const float strikes[]={.24,.63,1.07,1.44};
+  float swing=0;
+  for(int j=0;j<4;j++){
+   float c=strikes[j],q=cap(1-ab(t-c)/.19,0,1);
+   swing+=q*q*(3-2*q);
+   if(old<c&&t>=c){
+    sound(3);kick=.13;queue20(field20[j==0?33:29],BATTLE20,.81+.09*j,.8,0);
+    if(!j)P27.leg[r->enemy]=1;
+    if(j==1&&u->hp>0)strike(r->enemy,9999,1);
+   }
+  }
+  if(t>.63){P27.leg[r->enemy]=0;s.fall[r->enemy]=(t-.63)*1.7;}
+  s.pitch=-.53*sn(cap(t/.56,0,1)*3.14159)-.58*cap((t-.62)*4,0,1)*cap((1.68-t)*5,0,1);
+  P27.impact=swing;BTL.punch=r->fin>0?.15:0;
   return 1;
  }
  if(tap[32]&&r->vault<=0&&!below22()&&m.air<.03){

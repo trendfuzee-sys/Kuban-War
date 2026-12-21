@@ -38,7 +38,7 @@ static int floors16(Lot l,int i){
 }
 static void neighborhood(){
  plan();int night=s.chapter==5||s.chapter==9;
- ground(ICE?6:CAMP?2:s.chapter==10?1:0,night?0x393e43:ICE?0xa9ada7:URBAN?0x827561:s.chapter>=10?0x515f67:0x9a8b55,0);
+ ground(ICE?6:CAMP?2:s.chapter==10?1:0,night?0x393e43:ICE?0xe8f2ff:URBAN?0x827561:s.chapter>=10?0x515f67:0x9a8b55,0);
  terrainDetail();landmarks();
  if(s.chapter==6||s.chapter==9)for(int j=0;j<5;j++)prop18(54,-65+36*j,213,90);
  if(s.chapter==4||s.chapter==5)for(int j=0;j<9;j++)prop18(55+j%2,-110+44*j,200+5*sn(j*3.71),j*73);
@@ -176,7 +176,7 @@ static void neighborhood(){
   }
   if(d<55||hinge14[i]<.1){
    glPushMatrix();glTranslatef(x-1.2,y-4.9*f,0);
-   glRotatef((dawn23()&&i==3?ease((age-6.42)/.76):hinge14[i])*-96*f,0,0,1);glTranslatef(-x+1.2,-y+4.9*f,0);
+   glRotatef((dawn23()&&i==3?ease((age-6.42)/.76):hinge14[i])*96*f,0,0,1);glTranslatef(-x+1.2,-y+4.9*f,0);
    glBegin(7);color(0x432d24,255);quad(x,y-4.9*f,1.25,1.2,0,1.25);
    color(0x715548,255);for(int k=-3;k<=3;k++)quad(x+k*.33,y-4.915*f,1.25,.154,0,1.2);
    color(0xe4be76,255);quad(x+.87,y-4.935*f,1,.14,0,.045);glEnd();glPopMatrix();

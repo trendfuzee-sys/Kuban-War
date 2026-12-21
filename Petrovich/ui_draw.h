@@ -64,8 +64,8 @@ static void settings(){
    rect(538+4*v,y-2,8,23,c,255);figure(974,y,18,c,v);title(1014,y,17,c,L"%");
   }
   title(245,573,19,PAPER,L"Назад");
-  title(542,573,16,ready21?GREEN:PALE,ready21?L"МУЗЫКАЛЬНЫЙ ПАКЕТ   /   12 ТРЕКОВ":L"ВСТРОЕННАЯ МУЗЫКА");
-  if(ready21){figure(908,572,17,AMBER,request21+1);body(944,573,15,PALE,L"/ 12");}
+  title(542,573,16,ready21?GREEN:PALE,ready21?L"МУЗЫКАЛЬНЫЙ ПАКЕТ":L"ВСТРОЕННАЯ МУЗЫКА");
+  if(ready21){figure(908,572,17,AMBER,request21+1);body(944,573,15,PALE,extended26?L"/ 23":L"/ 12");}
   if(!opt[5]||!opt[6])body(245,613,15,RED,L"В основных настройках отключена музыка или эффекты.");
   body(222,657,15,PALE,L"TAB   Вкладки     ENTER   Проба эффекта     0   Сброс звука     ESC   Назад");
   return;
@@ -124,7 +124,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.6");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.7");
   body(675,670,13,PALE,L"УАЗ, ЛАЗ, КамАЗ, ГАЗ   /   Yo.Ri, Alt, Brout, LeroyCake   /   CC BY 4.0");
   body(675,687,13,PALE,L"FPS pistol animations  ·  Cransh, bumstrum, raimeiyonke  ·  CC BY 4.0");
  }else{
@@ -185,6 +185,7 @@ static void ending(){
  body(92,531,21,PAPER,L"Петрович не глушит мотор. В станице ещё ждут обратного рейса.");
  focusBar();title(112,636,19,AMBER,L"Вернуться в меню");
 }
+static void center24(float,float,float,U,const W*);
 #include "radar.h"
  if(pickup25()){
   if(d<=3){plate(442,448,396,47,INK,228);title(491,462,18,PAPER,L"E     Взаимодействовать");}
@@ -194,10 +195,10 @@ static void ending(){
  if(field24()){
   if(!job24()&&s.chapter<10&&!TR.wave&&d<55)body(50,121,15,PALE,L"CTRL    Подкрадись без фонаря, чтобы обойти охрану");
   int t=job24();body(50,96,16,AMBER,radio24[chapterNote24()][0]);figure(336,96,16,PAPER,TR.step/4+1);body(353,96,16,PALE,L"/ 3");
-  const W *q=d>2.65?useLot(0):locked()?L"Устрани отряд у цели":TR.wave<waves24()?L"Подготовься к атаке":!t?L"E    Обыскать дом":t==1?L"E    Замкнуть в зелёной зоне":t==2?L"E    Проверить двор":L"Стрелки влево и вправо    /    E    Принять";
+  const W *q=d>2.65?useLot(0):G25.live&&t==2&&!P27.accept?L"E    Узнать, что случилось":locked()?L"Устрани отряд у цели":TR.wave<waves24()?L"Подготовься к атаке":!t?L"E    Открыть картотеку":t==1?(printer27()?L"E    Осмотреть принтер":L"E    Проверить проводку"):t==2?L"E    Поговорить после боя":L"E    Настроить приёмник";
   if(d<16&&locked()){title(487,125,18,RED,L"Противников рядом");figure(709,124,20,PAPER,threats());}
   if(q){plate(379,456,522,44,INK,224);title(402,469,18,PAPER,q);}
-  if(d<=2.65&&!locked()&&(t==1||t==3)){
+  if(!G25.live&&d<=2.65&&!locked()&&(t==1||t==3)){
    float w=band24()*(t==1?1:.6);rect(417,413,450,20,INK,222);rect(417+(target24()-w)*450,413,900*w,20,GREEN,255);rect(415+450*(t==1?sweep24():TR.dial),407,4,32,PAPER,255);
   }
   if(gameTime<until&&feedback){plate(115,519,1050,42,INK,221);body(134,530,18,PAPER,feedback);}
@@ -210,6 +211,9 @@ static void ending(){
  if((locked()||seals())&&d<7)p=0;
  if(d<=3.1&&(receiver14()||winch14()))p=0;
  if(arena20)p=0;else activity14(d);
+ if(G25.live&&!locked()&&d<3.1&&s.chapter==5&&!s.stage)p=P27.club?L"Дождись Веру и мальчишек":L"E    Поговорить с Верой";
+ if(G25.live&&!locked()&&d<3.1&&s.chapter==8&&s.stage==1&&!P27.bike)p=L"E    Выслушать фельдшера";
+ if(G25.live&&!locked()&&below22()&&s.stage==2&&!P27.radio&&s.x>215)p=L"E    Прислушаться к стуку снизу";
  if(seals()&&d<24&&!locked()&&gameTime>=until)p=L"Расстреляйте фиолетовые печати";
  if(seals())for(int i=0;i<3;i++)if(!(BTL.final&(1<<i)))mark(runeX(i),runeY(i),2.6,0xe29cff,L"",lensNow());
  if(!locked()&&!seals()&&d<=3.1&&puzzle())for(int i=0;i<3;i++)rect(419+150*i,448,145,5,i<s.pending?GREEN:INK,255);
@@ -218,7 +222,7 @@ static void ending(){
   rect(417+450*pulse19(),408,4,31,PAPER,255);
  }
  if(p){
-  plate(418,456,450,44,0x172327,215);title(445,469,18,PAPER,p);
+  plate(342,456,596,44,0x172327,215);center24(640,469,17,PAPER,p);
   float limit=beaconNow?20:s.chapter==4&&s.stage==2?4:s.stage==1?2:.65f;
   rect(418,497,450*cap(s.hold/limit,0,1),3,AMBER,255);
  }
@@ -279,18 +283,10 @@ static void atlas(){
  }
 }
 #include "stars24.h"
+#include "panel27.h"
 static void interface(){
- if(page==1&&s.run.drive){
-  if(hideHUD)return;
-  rect(44,562,538,114,INK,221);rect(44,562,4,114,AMBER,255);
-  title(66,576,16,AMBER,L"02    /    ПОСЛЕДНИЙ АВТОБУС");
-  figure(440,573,24,PAPER,(int)(s.run.velocity*3.6));body(490,579,15,PALE,L"КМ/Ч");
-  rect(66,610,490,4,0x354244,255);rect(66,610,490*s.run.road/370,4,AMBER,255);
-  body(66,632,17,PAPER,L"W   Газ       S   Тормоз       A / D   Руль");
-  rect(871,37,353,53,INK,203);
-  title(888,53,18,s.run.crash>0?RED:PAPER,s.run.crash>0?L"УДАР   /   НАБИРАЙ СКОРОСТЬ":s.run.gate==8?L"МОСТ ВПЕРЕДИ":side26(s.run.gate)>0?L"ОБЪЕЗД СПРАВА    /    D":L"ОБЪЕЗД СЛЕВА    /    A");
-  return;
- }
+ if(page==1&&P27.modal){panel27();return;}
+ if(page==1&&s.run.drive){if(!hideHUD)roadHUD27();return;}
  if(page==1&&G25.cut){
   int i=G25.cut;float t=G25.time;
   rect(0,0,1280,68,INK,255);rect(0,623,1280,97,INK,255);

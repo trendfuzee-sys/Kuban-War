@@ -45,6 +45,21 @@ static void vault22(){
   float v=axis22(u)+(i%2?3:-3);
   prop18(i%2?5:4,u,v,13*i);
  }
+ // The blocked ramp and the lower rescue shaft persist after looting.
+ if(ab(s.x-115)<52){
+  float y=axis22(115)+1.78;
+  glPushMatrix();glTranslatef(115,y,floor22(115)-.08);glRotatef(14,0,1,0);asset18(34);glPopMatrix();
+ }
+ for(int j=0;j<20;j++){
+  float x=j<6?100+j*3:j<14?141+(j-6)*9:222+(j-14)*7;
+  if(ab(s.x-x)>46)continue;
+  float y=axis22(x)+(j%2?1:-1)*(j<6?3.86:4.43);
+  glPushMatrix();glTranslatef(x,y,floor22(x)-.28);glRotatef(j*71,0,0,1);asset18(j%3==0?62:61);glPopMatrix();
+ }
+ if(s.x>211){
+  for(int j=0;j<5;j++){glPushMatrix();glTranslatef(264,2*j-4,floor22(264)+.38*(j%3));glRotatef(j*53,0,0,1);asset18(62);glPopMatrix();}
+  prop18(16,246,axis22(246)+2,50);
+ }
  scenery18();
  glEnable(TEX);glBindTexture(TEX,5);glDepthMask(0);glBlendFunc(770,1);glBegin(7);
  for(int i=0;i<8;i++){

@@ -550,5 +550,45 @@
  "ca4582.glb": [
   "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-016/ca45829b1b634ddbba186d595a1a5d2c.glb",
   "9cc6e75bce399ff29219a1f11d9f8f3c85f56632828a2aefef223f4b117f76f5"
+ ],
+ "619484.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-118/619484b78fbe449ea5c0cdb68e8f2bd6.glb",
+  "109bbdb3e95b5ec8a4191dcbdd0957ecddef26327ff47939a0dcf3002b6df42c"
+ ],
+ "d55f6f.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-081/d55f6fca7c3d45c883bbff770672970d.glb",
+  "01fbf052d81d8fa6fec69111ede44977af3e6344ed45fdb507a803dd51f43819"
+ ],
+ "5b6093.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-070/5b60936580ab43eb9f0a21164a2ac40e.glb",
+  "6e3ee45f28671400b02833c6747e8da15d6e700acd2e64ae095c2f34abd4d3c4"
+ ],
+ "a61ea9.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-027/a61ea99ff8da40c8998741afb8a57a84.glb",
+  "a45c5723d34c062f94ce5a5825295a9c401656776c887a4e3a2a426c6bd089ca"
+ ],
+ "c7544d.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-093/c7544d9183c24ed3a716f8255536afa8.glb",
+  "6ed3e0b313c9f14c3a7d50d9b35af8f1583b5754e522dd1e587dc02eb5604d78"
+ ],
+ "b07769.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-012/b0776948a05f4766a03856223344b264.glb",
+  "0a03f64b884ce6ffaf341087900de22ed92c7820bf6ae6a08d76ccab8c27de7b"
+ ],
+ "58b855.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-078/58b855b5e2f34e42b9670e252c40c68a.glb",
+  "3d205b1f203f7c90c78d490a478ca326cfcc70661027b7084357b0ecf0f1439b"
+ ],
+ "89a79e.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-133/89a79e0a3c334b23830561961f9644c8.glb",
+  "d3d5d122c49ca7db9bde2c7b3f191be3a3f7b768d8232bec9deed0ff97b612cb"
+ ],
+ "04741a.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-007/04741a40f2224cffafc343b0236d5bbe.glb",
+  "5853117045574685482c2f644011e211328da1404021e491ab6e8d8418dd8de8"
+ ],
+ "8f10a3.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-072/8f10a3a580644eb5b8e8cab6ac2627a9.glb",
+  "2e96ad87608b43e5872e5dcda7a5cdf0546754473f6557dc6011aa46a54ed62e"
  ]
 }

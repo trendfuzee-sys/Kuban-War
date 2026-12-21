@@ -2,6 +2,12 @@
 // fort records the stage of the last delivery, warm is the remaining approach time.
 static void help23(float dt){
  if(page!=1||arena20||!s.oldtown||below22()||cabin()>=0)return;
+ if(G25.live){
+  if(s.fort==s.stage||!locked()||(s.hp>52&&s.spare>5))return;
+  if(!P27.delivery){P27.delivery=1;say(L"Данил. От соседей тебе свёрток в рюкзаке. Нажми U, когда прижмёт.");}
+  if(tap['U']){s.fort=s.stage;P27.delivery=0;s.hp=cap(s.hp+21,0,130);supplies(7);sound(4);}
+  return;
+ }
  if(s.warm<=0){
   if(s.fort==s.stage||!locked()||(s.hp>52&&s.spare>5))return;
   for(int j=0;j<12;j++){

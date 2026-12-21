@@ -1,7 +1,7 @@
 static void traffic26();
 static void shadowPass(int width,int height){
  shadowReady=0;
- if(!opt[10]||!sunPanel||!page||!PET||below22())return;
+ if(!opt[10]||!sunPanel||!page||!PET||below22()||s.run.drive)return;
  int n=opt[10]==1?512:opt[10]==2?1024:2048;
  // Cache in light space. Turning the camera only needs new eye-to-shadow rows.
  static float stamp,px,py;static int chapter,stage,mode;

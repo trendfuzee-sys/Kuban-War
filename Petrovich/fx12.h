@@ -23,7 +23,11 @@ static void fighter(int i,int id){
  if(kit&&!skin20(i))model(kit,0,0,0,0);
  glPopMatrix();
  glDepthMask(0);
- if(a.lock>0){
+ if(P27.shot[i]>0){
+  glBegin(1);color(0xffcf84,182);glVertex3f(f.x,f.y,altitude(f.x,f.y)+1.4);
+  glVertex3f(a.tx,a.ty,altitude(a.tx,a.ty)+1.38);glEnd();
+ }
+ if(a.lock>0&&a.role!=GUNNER){
   if(chief19(a.role)||a.role==GUNNER||a.role==DIVER){
    U tint=a.role==CAPTAIN?0xc478ff:0xff4821;
    warningRing(a.tx,a.ty,radius19(a.role),tint);
@@ -37,7 +41,7 @@ static void fighter(int i,int id){
   quad(f.x+.32*cs(f.face*.017453),f.y+.32*sn(f.face*.017453),1.48*k,r*sn(s.yaw),-r*cs(s.yaw),r);
   glEnd();glBlendFunc(770,771);glDisable(TEX);
  }
- if(a.max>0&&(f.hp<a.max||a.lock>0||a.group)){
+ if(chief19(a.role)&&a.max>0&&range(f.x,f.y)>48){
   float x=.46*sn(s.yaw),y=-.46*cs(s.yaw);
   glBegin(7);color(DARK,215);quad(f.x,f.y,k*2.08,x,y,.048);
   float v=cap(f.hp/a.max,0,1);

@@ -4,11 +4,35 @@
 
 Код стратегии находится в корне репозитория. Все файлы этой версии FPS находятся в каталоге Petrovich.
 
-## Версия 2.6
+## Версия 2.7
 
-[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.6/KubanWar-2.6.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
+[Скачать Windows EXE](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.7/KubanWar-2.7.exe) · [Сборки](https://github.com/trendfuzee-sys/Kuban-War/actions/workflows/petrovich-windows.yml)
 
 Сохраните EXE в отдельную папку с правом записи. Первый запуск возможен без дополнительных загрузок. Нажмите **P** в главном меню, чтобы заранее создать покрытия всех восьми районов. Подготовка добавит 8,59 ГБ к EXE и ускорит подгрузку участков. Esc прерывает подготовку после текущего участка. Повторный запуск пропускает готовые районы. Игра без кэша создаёт те же участки по мере движения. В низком режиме графики детальные покрытия не используются. Для освобождения места закройте игру и удалите только файлы Kuban10-04.map … Kuban10-11.map.
+
+### Версия 2.7 · Дорога к морю
+
+- У клуба поговорите с Верой. Перед обороной выберите **1** для помощи или **2**, чтобы уехать без награды. У фельдшера есть отдельная поездка на мотоцикле.
+- На автобусе держите **W**, рулите **A/D**, тормозите **S** перед осыпью. В погоне следите за зеркалом. Игра сохраняет прогресс на границах участков дороги.
+- Для поиска накладной найдите отдел и номер дела. У принтера восстановите порядок обслуживания, в щитке разведите провода, у приёмника подстройте связанные каналы.
+- **I** открывает рюкзак. В строке патронов выберите оружие клавишами **A/D** и подтвердите сборку клавишей **Enter**.
+- Подкрадывайтесь с выключенным фонарём, используйте **Q** со спины. Броня лучше защищает корпус. Попадание в ноги может сбить противника с ног. Шкала здоровья видна только у боссов.
+- На спуске в катакомбы БМП остаётся после снятия пулемёта. У нижнего завала прислушайтесь к звукам за камнями.
+
+#### Модели версии 2.7
+
+Модели Sketchfab через Objaverse, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Для движка изменены масштаб и ориентация, упрощена геометрия, преобразованы текстуры.
+
+- [Rusty Filing Cabinet](https://sketchfab.com/3d-models/619484b78fbe449ea5c0cdb68e8f2bd6) — Amiel Goco, CC Attribution
+- [MFP Office Printer](https://sketchfab.com/3d-models/d55f6fca7c3d45c883bbff770672970d) — Red Fox / nokillnando, CC Attribution
+- [Car Battery](https://sketchfab.com/3d-models/5b60936580ab43eb9f0a21164a2ac40e) — amt16, CC Attribution
+- [Red Brick Pile Rubble Debris](https://sketchfab.com/3d-models/a61ea99ff8da40c8998741afb8a57a84) — 3DWALKABOUT, CC Attribution
+- [Roof Rubble Pile Debris Tiles Scan](https://sketchfab.com/3d-models/c7544d9183c24ed3a716f8255536afa8) — Pers Scans, CC Attribution
+- [CC0 - Paper](https://sketchfab.com/3d-models/b0776948a05f4766a03856223344b264) — plaggy, CC Attribution
+- [Ottoman Pillow and Carpets v2](https://sketchfab.com/3d-models/58b855b5e2f34e42b9670e252c40c68a) — gauvain_boiche, CC Attribution
+- [Honda NR750 1994](https://sketchfab.com/3d-models/89a79e0a3c334b23830561961f9644c8) — Comrade1280, CC Attribution
+- [Double Barrel Shotgun](https://sketchfab.com/3d-models/04741a40f2224cffafc343b0236d5bbe) — Sebastian Kansik, CC Attribution
+- [Ammo Crate Wood Ammunition Box](https://sketchfab.com/3d-models/8f10a3a580644eb5b8e8cab6ac2627a9) — MyxerMan, CC Attribution
 
 ### Версия 2.6 · Без номера
 
