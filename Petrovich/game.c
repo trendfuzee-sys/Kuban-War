@@ -199,13 +199,13 @@ static void update(float dt){
  if(tap[116])save(1);
  G25.collapse=cap(G25.collapse-dt,0,4);change-=dt;s.clock+=dt;s.cd-=dt;s.hurt-=dt;s.hit-=dt;s.cool[0]-=dt;
  settle32(dt);
- if(actions26(dt))return;
+ if(actions26(dt)){step33(dt);return;}
  districtRules26(dt);
  if(!G25.pin&&change<=0){
   if(tap['F']){
    int g=s.run.last-1;
    if(g>=0&&g<6&&g!=BTL.gun&&unlocked(g))selectGun(g);else cycleWeapon();
-   if(change>0)change=.14;
+   if(change>0)change=switchLength33=.14;
   }else if(arena20||field24()||(!puzzle()&&(s.chapter!=8||s.stage))||range(goal().x,goal().y)>3.1){
    static const int slot[]={5,0,2,1,3,4};
    for(int i=0;i<6;i++)if(tap[49+i]&&slot[i]!=BTL.gun)selectGun(slot[i]);
@@ -216,7 +216,7 @@ static void update(float dt){
  paceX20=(s.x-fromX)/dt;paceY20=(s.y-fromY)/dt;
  if(tap['H']&&s.hp<130&&s.kits){TR.practice[2]++;s.kits--;s.hp=cap(s.hp+medical25(),0,130);sound(4);}
  weapons(dt);
- survival(dt);if(G25.live&&page==1&&!pickup25())evacuate25(dt);if(pickup25())return;help23(dt);if(!arena20&&!below22())passenger15(dt);
+ survival(dt);step33(dt);if(G25.live&&page==1&&!pickup25())evacuate25(dt);if(pickup25())return;help23(dt);if(!arena20&&!below22())passenger15(dt);
 }
 static int ox,oy;
 #include "surface.h"
@@ -252,7 +252,7 @@ void start(void){
  Class wc={32,proc,0,0,inst,0,LoadCursorW(0,(H)32512),0,0,L"KubanNative"};
  if(!RegisterClassW(&wc))fail();
  int sw=GetSystemMetrics(0),sh=GetSystemMetrics(1),w=sw>1930?1920:sw-60;if(w*9/16>sh-112)w=(sh-112)*16/9;int h=w*9/16;
- H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 3.0",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
+ H win=CreateWindowExW(0,wc.name,L"Кубань: Война  |  Без номера 3.3",0x10ca0000,(sw-w)/2,(sh-h)/2-12,w+16,h+39,0,0,inst,0);
  if(!win)fail();
  H dc=GetDC(win);B fmt[40]={40,0,1,0,37,0,0,0,0,32,[23]=24};int id=ChoosePixelFormat(dc,fmt);
  if(!id||!SetPixelFormat(dc,id,fmt)||!wglMakeCurrent(dc,wglCreateContext(dc)))fail();

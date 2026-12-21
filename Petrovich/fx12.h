@@ -7,16 +7,17 @@ static void warningRing(float x,float y,float r,U tint){
  }glEnd();
 }
 static void pose22(Unit f,Tactics a,int i){
- float breath=sn(s.clock*3.4+i*2.7);
- glTranslatef(0,0,.012*(1+breath));
- glRotatef(f.stun>0?-16*cap(f.stun*7,0,1):a.lock>0?-12*sn(a.lock*4):1.2*breath,0,1,0);
- glRotatef(f.stun>0?6*sn(i*4):1.65*sn(f.walk*.46+i),1,0,0);
+ Gait33 g=gait33[i];float breath=sn(s.clock*2.7+i*2.7);
+ float stride=sn(g.phase*.2617994)*g.stride;
+ float windup=(a.role==GUNNER||a.role==SCOPE?3:-7)*g.brace;
+ glRotatef(.68*breath+windup-10*g.flinch-4*g.fire+2.6*g.stride,0,1,0);
+ glRotatef(1.48*stride-3.1*g.lean-1.45*g.turn+3.3*g.flinch*sn(i*4),1,0,0);
 }
 static void fighter(int i,int id){
  Unit f=UTS[i];Tactics a=BTL.ai[i];
  float k=sizeOfFoe(a.role);
  float scale[]={k,0,0,0,0,k,0,0,0,0,k,0,0,0,0,1};
- glPushMatrix();glTranslatef(f.x,f.y,.02+altitude(f.x,f.y));glRotatef(f.face,0,0,1);glMultMatrixf(scale);
+ glPushMatrix();glTranslatef(f.x,f.y,.02+altitude(f.x,f.y));glRotatef(face33(i),0,0,1);glMultMatrixf(scale);
  pose22(f,a,i);
  if(skin20(i))actor20(i);else model(id,0,0,0,0);
  int kit=a.role==HOUND?69:a.role==SCOPE?70:a.role==MORTAR?72:a.role==BELL?71:a.role==CAPTAIN?73:a.role==GUNNER?70:a.role==CALLER?71:a.role==DIVER?72:a.role==GUARD?69:0;
@@ -24,8 +25,8 @@ static void fighter(int i,int id){
  glPopMatrix();
  glDepthMask(0);
  if(P27.shot[i]>0){
-  glBegin(1);color(0xffcf84,182);glVertex3f(f.x,f.y,altitude(f.x,f.y)+1.4);
-  glVertex3f(a.tx,a.ty,altitude(a.tx,a.ty)+1.38);glEnd();
+  glBegin(1);color(0xffcf84,182);glVertex3f(f.x,f.y,1.4);
+  glVertex3f(a.tx,a.ty,1.38);glEnd();
  }
  if(a.lock>0&&a.role!=GUNNER){
   if(chief19(a.role)||a.role==GUNNER||a.role==DIVER){

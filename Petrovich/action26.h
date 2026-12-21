@@ -20,7 +20,7 @@ static int actions26(float dt){
  __typeof__(s.run) *r=&s.run;
  if(r->fin>0){
   Unit *u=UTS+r->enemy;float a=angle(u->x-s.x,u->y-s.y);
-  s.yaw+=angle(cs(a-s.yaw),sn(a-s.yaw))*cap(dt*20,0,1);float old=1.68-r->fin;r->fin=cap(r->fin-dt,0,1.68);float t=1.68-r->fin;
+  s.yaw+=angle(cs(a-s.yaw),sn(a-s.yaw))*blend(0,1,19,dt);float old=1.68-r->fin;r->fin=cap(r->fin-dt,0,1.68);float t=1.68-r->fin;
   static const float strikes[]={.24,.63,1.07,1.44};
   float swing=0;
   for(int j=0;j<4;j++){
@@ -37,7 +37,8 @@ static int actions26(float dt){
    }
   }
   if(t>.63){P27.leg[r->enemy]=0;s.fall[r->enemy]=(t-.63)*1.7;}
-  s.pitch=-.53*sn(cap(t/.56,0,1)*3.14159)-.58*cap((t-.62)*4,0,1)*cap((1.68-t)*5,0,1);
+  float goalPitch=-.53*sn(ease33(t/.56)*3.14159)-.58*ease33((t-.56)/.36)*ease33((1.68-t)/.32);
+  s.pitch=blend(s.pitch,goalPitch,24,dt);kick=blend(kick,0,16,dt);
   P27.impact=swing;BTL.punch=r->fin>0?.15:0;
   return 1;
  }
@@ -51,10 +52,13 @@ static int actions26(float dt){
   }
  }
  if(r->vault>0){
-  r->vault=cap(r->vault-dt,0,1);float t=1-r->vault/.61,u=t*t*(3-2*t);
+  r->vault=cap(r->vault-dt,0,1);float t=1-r->vault/.61,u=ease33(t);
   s.x=r->x+u*(r->endX-r->x);s.y=r->y+u*(r->endY-r->y);
-  s.z=1.62+1.16*sn(t*3.14159);m.reach=sn(t*3.14159);m.vx=m.vy=s.vz=0;
-  if(!r->vault)sound(28);
+  float lift=ease33(t/.49)*(1-ease33((t-.49)/.51));
+  s.z=1.62+1.16*lift;m.reach=1-u;m.vx=m.vy=s.vz=0;
+  m.roll=blend(m.roll,-4.2*lift*opt[15]*.25,18,dt);
+  m.pace=blend(m.pace,0,16,dt);
+  if(!r->vault){m.lv=-1.42;m.duck=0;sound(28);}
   return 1;
  }
  return 0;

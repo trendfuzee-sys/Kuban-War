@@ -41,8 +41,11 @@ static void nextFight(){
  s.aspect=path;s.essence=stock;s.oldtown=families;
  s.mag[0]=rescued;s.mag[1]=loss;arm();if(families>=2)s.kits++;if(families>=4)BTL.grenades++;save(0);notice=0;
 }
+static float switchLength33=.35;
+static int previous33;
 static void selectGun(int g){
  if(!unlocked(g)||G25.pin)return;
+ previous33=BTL.gun;switchLength33=.35;
  *clip25(BTL.gun)=s.ammo;*reserve25(BTL.gun)=s.spare;
  if(g!=BTL.gun)s.run.last=BTL.gun+1;s.pickup19=0;BTL.gun=g;s.pistol=!g;s.ammo=*clip25(g);s.spare=*reserve25(g);s.reload=0;change=.35;sound(2);
 }
@@ -237,7 +240,7 @@ static void weapons(float dt){
   s.ammo+=n;s.spare-=n;
   if((G25.live||arena20)&&BTL.gun==BUCK&&s.ammo<size&&s.spare){s.reload=reloadTime();s.reloadTried19=0;sound(2);}}}
  else if((tap['R']||(!G25.live&&!arena20&&!s.ammo&&key[1]&&!blockFire))&&s.ammo<size&&s.spare){s.reloadTried19=0;s.reload=reloadTime();sound(2);}
- else if(!blockFire&&key[1]&&s.ammo&&s.cd<=0&&change<.12&&BTL.punch<=0)shoot();
+ else if(!blockFire&&key[1]&&s.ammo&&s.cd<=0&&change<switchLength33*.34&&BTL.punch<=0)shoot();
 }
 static int threats(){
  int n=0;for(int i=0;i<16;i++)if(UTS[i].hp>0&&BTL.ai[i].group==1)n++;return n;

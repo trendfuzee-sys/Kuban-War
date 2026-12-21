@@ -2,25 +2,31 @@ static void pose17(int id,float phase,float weight){
  if(weight<=0)return;
  float t=cap(phase,0,1)*(frames17[id]-1);int i=t;float f=t-i;
  float *a=tracks17[id]+i*joints17*12,*b=i+1<frames17[id]?a+12*joints17:a;
+ float *before=i>0?a-12*joints17:a,*after=i+2<frames17[id]?b+12*joints17:b;
  for(int j=0;j<joints17;j++)for(int k=0;k<12;k++){
-  int x=j*12+k;float v=a[x]+(b[x]-a[x])*f;
+  int x=j*12+k;float delta=b[x]-a[x];
+  float left=.5*(b[x]-before[x]),right=.5*(after[x]-a[x]);
+  float v=a[x]+f*(left+f*(3*delta-2*left-right+f*(left+right-2*delta)));
+  v=cap(v,delta<0?b[x]:a[x],delta<0?a[x]:b[x]);
   skin17[j][k]+=(v-skin17[j][k])*weight;
  }
 }
 #include "grip30.h"
 static int grip29;
-static void drawHands17(float phase,float lens){
+static void drawRig33(float phase,float lens,int gun){
  float aim=grip29?0:m.aim*(1-.98*sn(3.141593f*phase)),hip=1-aim;
  glMatrixMode(5889);glPushMatrix();glLoadIdentity();double q17=.154*640/lens;glFrustum(-q17,q17,-q17*.5625,q17*.5625,.154,6);glMatrixMode(5888);
- float t=s.clock/1.98333f,w=s.clock/.65f;
- pose17(0,t-(int)t,1);pose17(1,w-(int)w,cap(m.pace*hip,0,1));
- if(!grip29&&s.cd>0)pose17(2,1-s.cd/.23f,1);
- if(!grip29&&s.reload>0)pose17(s.ammo?3:4,phase,1);
- if(grip29==2)support30();
+ float t=s.clock/1.98333f,w=m.walkCycle;
+ pose17(0,t-(int)t,1);pose17(1,w-(int)w,cap(m.pace*hip*(grip29?.21:.87),0,1));
+ if(!grip29&&gun==SIDEARM&&s.cd>0&&s.cd<=.23){
+  float fire=1-s.cd/.23f;pose17(2,fire,1-ease33((fire-.62)/.38));
+ }
+ if(!grip29&&gun==SIDEARM&&s.reload>0)pose17(s.ammo?3:4,phase,ease33(phase*10)*ease33((1-phase)*10));
+ if(grip29==2)support30(gun);
  // Keep the rear sight below the reticle. glTF +Z is forward, +Y is up.
  float reloadLift=sn(3.141593f*phase);
  float right=.127f*hip-.100f*aim-.042f*reloadLift,up=-.239f+.115f*aim+.065f*reloadLift;
- glTranslatef(.085f-.068f*aim,right*-1,up-(grip29?0:.24f*cap(change*3,0,1)));
+ glTranslatef(.085f-.068f*aim,right*-1,up);
  glRotatef(aim*13.9,1,0,0);glRotatef(-5.16f*aim,0,0,1);
  float basis[]={0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,1};glMultMatrixf(basis);
  float mv[16];glGetFloatv(2982,mv);
@@ -65,3 +71,5 @@ static void drawHands17(float phase,float lens){
  glDisableClientState(32884);glDisableClientState(32885);glDisableClientState(32888);glDisable(TEX);
  glMatrixMode(5889);glPopMatrix();glMatrixMode(5888);
 }
+
+static void drawHands17(float phase,float lens){drawRig33(phase,lens,BTL.gun);}

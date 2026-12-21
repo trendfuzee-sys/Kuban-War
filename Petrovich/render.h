@@ -289,13 +289,22 @@ static void world(int width,int height){
   glClear(256);glMatrixMode(5889);glPushMatrix();glLoadIdentity();
   double gun=.025*640/lens;glFrustum(-gun,gun,-gun*.5625,gun*.5625,.025,8);
   glMatrixMode(5888);glPushMatrix();
-  float handle=opt[18]*.25f,look=sn(3.141593*m.inspect),reach=sn(3.141593*m.reach),damp=(1-m.aim)*handle;
+  float swap=change>0?cap(1-change/switchLength33,0,1):1;
+  int gun=swap<.42?previous33:BTL.gun;
+  float hide=ease33(swap/.42)*(1-ease33((swap-.42)/.55));
+  float handle=opt[18]*.25f,look=m.inspectPose,reach=sn(3.141593*ease33(m.reach)),damp=(1-m.aim)*handle;
+  float gait=cap(m.pace,0,1.3)*damp*(1-m.slide);
+  float over=s.run.vault>0?sn(ease33(1-s.run.vault/.61)*3.141593):0;
+  glTranslatef(-.055*hide-.02*m.slide*damp,.075*hide+.009*sn(bob+.6)*gait,
+     -.62*hide+.01*cs(2*bob-.44)*gait+m.handLift*handle-.077*over);
+  glRotatef(18*hide+6*over+2*m.slide*damp,0,1,0);
+  glRotatef(-24*hide+1.6*sn(bob)*gait-9*m.slide*damp-17*over,1,0,0);
   glTranslatef(-.055*m.wall,damp*(.012*m.twist-m.cy*.32),-.027*m.rush-.04*m.wall-.08*reach*handle-.36*m.cz*damp);
   glRotatef(look*26*damp+4*m.lean*damp,1,0,0);glRotatef((look*31+12*m.wall)*damp,0,0,1);
   if(s.pickup19>0){
    float t=1-s.pickup19/1.28,rise=1-ease(t*2.35),turn=sn(3.141593*ease(t)),rack=sn(3.141593*cap((t-.53)*4.5,0,1));
    glTranslatef(.14*rise-.064*rack,.083*turn,-.44*rise+.075*turn+.025*rack);
-   glRotatef(28*rise-6*turn,0,1,0);glRotatef((BTL.gun==BUCK?23:-17)*turn,1,0,0);
+   glRotatef(28*rise-6*turn,0,1,0);glRotatef((gun==BUCK?23:-17)*turn,1,0,0);
    glRotatef(-13*turn,0,0,1);
   }
   float sway=cap(heat/5,0,1);
@@ -303,54 +312,64 @@ static void world(int width,int height){
   glRotatef(96*sideKick+1.5*sn(s.clock*6)*sway,1,0,0);
   glRotatef(-82*kick,0,1,0);
   float phase=s.reload>0?cap(1-s.reload/reloadTime(),0,1):0;
-  if(phase>0&&!s.pistol){
+  if(phase>0&&gun!=SIDEARM){
    float rack=sn(3.14159*cap((phase-.56)*3.2,0,1));
    glTranslatef(-.049*rack,.03*sn(6.283*phase),.05*rack);
    glRotatef(24*sn(phase*3.14159)-9*rack,1,0,0);
    glRotatef(12*rack,0,1,0);
   }
-  float dip=s.reload>0?sn(s.reload*3.141593/reloadTime()):0;
-  if(change>0)dip+=sn(change*8.98f);
-  if(!G25.pin&&BTL.gun!=KEY25&&BTL.gun!=SIDEARM&&BTL.punch<=0){
-   glPushMatrix();
-   glTranslatef(BTL.gun==RIFLE?-.064:BTL.gun==BUCK?-.052:.025,.024+.155*m.aim,-.024+.094*m.aim-.29*dip);
-   glTranslatef(.45,-.18,-.2);glRotatef(23*dip,0,1,0);glRotatef(-36*dip,1,0,0);glTranslatef(-.45,.18,.2);
-   grip29=2;drawHands17(0,lens);grip29=0;glPopMatrix();
+  float dip=s.reload>0?sn(ease33(phase)*3.141593):0;
+  if(gun==BUCK&&s.cd>0&&change<=0){
+   float pump=sn(3.14159*ease33((.68-s.cd-.13)/.42));
+   glTranslatef(-.046*pump,.009*pump,-.014*pump);
+   glRotatef(3.6*pump,0,1,0);
   }
-  if(G25.pin||BTL.gun==KEY25||(G25.live&&BTL.punch>0)){
-   float swing=s.run.fin>0?P27.impact:BTL.punch>0?sn(BTL.punch*9.81748):0;
-   float backswing=cap((BTL.punch-.21)*9,0,1);
+  if(!G25.pin&&gun!=KEY25&&gun!=SIDEARM&&BTL.punch<=0){
+   // Share the reload pivot with both hands, including the wrist solved by IK.
+   glTranslatef(.45,-.18,-.2-.22*dip);
+   glRotatef((gun==BUCK?29:23)*dip,0,1,0);
+   glRotatef((gun==RPG25?-16:-39)*dip,1,0,0);
+   glTranslatef(-.45,.18,.2);
+   glPushMatrix();
+   glTranslatef(gun==RIFLE?-.064:gun==BUCK?-.052:.025,.024+.155*m.aim,-.024+.094*m.aim);
+
+   grip29=2;drawRig33(0,lens,gun);grip29=0;glPopMatrix();
+  }
+  if(G25.pin||gun==KEY25||(G25.live&&BTL.punch>0)){
+   float u=cap(1-BTL.punch/.32,0,1);
+   float swing=s.run.fin>0?P27.impact:ease33((u-.17)/.34)*(1-ease33((u-.51)/.49));
+   float backswing=s.run.fin>0?0:ease33(u/.17)*(1-ease33((u-.17)/.22));
    glRotatef(7*backswing-9*swing,1,0,0);
    float sweep=s.run.fin>0?sn((1.68-s.run.fin)*8.25)*swing:0;
    glTranslatef(.148*swing-.054*backswing,.021+.099*swing+.055*sweep,.047+.071*backswing-.048*swing);
    glTranslatef(.46,-.18,-.21);
    glRotatef(17*sweep+13*swing,0,0,1);glRotatef(37*swing-18*backswing,0,1,0);
    glTranslatef(-.46,.18,.21);
-   glPushMatrix();grip29=1;drawHands17(0,lens);grip29=0;glPopMatrix();
+   glPushMatrix();grip29=1;drawRig33(0,lens,gun);grip29=0;glPopMatrix();
    if(G25.pin){glTranslatef(.49,-.13,-.111);glRotatef(-26*ease(G25.hold*3),1,0,0);asset18(31);}
    else{
     glTranslatef(.462,-.18,-.205);glRotatef(11,0,0,1);glRotatef(-66+32*swing,0,1,0);
     glRotatef(22,1,0,0);glRotatef(57,0,0,1);glTranslatef(.059,-.103,0);asset18(29);
    }
-  }else if(BTL.gun==PKM25||BTL.gun==RPG25){
-   glTranslatef(.63-.015*heat,-.17*(1-m.aim),-.174+.066*m.aim-.29*dip);
-   glRotatef(22*dip,0,1,0);
-   if(BTL.gun==4){
-    int n=lib18[33].count;if(!s.ammo&&phase<.76)lib18[33].count=n-1;
+  }else if(gun==PKM25||gun==RPG25){
+   glTranslatef(.63-.015*heat,-.17*(1-m.aim),-.174+.066*m.aim);
+
+   if(gun==4){
+    int n=lib18[33].count;if(!(gun==BTL.gun?s.ammo:*clip25(gun))&&phase<.76)lib18[33].count=n-1;
     asset18(33);lib18[33].count=n;
    }else asset18(32);
   }else if(BTL.punch>0){
    float t=sn(BTL.punch*9.81748);
    glTranslatef(.41+.21*t,-.26+.26*t,-.21+.107*t);glRotatef(85*t-42,1,0,0);glRotatef(29*t,0,1,0);model(74,0,0,0,0);
-  }else if(BTL.gun==BUCK){
+  }else if(gun==BUCK){
    float t=cap((s.cd-.43)*4,0,1);
-   glTranslatef(.551-.08*t,-.158*(1-m.aim),-.192+.119*m.aim-.29*dip);
-   glRotatef(-10*t+29*dip,0,1,0);glRotatef(-41*dip,1,0,0);asset18(66);
-  }else if(s.pistol){
-   drawHands17(phase,lens);
+   glTranslatef(.551-.08*t,-.158*(1-m.aim),-.192+.119*m.aim);
+   glRotatef(-10*t,0,1,0);asset18(66);
+  }else if(gun==SIDEARM){
+   drawRig33(phase,lens,gun);
   }else{
-   glTranslatef(.49-.028*m.aim-cap(s.cd,0,.125)*.35,-.153*(1-m.aim),-.202+.094*m.aim-.29*dip);
-   glRotatef(23*dip,0,1,0);glRotatef(-42*dip,1,0,0);asset18(43);
+   glTranslatef(.49-.028*m.aim-cap(s.cd,0,.125)*.35,-.153*(1-m.aim),-.202+.094*m.aim);
+   asset18(43);
   }
   glPopMatrix();glMatrixMode(5889);glPopMatrix();glMatrixMode(5888);
  }

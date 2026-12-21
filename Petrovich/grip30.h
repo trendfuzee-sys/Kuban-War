@@ -21,15 +21,16 @@ static void rotateBone30(int j,V30 old,V30 dest,V30 from,V30 to){
   float *m=skin17[j]+i;m[0]=p.x;m[4]=p.y;m[8]=p.z;
  }
 }
-static void support30(){
+static void support30(int gun){
  V30 a=joint30(3,(V30){.18894,.16711,0}),b=axis30(4,3),c=joint30(19,(V30){.23370,-.03133,.35114});
  float u=len30(sub30(b,a)),v=len30(sub30(c,b));
- float t=s.reload>0?cap(1-s.reload/reloadTime(),0,1):0,reach=sn(t*3.141593);
- V30 target={-.051,.028,BTL.gun==BUCK?.423:BTL.gun==RPG25?.344:.395};
- if(BTL.gun==BUCK){target.z-=.137*reach;target.y-=.088*reach;}
- else if(BTL.gun==RPG25){target.x+=.12*reach;target.y+=.097*reach;target.z+=.063*reach;}
- else if(BTL.gun==PKM25){target.y+=.12*reach;target.z-=.126*reach;}
- else{target.z-=.10*reach;target.x+=.033*reach;target.y-=.16*reach;}
+ float t=s.reload>0?cap(1-s.reload/reloadTime(),0,1):0,reach=ease33(t/.36)*(1-ease33((t-.58)/.42));
+ float insert=sn(3.141593*ease33((t-.39)/.33));
+ V30 target={-.051,.028,gun==BUCK?.423:gun==RPG25?.344:.395};
+ if(gun==BUCK){target.z-=.137*reach-.033*insert;target.y-=.088*reach-.054*insert;}
+ else if(gun==RPG25){target.x+=.12*reach;target.y+=.097*reach;target.z+=.063*reach;}
+ else if(gun==PKM25){target.y+=.12*reach;target.z-=.126*reach-.041*insert;}
+ else{target.z-=.10*reach;target.x+=.033*reach;target.y-=.16*reach-.063*insert;}
  V30 dir=unit30(sub30(target,a));float d=cap(len30(sub30(target,a)),ab(u-v)+.003,u+v-.003);
  target=plus30(a,mul30(dir,d));
  V30 pole=sub30(b,a);pole=unit30(sub30(pole,mul30(dir,dot30(pole,dir))));
