@@ -7,7 +7,12 @@ static void blast18(float x,float y,float power){
  if(d<5&&clearLine(x,y))wound((5-d)*power);
  for(int i=0;i<16;i++)if(UTS[i].hp>0){
   float r=dist(x-UTS[i].x,y-UTS[i].y);
-  if(r<6.5&&segmentFree(x,y,UTS[i].x,UTS[i].y))strike(i,(6.5-r)*power*4,0);
+  if(r<6.5&&segmentFree(x,y,UTS[i].x,UTS[i].y)){
+   strike(i,(6.5-r)*power*4,0);
+   float impulse=cap((6.5-r)*power*.14,0,9)/(r+.07);
+   P27.vx[i]=(UTS[i].x-x)*impulse;P27.vy[i]=(UTS[i].y-y)*impulse;
+   if(UTS[i].hp<=0)UTS[i].face=angle(x-UTS[i].x,y-UTS[i].y)*57.29578;
+  }
  }
 }
 static void finish18(int win){

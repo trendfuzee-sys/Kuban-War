@@ -215,6 +215,8 @@ static void characters(void){
    float slope=cap((altitude(f.x-1.42*dx,f.y-1.42*dy)-ground)*40,-24,24);
    float hit=cap((s.fall[i]-.588)*3.8,0,1),bounce=sn(hit*6.28318)*(1-hit);
    glPushMatrix();glTranslatef(f.x,f.y,ground+.02+.24*t*t+.032*bounce);glRotatef(f.face,0,0,1);glRotatef((-88+slope)*t*t+7*bounce,0,1,0);
+   glRotatef(((i%5)-2)*(9*t+17*sn(t*3.14159)),0,0,1);
+   glRotatef((i%2?1:-1)*(12*t+18*bounce),1,0,0);
    if(skin20(i))actor20(i);else model(index,0,0,0,0);glPopMatrix();
    glEnable(TEX);glBindTexture(TEX,8);color(s.chapter>=10&&!arena20?0x0f2542:0x4b080e,209);glBegin(7);
    float q=cap(s.fall[i]*.32,0,.84);tile(f.x-cs(f.face*.017453)*1.12,f.y-sn(f.face*.017453)*1.12,.032,q,q*.74);glEnd();glDisable(TEX);

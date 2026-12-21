@@ -43,18 +43,11 @@ static void sceneStep25(float dt){
 static void pressure25(Goal g,float d){
  if(!G25.live||job24()==2||job24()==3||printer27()||(!job24()&&chapterNote24()%2==0))return;
 
- if(G25.ambush||d<27||d>68||indoors()||TR.step%3!=1)return;
- float a=angle(g.x-s.x,g.y-s.y);
- for(int j=0;j<7;j++){
-  float b=a+(j%2?1:-1)*.34*j,x=s.x+15*cs(b),y=s.y+15*sn(b);
-  if(!solid(x,y)&&segmentFree(s.x,s.y,x,y)&&pack(s.chapter>=10?6:2,x,y,0,s.chapter>=10?DIVER:REBEL)){
-   G25.ambush=1;
-   if(s.chapter<10&&!G25.evac){
-    G25.civilianX=x;G25.civilianY=y;G25.evac=1;say(L"Данил. Наш связной под огнём! Прикрой его и встреть у дороги.");break;
-   }
-   say(s.chapter>=10?L"Данил. Они обходят по берегу!":L"Данил. Слышал шаги за оградой. Пригнись!");break;
-  }
- }
+ if(TR.wave||G25.evac||TR.step%3!=1||s.chapter>=10)return;
+ Lot l=site24();float x=entryX(l,7),y=entryY(l,7);
+ if(range(x,y)<10||range(x,y)>57||solid(x,y)||clearLine(x,y))return;
+ G25.civilianX=x;G25.civilianY=y;G25.evac=1;
+ say(L"Данил. Связной у ворот. Если пойдёшь через двор, забери его.");
 }
 static void ballistic25(float dt){
  Gear25 *a=&G25;float c=cs(s.yaw),v=sn(s.yaw),z=altitude(s.x,s.y)+s.z;
@@ -79,12 +72,18 @@ static void ballistic25(float dt){
   if(a->thrown){
    a->fuse-=h;a->vz-=9.81*h;
    float x=a->gx+a->vx*h,y=a->gy+a->vy*h;
-   if(solid(x,a->gy))a->vx*=-.43;else a->gx=x;
-   if(solid(a->gx,y))a->vy*=-.43;else a->gy=y;
+   if(solid(x,a->gy)){a->vx*=-.39;a->vy*=.84;}else a->gx=x;
+   if(solid(a->gx,y)){a->vy*=-.39;a->vx*=.84;}else a->gy=y;
    a->gz+=a->vz*h;float floor=altitude(a->gx,a->gy)+.068;
    if(a->gz<floor){
     if(a->vz< -2)queue20(field20[6],BATTLE20,1.3,.46,0);
-    a->gz=floor;a->vz=a->vz< -1?-.36*a->vz:0;a->vx*=.72;a->vy*=.72;
+    float dx=(altitude(a->gx+.08,a->gy)-altitude(a->gx-.08,a->gy))*6.25;
+    float dy=(altitude(a->gx,a->gy+.08)-altitude(a->gx,a->gy-.08))*6.25;
+    float vn=(a->vz-a->vx*dx-a->vy*dy)/(1+dx*dx+dy*dy);
+    int hard=vn< -1.05;float k=vn<0?-vn*(hard?1.38:1):0;
+    float drag=hard?.81:1/(1+h*(s.chapter==7?1.7:4.7));
+    a->gz=floor;a->vx=(a->vx-k*dx)*drag;a->vy=(a->vy-k*dy)*drag;a->vz+=k;
+    if(!hard&&a->vx*a->vx+a->vy*a->vy<.008&&dx*dx+dy*dy<.006)a->vx=a->vy=a->vz=0;
    }
    if(a->fuse<=0){a->thrown=0;blast18(a->gx,a->gy,12+2*level25(1,2));}
   }

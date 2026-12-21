@@ -15,11 +15,11 @@ static int rushing19(Unit *f,Tactics *a,float dt){
 }
 static void phase19(Unit *f,int r){
  BTL.panic=1;
- if(r==CAPTAIN){pack(3,f->x,f->y,1,DIVER);say(L"Данил. Он стучит по борту. Слышишь? Из воды лезут ещё трое!");}
+ if(r==CAPTAIN){pack(3,f->x,f->y,1,DIVER);say(L"Данил. Слышишь стук по борту? Боцман зовёт своих!");}
  if(r==HOUND)say(L"Данил. Разозлил ты Борза. Дай ему врезаться в стену!");
- if(r==SCOPE){pack(2,f->x,f->y,1,SPRINTER);say(L"Данил. У Линзы двое на подхвате. Они уже бегут к тебе!");}
+ if(r==SCOPE){pack(2,f->x,f->y,1,SPRINTER);say(L"Данил. Линза подал сигнал. Проверь фланги!");}
  if(r==MORTAR)say(L"Петрович. Вилку взял, зараза. Надо рвать вперёд!");
- if(r==BELL){pack(2,f->x,f->y,1,DIVER);say(L"Богдан. На второй звон из подвала пойдут с гранатами!");}
+ if(r==BELL){pack(2,f->x,f->y,1,DIVER);say(L"Богдан. Слышишь звон? Регент зовёт охрану!");}
 }
 static void impact19(Unit *f,Tactics *a,float miss){
  int r=a->role;

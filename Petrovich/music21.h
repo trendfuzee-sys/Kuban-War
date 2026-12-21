@@ -9,6 +9,7 @@ typedef struct {
 static Track21 score21[TRACKS21];
 static int expanded29,extended26,ready21,request21;
 static float volume21,target21=1;
+static void scan32(int);
 static int attach21(const B *data,U size){
  ready21=0;
  if(size<52||data[0]!='K'||data[1]!='W'||data[2]!='M'||(data[3]!='1'&&data[3]!='2'&&data[3]!='3'))return 0;
@@ -22,7 +23,7 @@ static int attach21(const B *data,U size){
   t->data=data+offset;t->frames=n*FRAMES21;t->pos=0;t->gain=0;t->cache=~0u;
   offset+=n*1024;
  }
- ready21=offset==size;return ready21;
+ ready21=offset==size;if(ready21)scan32(expanded29?30:extended26?23:12);return ready21;
 }
 static void unpack21(Track21 *t,U block){
  static const int step[]={
@@ -47,6 +48,7 @@ static void unpack21(Track21 *t,U block){
  }
  t->cache=block;
 }
+#include "mood32.h"
 static void scoreMix21(float *out,int n,float level){
  float start=volume21;
  volume21+=(target21-volume21)*n/(6000.f+n);

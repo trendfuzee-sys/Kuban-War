@@ -83,7 +83,14 @@ static void strike(int i,float amount,int close){
  s.hit=.14;u->hp-=amount;
  if(close||amount>=9)spill29(i,close?1.12:cap(s.z+range(u->x,u->y)*sn(s.pitch),.22,1.78),close||u->hp<=0);
 
- if((close||BTL.gun==BUCK)&&!chief19(a->role)){
+ if(u->hp<=0){
+  float d=range(u->x,u->y)+.01;
+  float speed=cap((close?2.45:BTL.gun==BUCK?1.26:.61)+amount*.008,.72,4.6);
+  P27.vx[i]=(u->x-s.x)*speed/d;P27.vy[i]=(u->y-s.y)*speed/d;
+  u->face=angle(-P27.vx[i],-P27.vy[i])*57.29578;
+  s.fall[i]=.001;
+ }
+ if(u->hp>0&&(close||BTL.gun==BUCK)&&!chief19(a->role)){
   float d=range(u->x,u->y)+.01;
   float k=close?.46:.048,x=u->x+(u->x-s.x)*k/d,y=u->y+(u->y-s.y)*k/d;
   if(!solid(x,y)){u->x=x;u->y=y;}
@@ -233,7 +240,7 @@ static void weapons(float dt){
  else if(!blockFire&&key[1]&&s.ammo&&s.cd<=0&&change<.12&&BTL.punch<=0)shoot();
 }
 static int threats(){
- int n=0;for(int i=0;i<16;i++)if(UTS[i].hp>0&&BTL.ai[i].group)n++;return n;
+ int n=0;for(int i=0;i<16;i++)if(UTS[i].hp>0&&BTL.ai[i].group==1)n++;return n;
 }
 static int locked(){return threats()>0;}
 static int segmentFree(float x,float y,float u,float v){
@@ -256,6 +263,11 @@ static int post(int i,float x,float y,int role,int group,int reserve){
   if(u<-191||u>287||v<-199||v>199||!clearAt(u,v,1.9)||range(u,v)<4)continue;
   if(s.chapter==11&&s.stage==2&&ab(u-94)<6&&v>1&&v<5.4)continue;
   if(role==CAPTAIN&&v>0&&j<34)continue;
+  if((arena20||G25.live)&&((!below22()&&water(u,v))||solid(u,v)))continue;
+  if(arena20||G25.live){
+   float d=range(u,v),dot=(u-s.x)*cs(s.yaw)+(v-s.y)*sn(s.yaw);
+   if(d<(arena20?8:6)||(dot>-.08*d&&clearLine(u,v)))continue;
+  }
   if(!segmentFree(x,y,u,v))continue;
   float life=vitality(role)*(arena20?1+.037*wave20:1);
   UTS[i]=(Unit){u,v,life,.49+.16*(i%5),0,0,(t+3.141593)*57.29578};
@@ -264,7 +276,22 @@ static int post(int i,float x,float y,int role,int group,int reserve){
  }
  return 0;
 }
+static int call32(int group){
+ int count=0;
+ for(int i=0;i<16;i++)if(UTS[i].hp>0&&BTL.ai[i].group==group){
+  BTL.ai[i].group=1;count++;
+ }
+ return count;
+}
 static int pack(int n,float x,float y,int group,int lead){
+ if(G25.live&&!arena20){
+  int called=0;
+  for(int i=0;i<16&&called<n;i++)if(UTS[i].hp>0&&!chief19(BTL.ai[i].role)&&
+    dist(UTS[i].x-x,UTS[i].y-y)<39&&P27.alert[i]<.8){
+    P27.alert[i]=1;BTL.ai[i].tx=s.x;BTL.ai[i].ty=s.y;called++;
+  }
+  return called;
+ }
  int total=0;
  for(int i=0;i<16&&total<n;i++)if(UTS[i].hp<=0&&!(s.road.mode==4&&s.road.timer>0&&i==s.road.leader)){
   int k=(i+s.chapter*3+s.stage)%7;
@@ -304,12 +331,14 @@ static Assault assault(){
 }
 #include "encounter18.h"
 static void pressure25(Goal,float);
+static void dispatch32(Goal,float);
 static void director(Goal g,float d,float dt){
  int tag=s.stage*4+(s.chapter==7&&!s.stage?s.found:0);
  if(tag!=BTL.tag){
   s.mag[4]=0;s.progress[1]=0;BTL.tag=tag;BTL.phase=BTL.patrol=BTL.second=BTL.panic=0;BTL.travel=d;
   if(s.stage||s.found){if(!TR.full)supplies(6);s.hp=cap(s.hp+3,0,130);}
  }
+ if(G25.live){dispatch32(g,d);return;}
  Assault w=assault();if(!w.count)return;
  if(!BTL.phase){
   int n=w.count+(s.level>=3)+(s.level==4)-(s.level==0)+(s.level>0&&s.chapter>=5)+(s.level>=2&&s.chapter>=8);
@@ -366,7 +395,7 @@ static void combat(float dt,Goal g,float distance){
   if(f->hp<=0)continue;
   int type=a->role,boss=chief19(type);
   float d=range(f->x,f->y);
-  if(arena20&&d>46){
+  if(arena20&&d>46&&!clearLine(f->x,f->y)){
    float hp=f->hp,max=a->max;
    if(post(i,s.x,s.y,type,1,1)){f->hp=hp;a->max=max;continue;}
   }
@@ -381,15 +410,22 @@ static void combat(float dt,Goal g,float distance){
    float rate=loud||d<2.1?50:front>.37?(key[17]?1.28:3.85):d<5&&!key[17]?1.7:-.75;
    P27.alert[i]=cap(P27.alert[i]+dt*(visible?rate:-.37),0,1);
    if(P27.alert[i]<.58)visible=0;
+   if(visible&&P27.alert[i]>.88){
+    for(int k=0;k<16;k++)if(i!=k&&UTS[k].hp>0&&P27.alert[k]<.55&&
+        dist(f->x-UTS[k].x,f->y-UTS[k].y)<11){
+     P27.alert[k]=.56;
+     if(!BTL.ai[k].lock){BTL.ai[k].tx=s.x;BTL.ai[k].ty=s.y;}
+    }
+   }
   }
   if(!visible){
    a->lock=0;
-   if((boss||arena20||below22()||(a->group&&d<19&&s.cool[1]>0))&&d<sight&&d>2&&flankMove20(f,i,dt))continue;
-   float x=a->group?g.x:a->tx,y=a->group?g.y:a->ty;
+   if((boss||arena20||below22()||(a->group==1&&d<19&&s.cool[1]>0))&&d<sight&&d>2&&flankMove20(f,i,dt))continue;
+   int active=a->group==1;float x=active?g.x:a->tx,y=active?g.y:a->ty;
    float p=s.clock*.44+i*3.1;
    if(d<53&&a->max>0){
     float tx=x+3*cs(p),ty=y+2*sn(p);
-    if(a->group&&d<30){tx=x;ty=y;}
+    if(active&&d<30){tx=x+2.7*cs(i*2.4);ty=y+2.7*sn(i*2.4);}
     float q=dist(tx-f->x,ty-f->y);
     if(q>.5){
      float u=f->x+(tx-f->x)*dt*1.74/q,v=f->y+(ty-f->y)*dt*1.74/q;

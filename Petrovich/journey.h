@@ -32,9 +32,13 @@ static Goal objective24(),storyGoal25();
 static void advance24(float,float);
 static void deploy24(Goal,float);
 #include "events.h"
+static Goal mainGoal32();
 static Goal goal(){
  if(pickup25())return storyGoal25();
  if(field24())return objective24();
+ return mainGoal32();
+}
+static Goal mainGoal32(){
  int k=s.stage;
  switch(s.chapter){
  case 4:
@@ -101,8 +105,8 @@ static void survival(float dt){
  if(trial14(d,dt)||special(d))return;
  if(s.chapter==10&&s.stage==1){
   if(d<7)s.hold+=dt;
-  if(s.hold>=7&&!s.wave){s.wave=1;pack(6,46,36,1,0);say(L"Вторая волна! Не отходи от маяка.");}
-  if(s.hold>=14&&s.wave==1){s.wave=2;pack(8,46,36,1,CALLER);say(L"Последняя волна. Сначала убери звонаря.");}
+  if(s.hold>=7&&!s.wave){s.wave=1;if(G25.live?call32(81):pack(6,46,36,1,0))say(L"Вторая волна! Не отходи от маяка.");}
+  if(s.hold>=14&&s.wave==1){s.wave=2;if(G25.live?call32(82):pack(8,46,36,1,CALLER))say(L"Последняя волна. Сначала убери звонаря.");}
   if(s.hold>=20){s.route|=2;stopover(2);}
   return;
  }

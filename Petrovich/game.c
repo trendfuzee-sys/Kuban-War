@@ -162,6 +162,25 @@ static int solid(float,float),clearLine(float,float);
 #include "aid23.h"
 #include "book24.h"
 #include "tasks27.h"
+static void settle32(float dt){
+ for(int i=0;i<16;i++){
+  Unit *f=UTS+i;
+  if(f->hp>0){s.fall[i]=0;continue;}
+  if(!f->x&&!f->y)continue;
+  s.fall[i]+=dt;
+  if(s.fall[i]>1.35)continue;
+  int n=1+(int)(dt*90);float h=dt/n;
+  for(int j=0;j<n;j++){
+   float vx=P27.vx[i],vy=P27.vy[i];
+   if(vx*vx+vy*vy<.002)break;
+   float x=f->x+vx*h,y=f->y+vy*h,z=altitude(f->x,f->y);
+   if(solid(x,f->y)||altitude(x,f->y)>z+.25)vx*=-.18;else f->x=x;
+   if(solid(f->x,y)||altitude(f->x,y)>z+.25)vy*=-.18;else f->y=y;
+   float friction=1/(1+h*(s.fall[i]<.39?2.75:s.chapter==7?4.7:9.2));
+   P27.vx[i]=vx*friction;P27.vy[i]=vy*friction;
+  }
+ }
+}
 static void update(float dt){
  gameTime+=dt;notice-=dt;
  int before=sel,oldpage=page;
@@ -175,11 +194,11 @@ static void update(float dt){
   else if(oldpage!=1&&before!=sel)sound(17);
   return;
  }
- plan();if(s.run.drive){drive26(dt);return;}if(key[9])return;if(!TR.full&&key['I']){workshop();return;}
+ plan();roster32();if(s.run.drive){drive26(dt);return;}if(key[9])return;if(!TR.full&&key['I']){workshop();return;}
  if(tap['L'])torch=!torch;
  if(tap[116])save(1);
  G25.collapse=cap(G25.collapse-dt,0,4);change-=dt;s.clock+=dt;s.cd-=dt;s.hurt-=dt;s.hit-=dt;s.cool[0]-=dt;
- for(int i=0;i<16;i++)if(UTS[i].hp>0)s.fall[i]=0;else if(UTS[i].x)s.fall[i]+=dt;
+ settle32(dt);
  if(actions26(dt))return;
  districtRules26(dt);
  if(!G25.pin&&change<=0){

@@ -51,6 +51,29 @@ static void garden30(int i,Lot l,float d){
  int town=URBAN||s.chapter==7;
  U r=mixBits(i*133+s.chapter*713);
  glPushMatrix();glTranslatef(l.x,l.y,altitude(l.x,l.y));
+ if(d<43&&opt[10]&&!wing26(i)){
+  if(town){
+   if(i%3==1){
+    place30(M_BAGS,-3.35,5.87*f,0,i*17);
+    place30(M_BOX,-4.88,5.96*f,0,8);
+    if(d<25)place30(M_PACK,-2.14,5.64*f,0,47);
+   }else if(i%3==2){
+    place30(M_DRUM,-4.9,5.91*f,0,0);
+    place30(M_DRUM,-4.12,6.32*f,0,24);
+    place30(M_BRICK,-3.1,5.78*f,0,63);
+   }else{
+    place30(M_BENCH,-3.7,5.87*f,0,180);
+    if(d<25)place30(M_CYCLE,-1.56,5.72*f,0,93);
+   }
+  }else if(r%5!=1&&r%5!=3){
+   place30(M_WOOD,-4.01,6.28*f,0,89);
+   place30(M_SAW,-2.63,5.94*f,0,23);
+   if(d<28)place30(M_TOOLS,-1.84,5.62*f,0,15);
+  }else{
+   place30(M_DRUM,4.92,5.72*f,0,21);
+   place30(M_CART,2.38,6.47*f,0,54);
+  }
+ }
  if(damage25(i)){
   for(int j=0;j<5;j++)place30(M_BRICK,3.1+.36*j,-5.43*f+.32*sn(i+j),0,j*69);
   place30(M_BAGS,-3.58,-5.95*f,0,0);

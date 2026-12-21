@@ -21,6 +21,11 @@ static void vault22(){
   if(ab(s.x-x-4)>64)continue;
   float matrix[]={1,(v-y)/8,(w-z)/8,0,0,1,0,0,0,0,1,0,x+4,(y+v)*.5,(z+w)*.5,1};
   glPushMatrix();glMultMatrixf(matrix);
+  if(opt[10]&&ab(s.x-x-4)<33&&i%3==2){
+   place30(M_BAGS,-1.04,-3.06,0,0);
+   place30(M_TOOLS,.39,-3.13,.01,26);
+   if(i%2)place30(M_PACK,1.28,-3.11,.02,34);
+  }
   if(i%3==1)place30(M_PIPE,0,3.38,1.61,90);
   if(i%5==1)place30(M_FAN,1,-3.41,1.28,0);
   if(i%4==2)place30(M_DRUM,-2,3.03,.02,15);

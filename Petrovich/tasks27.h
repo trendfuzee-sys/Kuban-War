@@ -11,7 +11,7 @@ static void input27(float dt){
   P27.modal=0;
   if(kind==5){
    if(no){
-    P27.skips++;TR.step+=TR.step%4?3:1;TR.wave=0;TR.dial=0;BTL.tag=-1;G25.ambush=0;
+    P27.skips++;TR.step+=TR.step%4?3:1;TR.wave=0;TR.dial=0;BTL.tag=-1;
     say(L"Петрович. Прости. У меня полный автобус, я за них отвечаю.");save(0);
    }else{P27.accept=1;sound(4);say(L"Петрович. Давай за стену. Выйдешь, когда позову.");}
   }else if(kind==6){

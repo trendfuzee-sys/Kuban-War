@@ -25,7 +25,11 @@ static void direct21(){
  static const int chapter[]={1,2,6,3,5,7,4,9};
  static const int arena[]={10,8,9,6,7};
  static int boss=-1;
- static float untilBoss;
+ static float untilBoss,untilFight,untilSearch;
+ static int district=-1,combatTrack=-1;
+ if(!page||page==5||arena20||s.run.drive||s.chapter!=district){
+  district=s.chapter;untilBoss=untilSearch=untilFight=0;boss=combatTrack=-1;
+ }
  play(!opt[5]?-1:page==0?8:s.chapter+5);
  if(!ready21)return;
  target21=1;
@@ -58,17 +62,39 @@ static void direct21(){
  if(s.chapter<4||s.chapter>11)return;
  if(!extended26)request21=chapter[s.chapter-4];
  if(page==5){target21=.56;boss=-1;return;}
- int leader=-1;
+ if(G25.cut){
+  if(expanded29)request21=G25.cut<=2?17:G25.cut==3?3:G25.cut==4?5:7;
+  target21=.64;return;
+ }
+ int leader=-1,engaged=0,nearby=0;
  for(int i=0;i<16;i++)if(UTS[i].hp>0){
   int r=BTL.ai[i].role;float d=range(UTS[i].x,UTS[i].y);
 
-  if(chief19(r)&&(d<27||BTL.ai[i].lock>0))leader=r;
+  if(chief19(r)&&(BTL.ai[i].lock>0||(d<27&&(!G25.live||clearLine(UTS[i].x,UTS[i].y)))))leader=r;
+  if(d<34&&(BTL.ai[i].lock>0||P27.shot[i]>0||P27.alert[i]>.8))engaged++;
+  if(d<20&&P27.alert[i]>.21)nearby++;
  }
  if(leader>=0){
   boss=expanded29?(leader==HOUND?20:leader==SCOPE?16:leader==MORTAR?6:leader==BELL?23:10):extended26?(leader==HOUND?13:leader==SCOPE?11:leader==MORTAR?10:leader==BELL?1:8):leader==HOUND?8:leader==SCOPE?5:leader==MORTAR?6:leader==BELL?7:10;
   untilBoss=gameTime+3;
  }
- if(boss>=0&&gameTime<untilBoss)request21=boss;
- else boss=-1;
+ if(boss>=0&&gameTime<untilBoss){request21=boss;return;}
+ boss=-1;
+ if(!G25.live)return;
+ int c=s.chapter-4;
+ if(engaged||s.hurt>0){
+  if(combatTrack<0||gameTime>=untilFight){
+   static const int action[]={8,22,26,18,19,6,24,10};
+   static const int old[]={5,17,19,18,14,10,20,8};
+   combatTrack=expanded29?choose32(action[c],action[c^1],c<4?8:23,1):extended26?old[c]:arena[c%5];
+  }
+  untilFight=gameTime+8;
+ }
+ if(nearby)untilSearch=gameTime+4;
+ if(gameTime<untilFight&&combatTrack>=0)request21=combatTrack;
+ else if(expanded29){
+  if(gameTime<untilSearch)request21=c<3?25:c<6?13:29;
+  else if(P27.modal||TR.read||book24||m.inside)request21=choose32(request21,c<3?1:7,c<4?3:12,0);
+ }
 
 }

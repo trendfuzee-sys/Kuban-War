@@ -55,11 +55,25 @@ static Goal objective24(){
  return (Goal){t?entryX(l,9):l.x,t?entryY(l,9):l.y,radio24[chapterNote24()][t+1],t==0?L"ДОМ":t==1?L"РЕМОНТ":t==2?L"ОБОРОНА":L"ЭФИР"};
 }
 static int waves24(){return job24()==2?2+(s.chapter>=8):s.chapter==10?2:1;}
+#include "posts32.h"
 static void deploy24(Goal g,float d){
  if(G25.live&&job24()==2&&!P27.accept)return;
  if(G25.live&&(printer27()||(!job24()&&chapterNote24()%2==0)||job24()==3)){TR.wave=waves24();return;}
- if(G25.live&&!TR.wave&&!job24()&&s.chapter<10&&d<38&&key[17]&&s.cool[1]<=0&&!torch){
-  if(d<5){TR.wave=1;TR.practice[3]++;say(L"Прошёл тихо. Патруль не заметил тебя.");}
+ if(G25.live){
+  if(TR.wave>=waves24())return;
+  int code=10+TR.step*4+TR.wave;
+  if(!TR.wave&&!job24()&&s.chapter<10&&key[17]&&s.cool[1]<=0&&!torch){
+   int seen=0;
+   for(int i=0;i<16;i++)if(UTS[i].hp>0&&BTL.ai[i].group==code&&P27.alert[i]>=.58)seen=1;
+   if(!seen){
+    if(d<5){TR.wave=waves24();TR.practice[3]++;say(L"Прошёл тихо. Патруль не заметил тебя.");}
+    return;
+   }
+  }
+  if(locked()||d>(TR.wave?18:38))return;
+  int active=call32(code);TR.wave++;
+  if(TR.support)TR.support--;
+  if(active&&TR.wave>1)say(L"Данил. Слышишь? Дальний патруль сворачивает к нам.");
   return;
  }
  if(d>38||locked()||TR.wave>=waves24()||(TR.wave&&d>16))return;
@@ -77,7 +91,7 @@ static void complete24(int answer){
  TR.practice[3]++;if(job24()==1)TR.practice[1]+=2;if(job24()==3)TR.practice[5]+=2;
  if(job24()==2)TR.practice[2]+=2;
  s.road=empty.road;
- G25.ambush=0;
+
  if(s.chapter>=6&&job24()==2){G25.disaster++;G25.collapse=4;sound(7);}
  P27.accept=0;TR.step+=G25.live&&answer?4-TR.step%4:1;TR.wave=TR.read=0;TR.dial=s.hold=0;BTL.tag=-1;BTL.parts++;sound(4);save(0);
 }

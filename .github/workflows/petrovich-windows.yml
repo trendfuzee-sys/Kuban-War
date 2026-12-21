@@ -20,7 +20,7 @@ jobs:
           export PATH=/usr/bin:$PATH
           cd Petrovich
           version=$(cat VERSION)
-          if [[ "$version" = 3.1 ]]; then
+          if [[ "$version" = 3.2 ]]; then
             base="https://github.com/$GITHUB_REPOSITORY/releases/download/petrovich-3.0"
             curl --fail --location --retry 3 "$base/SHA256.txt" -o base.sha
             curl --fail --location --retry 3 "$base/KubanWar-3.0.zip" -o base.zip
@@ -35,10 +35,10 @@ jobs:
           bash check.sh
           version=$(cat VERSION)
           packs=$version
-          if [[ "$version" = 3.1 ]]; then
+          if [[ "$version" = 3.2 ]]; then
             packs=3.0
-            zip -9 KubanPatch-3.1.zip KubanWar-3.1.exe Kuban-Update.ps1 README.md
-            sha256sum KubanPatch-3.1.zip > PATCH-SHA256.txt
+            zip -9 KubanPatch-3.2.zip KubanWar-3.2.exe Kuban-Update.ps1 README.md
+            sha256sum KubanPatch-3.2.zip > PATCH-SHA256.txt
           fi
           cp -l data "KubanWar-$packs.pak"
           cp -l district30.bin "District-$packs.pak"
@@ -72,8 +72,8 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]]
           sha256sum -c SHA256.txt
           extra=()
-          if [[ "$version" = 3.1 ]]; then
+          if [[ "$version" = 3.2 ]]; then
             sha256sum -c PATCH-SHA256.txt
-            extra=(KubanPatch-3.1.zip PATCH-SHA256.txt)
+            extra=(KubanPatch-3.2.zip PATCH-SHA256.txt)
           fi
-          gh release create "petrovich-$version" "KubanWar-$version.zip" SHA256.txt "${extra[@]}" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --latest=false --title "Без номера · Петрович $version" --notes "Windows x64. Для полной установки распакуйте ZIP целиком и запустите EXE. Если установлена 3.0, достаточно распаковать KubanPatch-3.1.zip рядом с обоими PAK 3.0 и запустить KubanWar-3.1.exe. P в меню создаёт дополнительные карты материалов. Дополнительный кэш занимает до 17,18 ГБ."
+          gh release create "petrovich-$version" "KubanWar-$version.zip" SHA256.txt "${extra[@]}" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --latest=false --title "Без номера · Петрович $version" --notes "Windows x64. Для полной установки распакуйте ZIP целиком и запустите EXE. Если установлена 3.0 или 3.1, достаточно распаковать KubanPatch-3.2.zip рядом с обоими PAK 3.0 и запустить KubanWar-3.2.exe. P в меню создаёт дополнительные карты материалов. Дополнительный кэш занимает до 17,18 ГБ."
