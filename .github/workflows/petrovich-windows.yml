@@ -19,12 +19,30 @@ jobs:
           sudo apt-get install -y python3-numpy python3-scipy python3-pil fonts-dejavu-core libegl1 libgl1 libgl1-mesa-dri
           export PATH=/usr/bin:$PATH
           cd Petrovich
-          bash sourcebuild.sh
+          version=$(cat VERSION)
+          if [[ "$version" = 3.1 ]]; then
+            base="https://github.com/$GITHUB_REPOSITORY/releases/download/petrovich-3.0"
+            curl --fail --location --retry 3 "$base/SHA256.txt" -o base.sha
+            curl --fail --location --retry 3 "$base/KubanWar-3.0.zip" -o base.zip
+            echo "$(awk 'NR==1 {print $1}' base.sha)  base.zip" | sha256sum -c -
+            unzip -p base.zip KubanWar-3.0.pak > data
+            unzip -p base.zip District-3.0.pak > district30.bin
+            rm base.zip
+            python3 build.py
+          else
+            bash sourcebuild.sh
+          fi
           bash check.sh
           version=$(cat VERSION)
-          cp -l data "KubanWar-$version.pak"
-          cp -l district30.bin "District-$version.pak"
-          zip -1 "KubanWar-$version.zip" "KubanWar-$version.exe" "KubanWar-$version.pak" "District-$version.pak" Kuban-Update.ps1 README.md
+          packs=$version
+          if [[ "$version" = 3.1 ]]; then
+            packs=3.0
+            zip -9 KubanPatch-3.1.zip KubanWar-3.1.exe Kuban-Update.ps1 README.md
+            sha256sum KubanPatch-3.1.zip > PATCH-SHA256.txt
+          fi
+          cp -l data "KubanWar-$packs.pak"
+          cp -l district30.bin "District-$packs.pak"
+          zip -1 "KubanWar-$version.zip" "KubanWar-$version.exe" "KubanWar-$packs.pak" "District-$packs.pak" Kuban-Update.ps1 README.md
           sha256sum "KubanWar-$version.zip" > SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -33,6 +51,8 @@ jobs:
             Petrovich/KubanWar-*.zip
             Petrovich/SHA256.txt
             Petrovich/VERSION
+            Petrovich/KubanPatch-*.zip
+            Petrovich/PATCH-SHA256.txt
           compression-level: 0
           retention-days: 2
   publish:
@@ -51,4 +71,9 @@ jobs:
           version=$(cat VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]]
           sha256sum -c SHA256.txt
-          gh release create "petrovich-$version" "KubanWar-$version.zip" SHA256.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --latest=false --title "Без номера · Петрович $version" --notes "Windows x64. Для полной установки распакуйте ZIP целиком и запустите EXE. Для 3.0 нужны оба PAK из архива. P в меню создаёт дополнительные карты материалов. Дополнительный кэш занимает до 17,18 ГБ."
+          extra=()
+          if [[ "$version" = 3.1 ]]; then
+            sha256sum -c PATCH-SHA256.txt
+            extra=(KubanPatch-3.1.zip PATCH-SHA256.txt)
+          fi
+          gh release create "petrovich-$version" "KubanWar-$version.zip" SHA256.txt "${extra[@]}" --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --latest=false --title "Без номера · Петрович $version" --notes "Windows x64. Для полной установки распакуйте ZIP целиком и запустите EXE. Если установлена 3.0, достаточно распаковать KubanPatch-3.1.zip рядом с обоими PAK 3.0 и запустить KubanWar-3.1.exe. P в меню создаёт дополнительные карты материалов. Дополнительный кэш занимает до 17,18 ГБ."

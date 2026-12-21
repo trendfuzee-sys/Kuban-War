@@ -15,10 +15,13 @@ static void begin25(){
  Goal g=storyGoal25();Lot h=lots[3];s.x=entryX(h,7);s.y=entryY(h,7);
  s.yaw=angle(g.x-s.x,g.y-s.y);s.pitch=-.22;
 }
-static float length25(int id){return id==6?12.4:id==2?7.2:id==5?4.7:3.75;}
+static float length25(int id){return id==6?12.4:id==2?7.2:id==5?6.2:id==3?6.6:id==4?5.8:3.75;}
 static void startRide27(int);
 static void sceneStep25(float dt){
  int id=G25.cut;float t=G25.time;G25.time+=dt;
+ if(id==3&&t<3.32&&G25.time>=3.32)sound(4);
+ if(id==4&&t<2.8&&G25.time>=2.8)sound(2);
+ if(id==5&&t<4.64&&G25.time>=4.64)sound(4);
  if(id==2)for(int j=0;j<4;j++){float at=1.1+.94*j;if(t<at&&G25.time>=at)queue20(field20[5+j%2],ENV20,.68,.85,0);}
  if(id==6){
   if(t<2.1&&G25.time>=2.1)sound(1);

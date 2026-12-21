@@ -40,6 +40,10 @@ static void shadowPass(int width,int height){
   Lot l=lots[i];float x=l.x,y=l.y,f=l.f,d=range(x,y);
   if(d>span16*.78+22)continue;
   wingMesh26(i,l);
+  if(opt[10]>=2&&d<(opt[10]==3?37:25)){
+   glPushMatrix();glTranslatef(x,y,0);glRotatef(l.deg,0,0,1);glTranslatef(-x,-y,0);
+   garden30(i,l,d);glPopMatrix();
+  }
   if(fence26(i)&&d<64){glPushMatrix();glTranslatef(x,y,altitude(x,y));glRotatef(l.deg,0,0,1);glTranslatef(8.55,0,0);asset18(47);glPopMatrix();}
   int style=mixBits(i*1543+s.chapter)%5;
   model((style?75+4*(style-1):43)+kind(i),x,y,0,l.deg+(f>0?0:180));

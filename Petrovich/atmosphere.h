@@ -33,6 +33,26 @@ static void climate(float yaw){
    glVertex3f(a,b,z);glVertex3f(a+.07,b,z-.41);
   }glEnd();
  }
+ if(!m.inside&&rain>.08&&s.chapter!=7&&opt[10]>=2&&!s.run.drive){
+  // World-locked droplets. The terrain vertex path adds ground height once.
+  int a=(int)(s.x+1024)-1024,b=(int)(s.y+1024)-1024;
+  glBegin(1);
+  for(int j=-7;j<=7;j++)for(int k=-7;k<=7;k++){
+   int ix=a+j,iy=b+k;U seed=mixBits((U)ix*713u+(U)iy*1777u);
+   float u=phase06(2.4*t+(seed&255)*.00390625);
+   if(u>.63)continue;
+   float x=ix+((seed>>8)&255)*.0039,y=iy+((seed>>16)&255)*.0039;
+   if(s.chapter==10&&y>31)continue;
+   float r=.016+.143*u,h=.31*u*(.64-u);
+   color(0xceefff,118*rain*(1-u*1.52));
+   for(int i=0;i<5;i++){
+    float q=i*1.256637+(seed%17);
+    glVertex3f(x+cs(q)*r,y+sn(q)*r,.014+h);
+    glVertex3f(x+cs(q)*r*1.25,y+sn(q)*r*1.25,.01+h*.41);
+   }
+  }
+  glEnd();
+ }
  if(s.chapter!=7&&!m.inside&&rain<.4f){
   glBegin(4);
   for(int i=0;i<35*n;i++){

@@ -42,7 +42,7 @@ int main(){
  if(!eglChooseConfig(d,attr,&config,1,&count)||!count)return 2;
  int size[]={0x3057,1280,0x3056,720,0x3038};H surf=eglCreatePbufferSurface(d,config,size),ctx=eglCreateContext(d,config,0,0);
  if(!eglMakeCurrent(d,surf,surf,ctx))return 3;
- init();frame("menu.ppm");assert(shader);testUI();walkTest();
+ init();frame("menu.ppm");assert(shader&&depth17);testUI();walkTest();
  for(int mode=0;mode<5;mode++)for(int k=0;k<4;k++){opt[0]=mode;storyTest(k,mode==1&&k==3);assert(diff==mode);}
  for(int j=4;j<=11;j++){char file[40];sprintf(file,"part%d.ppm",j);departure(j,0);press(j==5||j==10?'1':13);frame(file);save(1);load(1);assert(s.chapter==j);}
  navigation10();regression09();fieldTest();combatTest();skyTest();regression14();immersion15();fleetTest();preview17();roadTest18();chapterTest19();test20();musicTest21();paths23();campaign24();arsenalTest25();puts("PASS");return 0;

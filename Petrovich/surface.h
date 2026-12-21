@@ -6,7 +6,7 @@ extern H wglGetProcAddress(const char*);
 extern H eglGetProcAddress(const char*);
 #define resolve eglGetProcAddress
 #endif
-static int uAsset18;
+static int uAsset18,uRain31;
 static U shader,finishProgram;static int uPixel,uTorch;
 static int uLight,uProps,uPose;static float stride11,step11,flinch11;
 static void (*activate)(U),(*set4)(int,float,float,float,float);
@@ -176,7 +176,7 @@ static void setupSurface(){
   activate(shader);uAsset18=uniform(shader,"asset");sampler16(uniform(shader,"detail18"),2);
   sampler16(uniform(shader,"relief29"),7);sampler16(uniform(shader,"tile18"),6);sampler16(uniform(shader,"other18"),4);sampler16(uniform(shader,"normal18"),5);sampler16(uniform(shader,"skyEnv"),3);uWorld17=uniform(shader,"skyAxis");activate(0);
   if(depth17){
-   activate(depth17);sampler16(uniform(depth17,"sunMap"),1);activate(0);
+   activate(depth17);uRain31=uniform(depth17,"weather31");sampler16(uniform(depth17,"scene31"),2);sampler16(uniform(depth17,"sunMap"),1);activate(0);
    uLightSpace17=uniform(depth17,"lightSpace");uOrigin17=uniform(depth17,"origin");uAxes17=uniform(depth17,"axes");
    uAO17=uniform(depth17,"pixel");uAir17=uniform(depth17,"air");}
  }

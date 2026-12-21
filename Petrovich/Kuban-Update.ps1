@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
-$game = Join-Path $PSScriptRoot 'KubanWar-3.0.exe'
+$game = Join-Path $PSScriptRoot 'KubanWar-3.1.exe'
 $part = [IO.Path]::GetRandomFileName()
 try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -8,7 +8,7 @@ try {
     $list = Invoke-RestMethod "https://api.github.com/repos/$repo/releases?per_page=30" -UserAgent 'KubanWarUpdater'
     $versions = $list | Where-Object { !$_.draft -and !$_.prerelease -and $_.tag_name -match '^petrovich-[0-9]+\.[0-9]+$' } | ForEach-Object { [version]($_.tag_name.Substring(10)) } | Sort-Object -Descending
     $v = $versions | Select-Object -First 1
-    if ($v -gt [version]'3.0') {
+    if ($v -gt [version]'3.1') {
         if ((Read-Host "Download KubanWar $v? [Y/N]") -eq 'Y') {
             $base = "https://github.com/$repo/releases/download/petrovich-$v"
             $file = "KubanWar-$v.zip"

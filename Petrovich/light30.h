@@ -17,6 +17,13 @@ static void light30(){
    power=s.used[room]&32?0:.91;
   }
  }
+ if(page==1&&G25.cut==6&&G25.time>=2.1){
+  float t=G25.time-2.1;
+  x=18.6+7.4*cap(t/.59,0,1);y=0;z=altitude(x,y)+1.42;
+  power=t<.59?2.45:1.75+.29*sn(24*t)+9*(1-ease((t-.59)/.98));
+ }else if(page==1&&s.chapter==10&&(G25.mask&16)&&range(26,0)<best){
+  x=26;y=0;z=altitude(x,y)+1.4;power=1+.22*sn(s.clock*15);
+ }
  float a[16],p[3];glGetFloatv(2982,a);
  for(int j=0;j<3;j++)p[j]=a[j]*x+a[j+4]*y+a[j+8]*z+a[j+12];
  activate(shader);set4(uLocal30,p[0],p[1],p[2],power);
