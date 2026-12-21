@@ -36,10 +36,16 @@ static Lot site24(){
  return lots[sites24[TR.step]];
 }
 static int printer27(){return job24()==1&&chapterNote24()==4;}
+#include "logic29.h"
 static void ask27(int kind){
+ if(kind==2&&useGrid29())kind=10;
+ if(kind==1&&(chapterNote24()%3==2||chapterNote24()==6||chapterNote24()==19))kind=11;
+ change29=gameTime;
  P27.modal=kind;P27.row=P27.col=P27.step=P27.fail=0;blockFire=1;
  P27.seed=3*s.chapter+TR.step+7;
  for(int j=0;j<4;j++)P27.answer[j]=kind==3?(P27.seed+3*j)%7:j;
+ if(kind==10)P27.answer[0]=grid29(P27.seed);
+ if(kind==11)for(int j=0;j<4;j++)P27.answer[j]=1;
  sound(18);
 }
 static Goal objective24(){

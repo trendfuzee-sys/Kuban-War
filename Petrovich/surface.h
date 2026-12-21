@@ -34,7 +34,7 @@ static void setupSurface(){
  "vec4 eye=vec4(p,1.);float height=dot(rowZ,eye);"
  "sunCoord=vec3(.5+(vec2(dot(rowX,eye),dot(rowY,eye))-shadow.xy*height)*shadow.z,.5-height/160.);local=v.xyz;uv=gl_MultiTexCoord0.xy;tint=gl_Color;gl_Position=gl_ModelViewProjectionMatrix*v;}";
  const char *frag="#version 120\nvarying vec3 smoothN;uniform vec4 lamp;uniform sampler2D albedo;uniform vec4 light;uniform vec4 prop;"
- "uniform vec4 asset;uniform sampler2D detail18,other18,normal18,tile18;"
+ "uniform vec4 asset;uniform sampler2D detail18,other18,normal18,tile18,relief29;"
  "uniform vec4 skyAxis;uniform sampler2D skyEnv;uniform vec4 shadow;uniform sampler2D depthMap;varying vec3 sunCoord;"
  "varying vec3 p;varying vec3 local;varying vec2 uv;varying vec4 tint;"
  "void main(){if(prop.x>5.5){"
@@ -60,7 +60,7 @@ static void setupSurface(){
  "vec3 diff=mix(texture2D(albedo,st).rgb,texture2D(other18,st2).rgb,mask);"
  "vec4 layerB=texture2D(normal18,st2);layerB.xy=.5+mat2(.72,-.69,.69,.72)*(layerB.xy-.5);"
  "packed18=mix(texture2D(detail18,st),layerB,mask);"
- "if(lamp.w>.5)diff*=.83+.33*texture2D(tile18,uv).rgb;else diff=mix(diff,vec3(dot(diff,vec3(.299,.587,.114))),.55);base=diff*(lamp.w>.5?1.1:1.27)*min(vec3(1.05),tint.rgb*1.78);sampleC=diff;}"
+ "if(lamp.w>.5&&asset.z>.5){vec3 nr=texture2D(relief29,uv).rgb;packed18.xy+=(nr.xy-.5)*.81;packed18.z=mix(packed18.z,nr.z,.44);}if(lamp.w>.5)diff*=.83+.33*texture2D(tile18,uv).rgb;else diff=mix(diff,vec3(dot(diff,vec3(.299,.587,.114))),.55);base=diff*(lamp.w>.5?1.1:1.27)*min(vec3(1.05),tint.rgb*1.78);sampleC=diff;}"
  "if(skyAxis.w>1.5&&(lamp.w>.5||prop.x==1.)){float snowLayer=.58+.16*sin(.26*local.x+.3*sin(local.y))+.18*cos(local.y*.41)+.29*sampleC.r;"
  "base=mix(base,vec3(.78,.87,.96)*(.84+.23*sampleC.g),smoothstep(.23,.82,snowLayer));}"
  "vec3 V=normalize(-p),N=normalize(cross(dFdx(p),dFdy(p)));"
@@ -156,7 +156,7 @@ static void setupSurface(){
   }
   if(sky17)uSky17=uniform(sky17,"light");
   activate(shader);uAsset18=uniform(shader,"asset");sampler16(uniform(shader,"detail18"),2);
-  sampler16(uniform(shader,"tile18"),6);sampler16(uniform(shader,"other18"),4);sampler16(uniform(shader,"normal18"),5);sampler16(uniform(shader,"skyEnv"),3);uWorld17=uniform(shader,"skyAxis");activate(0);
+  sampler16(uniform(shader,"relief29"),7);sampler16(uniform(shader,"tile18"),6);sampler16(uniform(shader,"other18"),4);sampler16(uniform(shader,"normal18"),5);sampler16(uniform(shader,"skyEnv"),3);uWorld17=uniform(shader,"skyAxis");activate(0);
   if(depth17){
    activate(depth17);sampler16(uniform(depth17,"sunMap"),1);activate(0);
    uLightSpace17=uniform(depth17,"lightSpace");uOrigin17=uniform(depth17,"origin");uAxes17=uniform(depth17,"axes");

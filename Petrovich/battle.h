@@ -70,10 +70,19 @@ static void supplies(int n){
  s.spare=cap(s.spare+n,0,320);
  for(int i=0;i<3;i++)if(i!=BTL.gun&&unlocked(i))BTL.box[i]=cap(BTL.box[i]+(i==BUCK?2:i==RIFLE?9:4),0,320);
 }
+typedef struct {float x,y,z,t;int chapter,blue,big;} Spot29;
+static Spot29 spots29[36];static U splatIndex29;
+static void spill29(int i,float z,int big){
+ Unit f=UTS[i];int role=BTL.ai[i].role;
+ int blue=!arena20&&s.chapter>=10&&(role==RAIDER||role==DIVER||role==CALLER||role==BELL||role==CAPTAIN);
+ spots29[splatIndex29++%36]=(Spot29){f.x,f.y,z,s.clock,s.chapter,blue,big};
+}
 static void strike(int i,float amount,int close){
  Unit *u=UTS+i;Tactics *a=BTL.ai+i;
  if(u->hp<=0)return;
  s.hit=.14;u->hp-=amount;
+ if(close||amount>=9)spill29(i,close?1.12:cap(s.z+range(u->x,u->y)*sn(s.pitch),.22,1.78),close||u->hp<=0);
+
  if((close||BTL.gun==BUCK)&&!chief19(a->role)){
   float d=range(u->x,u->y)+.01;
   float k=close?.46:.048,x=u->x+(u->x-s.x)*k/d,y=u->y+(u->y-s.y)*k/d;

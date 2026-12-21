@@ -18,6 +18,7 @@ python3 import23.py
 python3 import25.py
 python3 import26.py
 python3 import27.py
+python3 import29.py
 python3 recordings20.py
 python3 pack.py
 python3 build.py

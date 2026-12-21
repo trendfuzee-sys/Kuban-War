@@ -29,4 +29,5 @@ with open('data','wb') as out:
  with open('arsenal25.bin','rb') as f:shutil.copyfileobj(f,out)
  with open('extras26.bin','rb') as f:shutil.copyfileobj(f,out)
  with open('quest27.bin','rb') as f:shutil.copyfileobj(f,out)
+ with open('route29.bin','rb') as f:shutil.copyfileobj(f,out)
  out.write(Path('sound20.bin').read_bytes())

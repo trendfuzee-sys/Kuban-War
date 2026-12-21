@@ -23,7 +23,7 @@ static void props25(){
   Lot l=lots[3];float x=l.x-.7*l.c+11.1*l.t,y=l.y-.7*l.t-11.1*l.c;
   if(range(x,y)<40){
    float z=altitude(x,y);at25(37,x,y,z-.065,0,0,0);
-   if(id==1&&page==1)at25(29,x-.19*lift,y-.17*lift,z+.287+.71*lift,23+55*lift,-50*lift,12);
+   if(id==1&&page==1)at25(29,x-.19*lift,y-.17*lift,z+.287+.71*lift,23+34*lift,-66*lift,12*(1-lift));
   }
  }
  if(!id||page!=1)return;
@@ -37,9 +37,10 @@ static void props25(){
   villager23(53,x+.97,y+.65,205,t);
  }
  if(id==3){
-  villager23(26,x+.39,y,180,t);
+  float step=ease((t-.24)/1.44);
+  villager23(26,x+.39+.46*(1-step),y+.09*(1-step),163+17*step,1.3*t);
   float hand=ease((t-1.6)/1.62);
-  at25(66,x+.14-.63*hand,y-.04-.14*hand,z+1.123+.018*hand+.018*sn(t*4),87-69*hand,4-13*hand,3*hand);
+  at25(66,x+.14-.63*hand+.46*(1-step),y-.04-.14*hand+.09*(1-step),z+1.123+.018*hand+.018*sn(t*4)+.097*sn(3.14159*hand),87-69*hand,4-13*hand,3*hand);
  }
  if(id==4){
   at25(41,x+.39,y+.4,z+.18,92,-90,0);
@@ -52,7 +53,7 @@ static void props25(){
   float hit=ease((t-2.67)*3),fall=ease((t-6.2)*1.8);
   float tx=x+11-2*ease(t*.45);
   at25(35,tx,y,altitude(tx,y)-.12-.14*hit,179,0,-7*hit);
-  glPushMatrix();glTranslatef(x,y,z+.23*fall);glRotatef(-88*fall,0,1,0);glRotatef(-14*sn(t*5)*fall*(1-fall),1,0,0);poseAsset23(18,0);glPopMatrix();
+  glPushMatrix();glTranslatef(x,y,z+.23*fall);glRotatef(-88*fall,0,1,0);glRotatef(-14*sn(t*5)*fall*(1-fall),1,0,0);glRotatef(-6*ease(t/1.26)+8*hit,0,1,0);actorPose27(18,cap(t*7,0,9),.16*hit*(1-fall));glPopMatrix();
   float raise=ease(t/1.26),kick=ease((t-2.1)*12)*(1-ease((t-2.2)*3));
   at25(33,x+.21-.48*lift-.13*kick,y-.136,z+(1-fall)*(1.02+.34*raise)+.09*fall+.82*lift,17*fall,24*(1-raise)-9*kick,81*fall*(1-lift));
   if(t>2.1&&t<2.69){float u=(t-2.1)/.59;glEnable(TEX);glBindTexture(TEX,5);glBegin(7);color(0xffd69a,255);quad(x+.6+u*7,y,1.42,.19,0,.2);glEnd();glDisable(TEX);}
@@ -70,7 +71,7 @@ static void props25(){
    float u=ease((t-3.1-j*.135)/3.3);
    float leave=ease((t-8.6)/1.9);float xx=x+((j%5)-2)*(2.1-1.42*u)+leave*(3+j%3)+.29*sn(3*j+t*4),yy=y+8-7.5*u+j/5+.34*sn(t*2+j)+leave*3;
    glPushMatrix();glTranslatef(xx,yy,altitude(xx,yy)+.69*sn(3.14159*cap((u-.68)*3.125,0,1))*(j%3==0));glRotatef(-90,0,0,1);
-   glRotatef(31*u,0,1,0);tint20=0x399aff;poseAsset23(40,(int)(t*15+j*3)%24);tint20=0xffffff;if(j%4==0){glTranslatef(.07,0,1.61);asset18(45);}glPopMatrix();
+   glRotatef(31*u,0,1,0);tint20=0x399aff;actorPose27(40,t*15+j*3,0);tint20=0xffffff;if(j%4==0){glTranslatef(.07,0,1.61);asset18(45);}glPopMatrix();
   }
  }
 }
@@ -97,6 +98,8 @@ static void film25(int w,int h){
  if(id==6&&t>3.64&&t<5.64){
   s.x=34+.7*t;s.y=27;s.z=1.38;tx=44;ty=35;tz=.41;
  }
- ty+=.17*l;tz+=.17*l;s.clock=t;m.aim=0;s.yaw=angle(tx-s.x,ty-s.y);s.pitch=angle(range(tx,ty),tz+altitude(tx,ty)-s.z-altitude(s.x,s.y));
+ if(id==2){float pull=sn(t*6.684)*ease(t-.7)*(1-ease(t-4));s.z+=.042*pull;tx+=.044*pull;}
+ if(id==3)ty+=.17*(1-ease(t*.59));
+ s.z+=.009*sn(3.9*t);ty+=.17*l;tz+=.17*l;s.clock=t;m.aim=0;s.yaw=angle(tx-s.x,ty-s.y);s.pitch=angle(range(tx,ty),tz+altitude(tx,ty)-s.z-altitude(s.x,s.y));
  world(w,h);s.x=x;s.y=y;s.z=z;s.yaw=yaw;s.pitch=pitch;s.clock=clock;m.aim=aim;
 }

@@ -32,11 +32,21 @@ static void storyTest(int route,int snaps){
       while(t>row){while(P27.row!=t)press(40);press(37);t--;}
      }
      press(13);
-    }else if(P27.modal==3){
-     for(int k=0;k<3;k++){
-      for(int q=0;q<7&&P27.answer[k]+1!=channel27(k);q++)press(39);
-      press(40);
+    }else if(P27.modal==10){
+     int goal=P27.answer[0],sol=0;
+     for(;sol<65536;sol++){int b=0;for(int i=0;i<16;i++)if(sol&(1<<i))b^=pressMask29(i);if(b==goal)break;}
+     assert(sol<65536);
+     for(int i=0;i<16&&P27.modal;i++)if(sol&(1<<i)){
+      while(P27.row!=i/4)press(40);while(P27.col!=i%4)press(39);press(13);
      }
+    }else if(P27.modal==11){
+     int sum=0;for(int j=0;j<4;j++)sum+=checksum29(j);
+     for(int j=0;j<4;j++){for(int k=1;k<sum/3-checksum29(j);k++)press(38);press(39);}press(13);
+    }else if(P27.modal==3){
+     int a[3];for(int j=0;j<3;j++)a[j]=channel27(j)-1-P27.answer[j]+7;
+     int x=(4*(a[0]-2*a[2]+4*a[1]+28))%7,y=(a[1]-2*x+14)%7,z=(a[2]-2*y+14)%7;
+     int rot[]={x,y,z};
+     for(int k=0;k<3;k++){for(int j=0;j<rot[k];j++)press(39);press(40);}
      press(13);
     }else if(P27.modal==4){
      int v[]={2,0,3,1};for(int k=0;k<4;k++){while(P27.row!=v[k])press(40);press(13);}

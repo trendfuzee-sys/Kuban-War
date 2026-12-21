@@ -44,12 +44,12 @@ static void model(int i,float x,float y,float z,float heading){
   base=sx=sy=0;
   if(!casting){
    glDepthMask(0);glEnable(TEX);glBindTexture(TEX,5);glBegin(7);
-   color(0x15121a,shadowReady?110:192);tile(x,y,parking16(x,y)+.018,a*1.63,b*1.45);
+   color(0x15121a,shadowReady?110:192);tile(x,y,altitude(x,y)+parking16(x,y)+.018,a*1.63,b*1.45);
   }
   for(int j=-1;j<=1;j+=2)for(int k=-1;k<=1;k+=2){
    float X=x+j*a*c-k*b*q,Y=y+j*a*q+k*b*c;
    float ground=parking16(X,Y),h=altitude(X,Y)+ground;
-   if(!casting){color(0x090909,207);tile(X,Y,ground+.016,.52,.32);}
+   if(!casting){color(0x090909,207);tile(X,Y,h+.016,.52,.32);}
    base+=h*.25;sx+=j*h/(4*a);sy+=k*h/(4*b);
   }
   if(!casting){glEnd();glDisable(TEX);glDepthMask(1);}
@@ -198,12 +198,13 @@ static void spray(float yaw){
 }
 #include "actors20.h"
 #include "fx12.h"
+#include "detail29.h"
 static int foeModel16(int i){
  int r=BTL.ai[i].role;
  return r==HOUND?54:r==SCOPE?55:r==MORTAR?56:r==BELL?57:r==REBEL?54:s.chapter>=9||r==CALLER||r==CAPTAIN?57:r==GUARD||r==GUNNER?55:56;
 }
 static void characters(void){
- impactFX();for(int i=0;i<16;i++){
+ drops29();impactFX();for(int i=0;i<16;i++){
   Unit f=UTS[i];
   if(range(f.x,f.y)<.53f)continue;
   int index=foeModel16(i);
@@ -212,8 +213,8 @@ static void characters(void){
    float t=cap(s.fall[i]*1.7,0,1);
    glPushMatrix();glTranslatef(f.x,f.y,altitude(f.x,f.y)+.02+.24*t*t);glRotatef(f.face,0,0,1);glRotatef(-88*t*t,0,1,0);
    if(skin20(i))actor20(i);else model(index,0,0,0,0);glPopMatrix();
-   glEnable(TEX);glBindTexture(TEX,8);color(index==10?0x440d0a:0x154241,209);glBegin(7);
-   float q=cap(s.fall[i]*.32,0,.84);tile(f.x-cs(f.face*.017453)*1.12,f.y-sn(f.face*.017453)*1.12,.032,q,q*.74);glEnd();glDisable(TEX);
+   glEnable(TEX);glBindTexture(TEX,8);color(s.chapter>=10&&!arena20?0x0f2542:0x4b080e,209);glBegin(7);
+   float q=cap(s.fall[i]*.32,0,.84);tile(f.x-cs(f.face*.017453)*1.12,f.y-sn(f.face*.017453)*1.12,altitude(f.x,f.y)+.032,q,q*.74);glEnd();glDisable(TEX);
    continue;
   }
   stride11=f.stun>0?0:1;step11=f.walk*.85;flinch11=cap(f.stun*2,0,1);
@@ -259,7 +260,7 @@ static void world(int width,int height){
   glPushMatrix();glMultMatrixf(stretch);model(6,0,0,0,0);glPopMatrix();
  }else model(CAMP?2:s.chapter==10?1:0,0,0,0,0);
  if(page){
-  if(PET&&!below22()&&!s.run.drive){road();verge18();scenery18();}
+  if(PET&&!below22()&&!s.run.drive){road();verge18();scenery18();roadside29();}
   else if(!PET)for(int i=0;i<6;i++)if(s.mag[i])model(3,px(i),py(i),0,0);
   if(!s.run.drive){props25();characters();}
   if(!below22()){if(mist)spray(ya);climate(ya);}
@@ -301,14 +302,27 @@ static void world(int width,int height){
   }
   float dip=s.reload>0?sn(s.reload*3.141593/reloadTime()):0;
   if(change>0)dip+=sn(change*8.98f);
+  if(!G25.pin&&BTL.gun!=KEY25&&BTL.gun!=SIDEARM&&BTL.punch<=0){
+   glPushMatrix();
+   glTranslatef(BTL.gun==RIFLE?-.064:BTL.gun==BUCK?-.052:.025,.024+.155*m.aim,-.024+.094*m.aim-.29*dip);
+   glTranslatef(.45,-.18,-.2);glRotatef(23*dip,0,1,0);glRotatef(-36*dip,1,0,0);glTranslatef(-.45,.18,.2);
+   grip29=2;drawHands17(0,lens);grip29=0;glPopMatrix();
+  }
   if(G25.pin||BTL.gun==KEY25||(G25.live&&BTL.punch>0)){
    float swing=s.run.fin>0?P27.impact:BTL.punch>0?sn(BTL.punch*9.81748):0;
    float backswing=cap((BTL.punch-.21)*9,0,1);
    glRotatef(7*backswing-9*swing,1,0,0);
-   glPushMatrix();glTranslatef(.16*swing,.015+.1*swing,.032+.04*swing);drawHands17(0,lens);glPopMatrix();
-   glClear(256);
+   float sweep=s.run.fin>0?sn((1.68-s.run.fin)*8.25)*swing:0;
+   glTranslatef(.148*swing-.054*backswing,.021+.099*swing+.055*sweep,.047+.071*backswing-.048*swing);
+   glTranslatef(.46,-.18,-.21);
+   glRotatef(17*sweep+13*swing,0,0,1);glRotatef(37*swing-18*backswing,0,1,0);
+   glTranslatef(-.46,.18,.21);
+   glPushMatrix();grip29=1;drawHands17(0,lens);grip29=0;glPopMatrix();
    if(G25.pin){glTranslatef(.49,-.13,-.111);glRotatef(-26*ease(G25.hold*3),1,0,0);asset18(31);}
-   else{glTranslatef(.52+.18*swing,-.161+.084*swing,-.124+.044*swing);glRotatef(-31+18*swing,0,0,1);glRotatef(-54+99*swing-18*backswing,0,1,0);glRotatef(80,1,0,0);glRotatef(-55,0,0,1);glTranslatef(.063,-.091,0);asset18(29);}
+   else{
+    glTranslatef(.462,-.18,-.205);glRotatef(11,0,0,1);glRotatef(-66+32*swing,0,1,0);
+    glRotatef(22,1,0,0);glRotatef(57,0,0,1);glTranslatef(.059,-.103,0);asset18(29);
+   }
   }else if(BTL.gun==PKM25||BTL.gun==RPG25){
    glTranslatef(.63-.015*heat,-.17*(1-m.aim),-.174+.066*m.aim-.29*dip);
    glRotatef(22*dip,0,1,0);

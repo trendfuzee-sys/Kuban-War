@@ -1,4 +1,4 @@
-"""Pack only CC0 recordings. See Audio20.md for source credits."""
+"""Pack attributed and public domain recordings. See Audio20.md for source credits."""
 import ctypes as c, hashlib, subprocess, zipfile, struct
 from pathlib import Path
 import numpy as np
@@ -71,7 +71,7 @@ with open('sound20.bin','ab') as out:
   a*=min(26500/abs(a).max(),4900/np.sqrt(np.mean(a*a)))
   out.write(struct.pack('<I',len(a)));out.write(a.astype('<i2').tobytes());print(n,len(a))
 
-names=['default_glass_footstep','default_break_glass.1','default_gravel_footstep.1','doors_door_open','doors_door_close','default_chest_open','doors_steel_door_open','doors_steel_door_close']
+names=['default_glass_footstep','default_break_glass.1','default_gravel_footstep.1','doors_door_open','doors_door_close','default_chest_open','doors_steel_door_open','doors_steel_door_close','default_place_node_metal.1','default_place_node_metal.2','default_chest_close','player_damage','default_dig_metal','default_break_glass.2','default_break_glass.3']
 with zipfile.ZipFile(bank) as z,open('sound20.bin','ab') as out:
  for i,n in enumerate(names,31):
   buf=z.read(next(x for x in z.namelist() if x.endswith('/sounds/'+n+'.ogg')))

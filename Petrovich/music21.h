@@ -1,21 +1,21 @@
 // KWM1: little-endian counts of 1024-byte stereo IMA WAV blocks at 48 kHz.
 // Each block starts with independent predictors so playback can resume mid-song.
-enum {TRACKS21=23, FRAMES21=1017};
+enum {TRACKS21=30, FRAMES21=1017};
 typedef struct {
  const B *data;U frames,pos,cache;
  float gain;
  short block[FRAMES21*2];
 } Track21;
 static Track21 score21[TRACKS21];
-static int extended26,ready21,request21;
+static int expanded29,extended26,ready21,request21;
 static float volume21,target21=1;
 static int attach21(const B *data,U size){
  ready21=0;
- if(size<52||data[0]!='K'||data[1]!='W'||data[2]!='M'||(data[3]!='1'&&data[3]!='2'))return 0;
- extended26=data[3]=='2';
- U offset=extended26?96:52;
+ if(size<52||data[0]!='K'||data[1]!='W'||data[2]!='M'||(data[3]!='1'&&data[3]!='2'&&data[3]!='3'))return 0;
+ expanded29=data[3]=='3';extended26=expanded29||data[3]=='2';
+ U offset=expanded29?124:extended26?96:52;
  if(size<offset)return 0;
- for(int i=0;i<(extended26?23:12);i++){
+ for(int i=0;i<(expanded29?30:extended26?23:12);i++){
   U n=*(const U*)(data+4+i*4);
   if(n<100||n>30000||n>(size-offset)/1024)return 0;
   Track21 *t=score21+i;
@@ -50,7 +50,7 @@ static void unpack21(Track21 *t,U block){
 static void scoreMix21(float *out,int n,float level){
  float start=volume21;
  volume21+=(target21-volume21)*n/(6000.f+n);
- for(int i=0;i<(extended26?23:12);i++){
+ for(int i=0;i<(expanded29?30:extended26?23:12);i++){
   Track21 *t=score21+i;int playing=i==request21;
   if(!playing&&t->gain<=0)continue;
   for(int j=0;j<n;j++){

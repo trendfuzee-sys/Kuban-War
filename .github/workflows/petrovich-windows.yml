@@ -24,12 +24,11 @@ jobs:
           version=$(cat VERSION)
           cp -l data "KubanWar-$version.pak"
           zip -1 "KubanWar-$version.zip" "KubanWar-$version.exe" "KubanWar-$version.pak"
-          sha256sum "KubanWar-$version.exe" "KubanWar-$version.zip" > SHA256.txt
+          sha256sum "KubanWar-$version.zip" > SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: |
-            Petrovich/KubanWar-*.exe
             Petrovich/KubanWar-*.zip
             Petrovich/SHA256.txt
             Petrovich/VERSION
@@ -51,4 +50,4 @@ jobs:
           version=$(cat VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]]
           sha256sum -c SHA256.txt
-          gh release create "petrovich-$version" "KubanWar-$version.zip" "KubanWar-$version.exe" SHA256.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --latest=false --title "Без номера · Петрович $version" --notes "Windows x64. Для полной установки распакуйте ZIP целиком и запустите EXE. Для обновления с 2.7 скачайте только новый EXE и положите рядом с KubanWar-2.7.exe. Оба файла должны остаться в папке. P в главном меню готовит детальные покрытия всех районов. Для полной установки нужно около 10 ГБ."
+          gh release create "petrovich-$version" "KubanWar-$version.zip" SHA256.txt --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --latest=false --title "Без номера · Петрович $version" --notes "Windows x64. Для полной установки распакуйте ZIP целиком и запустите EXE. Для 2.9 нужен новый PAK из архива. P в меню создаёт дополнительные карты материалов. С кэшем и личным банком музыки потребуется около 20 ГБ."

@@ -8,7 +8,7 @@ static void shadowPass(int width,int height){
  int dynamic=0;
  for(int i=0;i<16;i++)if(UTS[i].hp>0){dynamic=1;break;}
  if(resolution16==n&&chapter==s.chapter&&stage==s.stage&&mode==page&&
-    gameTime-stamp<(dynamic?.033f:.084f)&&ab(px-s.x)+ab(py-s.y)<.8){
+    gameTime-stamp<(dynamic?.041f:.113f)&&ab(px-s.x)+ab(py-s.y)<.8){
   activeTex(33985);glBindTexture(TEX,123);activeTex(33984);
   lightRows();shadowReady=1;return;
  }

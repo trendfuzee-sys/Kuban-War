@@ -13,7 +13,7 @@ static void openMusic21(){
  H f=CreateFileW(path,0x80000000u,1,0,3,128,0);
  if(f==(H)-1)return;
  U hi=0,bytes=GetFileSize(f,&hi);
- H map=(!hi&&bytes>=52&&bytes<=368640052)?CreateFileMappingW(f,0,2,0,0,0):0;
+ H map=(!hi&&bytes>=52&&bytes<=921600124)?CreateFileMappingW(f,0,2,0,0,0):0;
  CloseHandle(f);
  if(!map)return;
  B *data=MapViewOfFile(map,4,0,0,bytes);CloseHandle(map);
@@ -30,7 +30,17 @@ static void direct21(){
  if(!ready21)return;
  target21=1;
  if(page==2||page==3){target21=page==2?.4:.24;return;}
- if(extended26){
+ if(expanded29){
+  static const int route[]={15,25,14,9},arenaMix[]={8,22,10,26,23,24,16,19,6,18},region[]={1,2,5,4,27,7,29,12};
+  if(!page||page==6||arena20||s.run.drive||G25.cut==6||dawn23()){
+   boss=-1;
+   request21=!page?0:page==6?11:arena20?arenaMix[(wave20>0?(wave20-1)/2:0)%10]:s.run.drive==2?21:s.run.drive?route[region27(s.run.road)/2]:G25.cut==6?24:17;
+   if(dawn23())target21=.32;
+   return;
+  }
+  if(s.chapter<4||s.chapter>11)return;
+  request21=s.chapter==4&&s.stage==1?3:s.chapter==7&&s.stage==2?13:region[s.chapter-4];
+ }else if(extended26){
   static const int place[]={16,12,4,2,6,3,15,9},waves[]={5,17,19,18,14};
   if(!page||page==6||arena20||s.run.drive||G25.cut==6||dawn23()){
    boss=-1;request21=!page?21:page==6?22:arena20?waves[(wave20>0?(wave20-1)/2:0)%5]:s.run.drive?7:G25.cut==6?20:0;
@@ -55,7 +65,7 @@ static void direct21(){
   if(chief19(r)&&(d<27||BTL.ai[i].lock>0))leader=r;
  }
  if(leader>=0){
-  boss=extended26?(leader==HOUND?13:leader==SCOPE?11:leader==MORTAR?10:leader==BELL?1:8):leader==HOUND?8:leader==SCOPE?5:leader==MORTAR?6:leader==BELL?7:10;
+  boss=expanded29?(leader==HOUND?20:leader==SCOPE?16:leader==MORTAR?6:leader==BELL?23:10):extended26?(leader==HOUND?13:leader==SCOPE?11:leader==MORTAR?10:leader==BELL?1:8):leader==HOUND?8:leader==SCOPE?5:leader==MORTAR?6:leader==BELL?7:10;
   untilBoss=gameTime+3;
  }
  if(boss>=0&&gameTime<untilBoss)request21=boss;

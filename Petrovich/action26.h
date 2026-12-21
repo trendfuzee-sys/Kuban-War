@@ -20,14 +20,18 @@ static int actions26(float dt){
  __typeof__(s.run) *r=&s.run;
  if(r->fin>0){
   Unit *u=UTS+r->enemy;float a=angle(u->x-s.x,u->y-s.y);
-  s.yaw=a;float old=1.68-r->fin;r->fin=cap(r->fin-dt,0,1.68);float t=1.68-r->fin;
+  s.yaw+=angle(cs(a-s.yaw),sn(a-s.yaw))*cap(dt*20,0,1);float old=1.68-r->fin;r->fin=cap(r->fin-dt,0,1.68);float t=1.68-r->fin;
   static const float strikes[]={.24,.63,1.07,1.44};
   float swing=0;
   for(int j=0;j<4;j++){
    float c=strikes[j],q=cap(1-ab(t-c)/.19,0,1);
    swing+=q*q*(3-2*q);
    if(old<c&&t>=c){
-    sound(3);kick=.13;queue20(field20[j==0?33:29],BATTLE20,.81+.09*j,.8,0);
+    sound(3);kick=.07+.019*j;
+    if(j==0)queue20(field20[42],BATTLE20,1,.6,0);
+    else queue20(field20[39+(j&1)],BATTLE20,.68+.13*j,.48,.12*sn(j*9));
+    if(j>1)spill29(r->enemy,.23,1);
+    queue20(field20[j==0?33:29],BATTLE20,.81+.09*j,.8,0);
     if(!j)P27.leg[r->enemy]=1;
     if(j==1&&u->hp>0)strike(r->enemy,9999,1);
    }

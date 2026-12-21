@@ -590,5 +590,53 @@
  "8f10a3.glb": [
   "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-072/8f10a3a580644eb5b8e8cab6ac2627a9.glb",
   "2e96ad87608b43e5872e5dcda7a5cdf0546754473f6557dc6011aa46a54ed62e"
+ ],
+ "7d776b.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-127/7d776bb8c32846b192205f4958b83bfc.glb",
+  "b4074f876bd658868335fea5978edd227918208dcbdaac26eb9eaae9a79e1a9d"
+ ],
+ "e79f70.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-010/e79f70d2e8494f55a1982bb75ab507e4.glb",
+  "287c897edc721a39d7727bb120f2f3c690f5d2bc2d49b66ceb7902fba99750f2"
+ ],
+ "59fd8a.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-053/59fd8a6af93f49cdbcf027710ddd6719.glb",
+  "1c17ff6f8f9bd206e07b398a55b21a8099ca12f09fb01a547b15bb2d068632c7"
+ ],
+ "5ed2b4.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-056/5ed2b4a8b5564c6d98efa76ce62df505.glb",
+  "6ecf87fa40299b73544815ab9c9a9ffc04c7622b97b6d03d799cb42832f911cf"
+ ],
+ "16f3d0.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-030/16f3d0337ad54e92b186d8a6e8494699.glb",
+  "b54ee7754ba97516a67e75434c6d74f6887e7ac64b1550c62a4d72862dcb4b50"
+ ],
+ "989ea7.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-047/989ea7f01b924859b3484ee27103e8d9.glb",
+  "85353095eed954ff5ec929d2ec36e5c1e806e87f64563ce06208d6d56f8fdb21"
+ ],
+ "45d81e.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-086/45d81eb635764006afa0d46123e168c7.glb",
+  "3c97a13ff2c398992dfc5d7fd3e4cd2948e6ffffa616a36971f714435f9d08ac"
+ ],
+ "9ad6bc.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-042/9ad6bc278e224ff8b652a7a2be644019.glb",
+  "c14ae1ae0160ab794e3f3e801c1411ff19a59de5571ceb0ade5defeff0dae0cd"
+ ],
+ "c65a00.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-126/c65a00ca4a174653beb4c59cb42b9143.glb",
+  "87b258b15e09b2a39350801f9db4194f13d667fe3df7ceb07aafe95bd2497ea6"
+ ],
+ "f2f21a.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-018/f2f21a299e114d43a08cfd596383efbe.glb",
+  "ada498cdbaf7390e3c2ee9e876203f23bb753b9070796feb8114ce55a4412ef3"
+ ],
+ "16ad60.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-126/16ad608560c6479f9602745e9ffb44ca.glb",
+  "69ba6cf3e5dc80ceb5327521fda61d0bab183edeaa69d8135c25c9e03f53e091"
+ ],
+ "cd9a56.glb": [
+  "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-140/cd9a5677626f4b648a4a3b1e0d9ca5b9.glb",
+  "4d348eb78c14d63d36bb7c49ecc33b3d37acb83707ed743f61a8ba89570cfbcf"
  ]
 }

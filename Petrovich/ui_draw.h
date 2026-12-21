@@ -124,7 +124,7 @@ static void home(){
   rect(76,173,449,1,AMBER,156);
   body(76,188,23,PALE,L"История Петровича");
   title(945,638,15,PAPER,L"НОВОТИТАРОВСКАЯ");rect(945,664,250,2,PAPER,100);
-  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.8");
+  rect(945,664,31,2,AMBER,255);body(1159,636,15,AMBER,L"2.9");
   body(675,670,13,PALE,L"УАЗ, ЛАЗ, КамАЗ, ГАЗ   /   Yo.Ri, Alt, Brout, LeroyCake   /   CC BY 4.0");
   body(675,687,13,PALE,L"FPS pistol animations  ·  Cransh, bumstrum, raimeiyonke  ·  CC BY 4.0");
  }else{
@@ -144,8 +144,8 @@ static void home(){
  title(617,468,22,mx>=592&&mx<=1209&&my>=456&&my<531?AMBER:PAPER,L"F6     МЯСОРУБКА");
  body(618,499,16,PALE,L"Бесконечные волны   /   Все стволы   /   Босс в каждой волне");
  plate(592,546,617,56,0x16221f,185);
- title(617,563,16,GREEN,cacheJob?L"Подготовка районов     /     ESC    Остановить":cacheError==1?L"Нет места или доступа к папке. Проверьте диск.":cacheError==2?L"Все восемь районов подготовлены":L"P    Подготовить все районы на диске   /   +8,59 ГБ");
- if(cacheJob)rect(616,592,566,4,0x395055,255);if(cacheJob)rect(616,592,566*cacheDone/2048.f,4,AMBER,255);}
+ title(617,563,16,GREEN,cacheJob?L"Подготовка районов     /     ESC    Остановить":cacheError==1?L"Нет места или доступа к папке. Проверьте диск.":cacheError==2?L"Все восемь районов подготовлены":L"P    Подготовить все районы на диске   /   +17,18 ГБ");
+ if(cacheJob)rect(616,592,566,4,0x395055,255);if(cacheJob)rect(616,592,566*cacheDone/4096.f,4,AMBER,255);}
  if(notice>0)body(75,611,18,AMBER,caption(info));
  body(75,657,16,PALE,L"W / S    Выбор       ENTER    Принять       ESC    Назад");
 }

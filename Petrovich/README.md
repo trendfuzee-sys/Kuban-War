@@ -4,15 +4,37 @@
 
 Код стратегии находится в корне репозитория. Все файлы этой версии FPS находятся в каталоге Petrovich.
 
-## Версия 2.8
+## Версия 2.9 · Встречная полоса
 
-[Полная версия Windows x64 в ZIP](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.8/KubanWar-2.8.zip) · [Обновление с 2.7](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.8/KubanWar-2.8.exe)
+[Полная версия Windows x64 в ZIP](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-2.9/KubanWar-2.9.zip)
 
-Для новой установки распакуйте ZIP в папку с правом записи. Оставьте KubanWar-2.8.pak рядом с KubanWar-2.8.exe. Запускайте KubanWar-2.8.exe.
+Распакуйте архив целиком в папку с правом записи. Запускайте KubanWar-2.9.exe рядом с KubanWar-2.9.pak. Пакеты от 2.8 и 2.7 не содержат новые модели и звуки. Сохранения и настройки совместимы.
 
-Если у вас уже есть полный KubanWar-2.7.exe (2 006 453 248 байт), скачайте только KubanWar-2.8.exe и положите оба файла в одну папку. Игра прочитает ресурсы из 2.7 без запуска старой версии. При ошибке проверки данных распакуйте полную версию. Сохранения и KubanMusic.kwm можно оставить.
+**P** в меню готовит две серии карт для восьми районов. Kuban10-04.map … Kuban10-11.map содержат цвет поверхности, Kuban29-04.map … Kuban29-11.map — компоненты нормалей и шероховатость. Высокие настройки используют оба слоя. Подготовка добавляет до 17,18 ГБ. Уже созданные файлы пропускаются. Esc останавливает подготовку после текущего участка. Для освобождения места закройте игру и удалите эти .map. Можно играть без предварительной подготовки.
 
-Первый запуск возможен без дополнительных загрузок. Нажмите **P** в главном меню, чтобы заранее создать покрытия всех восьми районов. Подготовка добавит 8,59 ГБ к EXE и ускорит подгрузку участков. Esc прерывает подготовку после текущего участка. Повторный запуск пропускает готовые районы. Игра без кэша создаёт те же участки по мере движения. В низком режиме графики детальные покрытия не используются. Для освобождения места закройте игру и удалите только файлы Kuban10-04.map … Kuban10-11.map.
+- Автобус и мотоцикл встречают колонны грузовиков и легковых машин. Держите свободную полосу до конца затора, следите за встречными на объезде.
+- В щитке вычисляйте номера жил по суммам. В релейном блоке погасите лампы, **R** сбрасывает схему. Для открытия сейфа восстановите четыре цифры. Регуляторы приёмника связаны по кругу.
+- Изменены положение ключа, хват длинного оружия, движения в сценах, реакции на удары и следы попаданий.
+- Дополнительный KubanMusic.kwm положите рядом с игрой. Поддерживаются личные банки на 12, 23 и 30 треков. Музыка пользователя в репозитории отсутствует.
+
+### Источники 2.9
+
+Модели Sketchfab через Objaverse, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Масштаб, ориентация, объединение частей по материалам, конвертация текстур.
+
+- [Kamaz Bort](https://sketchfab.com/3d-models/7d776bb8c32846b192205f4958b83bfc) — mickeleanjelo, CC Attribution
+- [Bus Stop USSR](https://sketchfab.com/3d-models/e79f70d2e8494f55a1982bb75ab507e4) — Milionna, CC Attribution
+- [Gas Station USSR](https://sketchfab.com/3d-models/59fd8a6af93f49cdbcf027710ddd6719) — Milionna, CC Attribution
+- [Abandoned car / vehicle (Multicab) 3D Scan](https://sketchfab.com/3d-models/5ed2b4a8b5564c6d98efa76ce62df505) — Alben Tan, CC Attribution
+- [Hay Bale](https://sketchfab.com/3d-models/16f3d0337ad54e92b186d8a6e8494699) — ThomasWhalley, CC Attribution
+- [dumpster](https://sketchfab.com/3d-models/989ea7f01b924859b3484ee27103e8d9) — YJ_, CC Attribution
+- [Road sign](https://sketchfab.com/3d-models/45d81eb635764006afa0d46123e168c7) — shevchukmaks, CC Attribution
+- [Road Block](https://sketchfab.com/3d-models/9ad6bc278e224ff8b652a7a2be644019) — bilgehan.korkmaz, CC Attribution
+- [Mossy old tree log](https://sketchfab.com/3d-models/c65a00ca4a174653beb4c59cb42b9143) — Julian Malik, CC Attribution
+- [Wooden pallet](https://sketchfab.com/3d-models/f2f21a299e114d43a08cfd596383efbe) — BlackMike, CC Attribution
+- [Gas Station Signs](https://sketchfab.com/3d-models/16ad608560c6479f9602745e9ffb44ca) — CommonSpence, CC Attribution
+- [Truck Trailer](https://sketchfab.com/3d-models/cd9a5677626f4b648a4a3b1e0d9ca5b9) — cmitche1, CC Attribution
+
+Звуки взяты из [Minetest Game](https://github.com/luanti-org/minetest_game/tree/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default). [Авторы и лицензии исходных записей](https://github.com/luanti-org/minetest_game/blob/9e895af6e9feb98332fa1a778001442f5669bc20/mods/default/README.md). Металл — Ogrebane, закрытие сундука — sofar, Sevin7 и Yoyodaman234 (CC0). Урон — sonictechtonic, металл — yadronoff, стекло — Tomlija и lsprice, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Изменены частота, длительность и уровень.
 
 ### Версия 2.7 · Дорога к морю
 
