@@ -2,6 +2,7 @@ static float take25(){return ease((G25.time-length25(G25.cut)+1.55)/1.16);}
 static void at25(int id,float x,float y,float z,float yaw,float pitch,float roll){
  glPushMatrix();glTranslatef(x,y,z);glRotatef(yaw,0,0,1);glRotatef(pitch,0,1,0);glRotatef(roll,1,0,0);asset18(id);glPopMatrix();
 }
+#include "transfer34.h"
 static void props25(){
  Gear25 *a=&G25;float t=a->time;
  if(a->thrown)at25(31,a->gx,a->gy,a->gz,0,a->fuse*425,37);
@@ -23,7 +24,7 @@ static void props25(){
   Lot l=lots[3];float x=l.x-.7*l.c+11.1*l.t,y=l.y-.7*l.t-11.1*l.c;
   if(range(x,y)<40){
    float z=altitude(x,y);at25(37,x,y,z-.065,0,0,0);
-   if(id==1&&page==1)at25(29,x-.19*lift,y-.17*lift,z+.287+.71*lift,23+34*lift,-66*lift,12*(1-lift));
+   if(id==1&&page==1)collect34(29,x,y,z+.287,23,0,12);
   }
  }
  if(s.chapter==10&&(a->mask&16)&&range(27,0)<68){
@@ -50,22 +51,22 @@ static void props25(){
    glEnd();glDisable(TEX);glDepthMask(1);
   }
   if(active>0)at25(36,x-.29+.19*swing,y-.09,z+.53-.16*swing+.46*(1-active),19,-59-16*swing,28);
-  if(dig>.75)at25(42,x-.32*lift,y-.12*lift,z+.22+.69*lift,70-35*lift,0,90*(1-lift));
+  if(dig>.75)collect34(42,x,y,z+.22,70,0,90);
   villager23(53,x+.97,y+.65,205,t);
  }
  if(id==3){
   float step=ease((t-.24)/1.44);
   villager23(26,x+.39+.46*(1-step),y+.09*(1-step),163+17*step-9*lift,1.3*cap(t,0,1.68)+.08*sn(t*3)*step);
-  float hand=ease((t-3.18)/1.23)*.46+.54*lift;
-  at25(66,x+.14-.63*hand+.46*(1-step),y-.04-.14*hand+.09*(1-step),z+1.123+.018*hand+.018*sn(t*4)+.097*sn(3.14159*hand),87-69*hand,4-13*hand,3*hand);
+  float hand=ease33((t-3.18)/1.47)*.44;
+  collect34(66,x+.14-.63*hand+.46*(1-step),y-.04-.14*hand+.09*(1-step),z+1.123+.018*hand+.018*sn(t*4)+.097*sn(3.14159*hand),87-69*hand,4-13*hand,3*hand);
  }
  if(id==4){
   at25(41,x+.39,y+.4,z+.18,92,-90,0);
-  at25(43,x-.25*lift,y-.19,z+.1+.82*lift,31,0,87*(1-lift));
+  collect34(43,x,y-.19,z+.1,31,0,87);
  }
  if(id==5){
   float loose=ease((t-4.29)*2.65);
-  at25(32,112.12-1.55*lift,axis22(115)+1.62-2.7*lift,floor22(115)+2.02+.12*loose+.36*lift,88-76*lift,4-12*sn(lift*3.14159),8*loose*(1-lift));
+  collect34(32,112.12,axis22(115)+1.62,floor22(115)+2.02+.12*loose,88,4,8*loose);
  }
  if(id==6){
   float hit=ease((t-2.67)*3),fall=ease((t-6.2)*1.8);
@@ -74,7 +75,7 @@ static void props25(){
   glPushMatrix();glTranslatef(x,y,z+.23*fall);glRotatef(-88*fall,0,1,0);glRotatef(-14*sn(t*5)*fall*(1-fall),1,0,0);glRotatef(-6*ease(t/1.26)+8*hit,0,1,0);actorPose27(18,cap(t*7,0,9),.16*hit*(1-fall));glPopMatrix();
   float raise=ease(t/1.26),kick=ease((t-2.1)*12)*(1-ease((t-2.2)*3));
   float drop=cap((t-6.28)/.51,0,1),rebound=cap((t-6.79)/.32,0,1);
-  at25(33,x+.21-.48*lift-.13*kick-.57*drop,y-.136-.62*drop+.24*lift,z+(1-drop*drop)*(1.02+.34*raise)+.09*drop+.82*lift+.37*rebound*(1-rebound),17*drop,24*(1-raise)-9*kick+18*sn(drop*3.14159),81*drop*(1-lift));
+  collect34(33,x+.21-.13*kick-.57*drop,y-.136-.62*drop,z+(1-drop*drop)*(1.02+.34*raise)+.09*drop+.37*rebound*(1-rebound),17*drop,24*(1-raise)-9*kick+18*sn(drop*3.14159),81*drop);
   if(t>2.1&&t<2.69){float u=(t-2.1)/.59;glEnable(TEX);glBindTexture(TEX,5);glBegin(7);color(0xffd69a,255);quad(x+.6+u*7,y,1.42+.17*sn(3.14159*u),.19*sn(s.yaw),-.19*cs(s.yaw),.2);glEnd();glDisable(TEX);}
   if(hit>0){
    float b=t-2.67;
@@ -132,5 +133,7 @@ static void film25(int w,int h){
  }
  if(id==6&&t>8.6){float close=ease((t-8.6)/1.71);tx-=.36*close;ty-=.75*close;tz-=.11*close;}
  s.z+=.009*sn(3.9*t);ty+=.17*l;tz+=.17*l;s.clock=t;m.aim=0;s.yaw=angle(tx-s.x,ty-s.y);s.pitch=angle(range(tx,ty),tz+altitude(tx,ty)-s.z-altitude(s.x,s.y));
- world(w,h);s.x=x;s.y=y;s.z=z;s.yaw=yaw;s.pitch=pitch;s.clock=clock;m.aim=aim;
+ float cy=m.cy,cz=m.cz,roll=m.roll,rush=m.rush,pace=m.pace;
+ m.cy=m.cz=m.roll=m.rush=m.pace=0;
+ world(w,h);m.cy=cy;m.cz=cz;m.roll=roll;m.rush=rush;m.pace=pace;s.x=x;s.y=y;s.z=z;s.yaw=yaw;s.pitch=pitch;s.clock=clock;m.aim=aim;
 }

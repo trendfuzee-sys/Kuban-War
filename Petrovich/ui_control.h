@@ -68,7 +68,7 @@ static int uiInput(float dt){
   if(age>=4.58&&age-dt<4.58)sound(2);
   if(age>=6.5&&age-dt<6.5)queue20(field20[7],ENV20,.87,.61,0);
   if(age>=8.17&&age-dt<8.17)queue20(field20[24],ENV20,1.08,.84,.13);
-  if(age>=10.3&&age-dt<10.3)queue20(field20[5],ENV20,.88,.81,-.14);
+  if(age>=10.37&&age-dt<10.37)queue20(field20[5],ENV20,.88,.81,-.14);
  }
  if(tap[113]){flatUI=!flatUI;if(!prefs(1))hint(3);return 1;}
  if(cacheJob){if(tap[27])cacheStop=1;return 1;}

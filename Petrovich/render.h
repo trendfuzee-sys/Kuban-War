@@ -236,7 +236,7 @@ static void characters(void){
 #include "shade16.h"
 #include "viewmodel17.h"
 #include "depth17.h"
-static float take25();static void props25();
+static float take25(),lower34();static void props25();
 static void world(int width,int height){
  int mist=s.chapter>=10,night=s.chapter==5||s.chapter==9;
  glClearColor(.01,.02,.025,1);glClear(16640);flat();
@@ -283,7 +283,14 @@ static void world(int width,int height){
   drawHands17(0,lens);glPopMatrix();
  }
  if(page==1&&G25.cut&&take25()>.01){
-  glClear(256);glPushMatrix();glTranslatef(0,.047,-.36*(1-take25())+.072);drawHands17(0,lens);glPopMatrix();
+  int gun=G25.cut==1?KEY25:G25.cut==2?SIDEARM:G25.cut==3?BUCK:G25.cut==4?RIFLE:G25.cut==5?PKM25:RPG25;
+  float q=ease33(take25()),reach=1-ease33(take25()*1.45);
+  glClear(256);glPushMatrix();
+  glTranslatef((gun==RIFLE?-.064:gun==BUCK?-.052:gun==PKM25||gun==RPG25?.025:0)+.078*reach,
+    (gun==SIDEARM?0:gun==KEY25?.021:.024)-.042*reach,
+    (gun==KEY25?.047:gun==SIDEARM?0:-.024)-.39*reach-.48*lower34()+.074*sn(q*3.141593));
+  glRotatef(-8*sn(q*3.141593),1,0,0);
+  grip29=gun==KEY25||gun==SIDEARM?1:2;drawRig33(0,lens,gun);grip29=0;glPopMatrix();
  }
  if(page==1&&!s.run.drive&&!G25.cut&&(!G25.live||G25.mask)&&(!PET||ARMED)){
   glClear(256);glMatrixMode(5889);glPushMatrix();glLoadIdentity();

@@ -9,7 +9,9 @@ static void villager23(int id,float x,float y,float a,float t){
  if(range(x,y)>55)return;
  glPushMatrix();glTranslatef(x,y,altitude(x,y)+.012);glRotatef(a,0,0,1);
  if(id==53){
-  glRotatef(1.3*sn(t*2.7),0,1,0);asset18(53);
+  float talking=page==5&&s.scene==1?ease33((t-14.2)/.4)*(1-ease33((t-17.5)/.5)):0;
+  glRotatef(1.15*sn(t*2.7)+talking*1.5*sn(t*7),0,1,0);
+  glRotatef(.7*sn(1.9*t),1,0,0);asset18(53);
   glTranslatef(-.118,-.008,1.55);tint20=0xff4242;asset18(52);tint20=0xffffff;
   glPopMatrix();return;
  }
@@ -21,6 +23,26 @@ static void villager23(int id,float x,float y,float a,float t){
  glPopMatrix();
 }
 static int dawn23(){return page==5&&s.scene==1&&age<18&&!sub;}
+static float shortest34(float a,float b,float u){
+ float r=(b-a)*.017453293;
+ return a+angle(cs(r),sn(r))*57.29578*u;
+}
+static void walk34(float x,float y,float face,float phase,float speed){
+ if(range(x,y)>55)return;
+ glPushMatrix();glTranslatef(x,y,altitude(x,y)+.012);
+ glRotatef(face,0,0,1);glRotatef(2.4*speed,0,1,0);
+ if(range(x,y)<28)gaitPose33(27,wrap33(phase),0,24,speed);
+ else poseAsset23(27,speed<.25?0:(int)wrap33(phase));
+ glPopMatrix();
+}
+static void stroll34(float x,float y,float length,float t){
+ float leg=length/.95+1.23;
+ int i=(int)(t/leg);float a=t-i*leg;
+ float turn=ease33((a-leg+1.04)/.96);
+ float u=cap(a/(leg-1.1),0,1);
+ float d=length*(u*u*(3-2*u)),pace=ease33(u*5)*ease33(5*(1-u));
+ walk34(x+(i%2?length-d:d),y,(i%2?180:0)+180*turn,d*15.3,pace);
+}
 static void crowd23(){
  if(s.warm>0&&s.oldtown&&page==1){
   float turn=angle(s.x-s.nx,s.y-s.ny)*57.29578;
@@ -31,15 +53,12 @@ static void crowd23(){
  if(s.chapter!=4){
   float x=s.chapter==11?93:7,y=s.chapter==11?1:-2;
   villager23(25,x,y,angle(s.x-x,s.y-y)*57.2958,t);
-  float q=t*.8;int j=(int)(q/4);q-=4*j;
-  float u=x-4+(j%2?4-q:q);
-  if(!solid(u,y+.8))villager23(27,u,y+.8,j%2?180:0,t);
+  if(!solid(x-2,y+.8))stroll34(x-4,y+.8,4,t);
   return;
  }
  if(s.stage>0&&!dawn23()){
   villager23(53,9.3,1,angle(s.x-9.3,s.y-1)*57.2958,t);
-  float q=t*.8;int n=(int)(q/5);q-=5*n;
-  villager23(27,4+(n%2?5-q:q),-2,n%2?180:0,t);
+  stroll34(4,-2,5,t);
   return;
  }
  villager23(53,7,1,178+17*sn(t*1.35),t);
@@ -48,7 +67,10 @@ static void crowd23(){
   float x=5.1+i*.92,y=1+side*(1.85+(1-q)*(4+i*.33)+panic);
   if(i==1||i==2||i==4){
    if(i==2)villager23(23,x,y,angle(7-x,1-y)*57.2958,t+i);
-   else villager23(27,x,y,q<1?-side*90:angle(7-x,1-y)*57.2958,q<1?t+i:.06+.022*sn(t*1.6+i));
+   else{
+    float face=shortest34(-side*90,angle(7-x,1-y)*57.2958,ease33((q-.64)/.36));
+    walk34(x,y,face,q*(4+i*.33)*15.3,ease33(q*6)*ease33((1-q)*5));
+   }
   }else villager23(25,x,y,angle(7-x,1-y)*57.2958,t+i);
  }
  villager23(24,5.25,-1.35,47+22*sn(t),t);

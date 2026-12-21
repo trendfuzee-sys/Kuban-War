@@ -10,6 +10,11 @@ static void car27(int id,float x,float lane,float extra){
   color(0x0b1120,215);tile(0,0,.022,length*1.41,id==65?.66:1.75);
   glEnd();glDepthMask(1);glDisable(TEX);
  }
+ if(x==s.run.road&&((id==1&&s.run.drive==1)||(id==65&&s.run.drive==2))){
+  float weight=ease33(s.run.velocity/15);
+  glTranslatef(0,0,.022*weight*sn(x*.91)+.046*s.run.crash*sn(s.clock*28));
+  glRotatef(ride34.pitch,0,1,0);glRotatef(ride34.bank,1,0,0);
+ }
  asset18(id);glPopMatrix();
 }
 static void shoulder29(int id,float x,float lane,float angle){
@@ -97,12 +102,16 @@ static void traffic26(){
 static void driveView26(int w,int h){
  float x=s.x,y=s.y,z=s.z,a=s.yaw,b=s.pitch,u=s.run.road;
  int bike=s.run.drive==2;
- float follow=bike?.52:chase27()?13:10;
- s.x=-follow;s.y=roadY27(u-follow)+s.run.lane*(bike?1:.73);
- s.z=(bike?1.41:4.04)+roadZ27(u-follow)-altitude(s.x,s.y)+.13*s.run.crash*sn(s.clock*41);
- s.yaw=angle(follow+12,roadY27(u+12)+s.run.lane-s.y);
+ float follow=bike?.52:10+3*ride34.pull;
+ float lane=ab(ride34.road-u)<3&&ride34.mode==s.run.drive?ride34.lane:s.run.lane;
+ Body saved34=m;
+ m.cy=m.cz=m.rush=m.aim=0;
+ m.roll=(bike?.31:-.29)*ride34.bank*opt[15]*.25;
+ s.x=-follow;s.y=roadY27(u-follow)+lane*(bike?1:.73);
+ s.z=(bike?1.41:4.04)+roadZ27(u-follow)-altitude(s.x,s.y)+(.083*s.run.crash*sn(s.clock*32)+.014*sn(u*.91)*ease33(s.run.velocity/15))*opt[16]*.25;
+ s.yaw=angle(follow+12,roadY27(u+12)+lane-s.y);
  s.pitch=angle(follow+12,roadZ27(u+12)-roadZ27(u-follow))-(bike?.11:.187);
  world(w,h);
  glBlendFunc(770,1);rect(0,0,1280,720,0x758396,17);glBlendFunc(770,771);
- s.x=x;s.y=y;s.z=z;s.yaw=a;s.pitch=b;
+ m=saved34;s.x=x;s.y=y;s.z=z;s.yaw=a;s.pitch=b;
 }

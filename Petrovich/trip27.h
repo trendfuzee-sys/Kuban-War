@@ -9,7 +9,24 @@ static float obstacle26(int j){return 118+j*138+(int)(mixBits(99+j)%55);}
 static float side26(int j){return (mixBits(4+j)&1?1:-1)*(j%6==4?1.65:2.13);}
 #include "traffic29.h"
 static int chase27(){int j=region27(s.run.road);return s.run.drive==1&&(j==1||j==4||j==7);}
+typedef struct {float lane,bank,pitch,speed,road,pull;int mode;} Ride34;
+static Ride34 ride34;
+static void track34(float dt){
+ float v=s.run.velocity,u=s.run.road,steer=s.run.steer;
+ int mode=s.run.drive;
+ if(ride34.mode!=mode||ab(u-ride34.road)>3||u<ride34.road){
+  ride34=(Ride34){s.run.lane,0,0,v,u,chase27(),mode};
+ }
+ float moving=ease33(v/12);
+ ride34.pull=blend(ride34.pull,chase27(),3.4,dt);
+ ride34.lane=blend(ride34.lane,s.run.lane,mode==2?22:8.5,dt);
+ ride34.bank=blend(ride34.bank,moving*steer*(mode==2?-16:2.6),7.4,dt);
+ float brake=cap((ride34.speed-v)/dt,-10,24);
+ ride34.pitch=blend(ride34.pitch,brake*.083,7,dt);
+ ride34.speed=v;ride34.road=u;
+}
 static void startRide27(int mode){
+ ride34.mode=0;
  s.run.drive=mode;s.run.road=s.run.velocity=s.run.lane=s.run.steer=s.run.crash=0;
  s.run.gate=s.run.hits=P27.checkpoint=P27.escapes=0;P27.trip=P27.chase=0;save(0);
 }
@@ -41,6 +58,7 @@ static void drive26(float dt){
   }
   r->gate++;
  }
+ track34(dt);
  if(r->road>=(bike?1010:8640)){
   r->drive=0;mReset=blockFire=1;
   if(bike){P27.bike=2;s.essence+=2;BTL.parts+=3;say(L"Фельдшер. Успели! Я к раненому. В кофре бинты, забирай.");s.kits++;}
