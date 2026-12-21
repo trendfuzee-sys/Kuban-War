@@ -16,7 +16,7 @@ static void sky13(int night,int mist){
  float dx[97],dy[97];for(int i=0;i<=96;i++){dx[i]=cs(i*.06544984695f);dy[i]=sn(i*.06544984695f);}
  if(sky17&&opt[10]){
   activate(sky17);glEnable(TEX);glBindTexture(TEX,136);
-  set4(uSky17,night?.064:mist?.58:1.10,night?.85:mist?.82:rain*.64,night,0);
+  set4(uSky17,night?.064:mist?.58:1.10,night?.85:mist?.82:rain*.64,night,e);
   for(int j=-24;j<24;j++){
    glBegin(8);
    for(int i=0;i<=96;i++)for(int k=0;k<2;k++){

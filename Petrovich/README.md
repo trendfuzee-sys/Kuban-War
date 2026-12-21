@@ -4,6 +4,16 @@
 
 Код стратегии находится в корне репозитория. Все файлы этой версии FPS находятся в каталоге Petrovich.
 
+## Версия 3.5 · Свет над станицей
+
+[Обновление с 3.0–3.4](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-3.5/KubanPatch-3.5.zip) · [Полная версия](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-3.5/KubanWar-3.5.zip) · [Сравнение с 3.4](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-3.5/KubanWar-3.5.jpg)
+
+Распакуйте патч рядом с KubanWar-3.0.pak и District-3.0.pak. Запустите KubanWar-3.5.exe. Старый кэш карт и музыкальный банк можно оставить.
+
+- Свет солнца и отражения учитывают наклон камеры. Изменены оттенки неба, дальних холмов, снежных поверхностей, морской пены и воды у берега.
+- Высокое качество и ультра добавляют тени от листвы, свет трёх ближайших фонарей, низкую дымку и дальние посадки. На ультра есть тени от придорожной травы.
+- Обновлены стекло, мокрое покрытие, переходы между материалами земли, сглаживание границ теней и цветокоррекция. Для снижения нагрузки на видеокарту можно выбрать средний профиль.
+
 ## Версия 3.4 · Из рук в руки
 
 [Патч для 3.0–3.3](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-3.4/KubanPatch-3.4.zip) · [Полная версия](https://github.com/trendfuzee-sys/Kuban-War/releases/download/petrovich-3.4/KubanWar-3.4.zip)

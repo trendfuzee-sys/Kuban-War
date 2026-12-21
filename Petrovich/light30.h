@@ -1,4 +1,5 @@
 static int uLocal30,uLook30,uGrade30,uHistory30;
+#include "lamps35.h"
 static void light30(){
  if(!shader||!opt[10])return;
  float best=19,x=0,y=0,z=0,power=0;
@@ -26,6 +27,6 @@ static void light30(){
  }
  float a[16],p[3];glGetFloatv(2982,a);
  for(int j=0;j<3;j++)p[j]=a[j]*x+a[j+4]*y+a[j+8]*z+a[j+12];
- activate(shader);set4(uLocal30,p[0],p[1],p[2],power);
+ activate(shader);fixtures35(a);set4(uLocal30,p[0],p[1],p[2],power);
  set4(uLook30,cap(BTL.burst*15,0,1),m.exposure,wet,s.chapter==7);activate(0);
 }

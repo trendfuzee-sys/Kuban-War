@@ -104,23 +104,41 @@ static void districtBackdrop30(void){
  int village=s.chapter<6||s.chapter==8,port=s.chapter==10;
  for(int k=0;k<100;k++){
   Lot l=lots[k];float dx=l.x-s.x,dy=l.y-s.y,d=dx*dx+dy*dy;
-  if(d>14000||dx*cs(s.yaw)+dy*sn(s.yaw)<-17)continue;
+  if(casting){if(d>(opt[10]==3?3100:1800))continue;}
+  else if(d>(opt[10]>=2?23104:14000)||dx*cs(s.yaw)+dy*sn(s.yaw)<-21)continue;
   if(port&&l.y>16)continue;
-  if(d<6800&&k%3==1){
+  if(!casting&&d<6800&&k%3==1){
    float x=l.x+5*l.f,y=avenue(l.row,x)+6.65*l.f;
    if(!water(x,y))prop18(village?M_POLE:M_LAMP,x,y,90*l.f);
   }
-  if(!village&&k%8==4&&d<4900)prop18(M_PLAY,l.x-2,l.y+12*l.f,0);
-  if(!village&&k%6==1&&d<4000)prop18(M_STOP,l.x+5,l.y+9*l.f,80);
+  if(!casting&&!village&&k%8==4&&d<4900)prop18(M_PLAY,l.x-2,l.y+12*l.f,0);
+  if(!casting&&!village&&k%6==1&&d<4000)prop18(M_STOP,l.x+5,l.y+9*l.f,80);
   if(!opt[10])continue;
-  int n=d>5500?1:village?opt[10]+1:1;
+  int n=d>9500?1:d>5500&&village?2:village?opt[10]+1:1;
   for(int j=0;j<n;j++){
    U seed=mixBits(7919*k+j*889+37*s.chapter);
    float x=l.x+((int)(seed%190)-95)*.11,y=l.y+l.f*(11.7+((seed>>9)%71)*.1);
    if(!water(x,y)&&ab(y-avenue(l.row,x))>9)plant30((seed&4)?2:3,x,y,seed%360);
   }
  }
+ // Mixed tree belts along the outer fields; keep the seaward horizon open.
+ if(opt[10]>=2){
+  for(int j=0;j<124;j++){
+   U r=mixBits(j*1729+53*s.chapter);
+   float x=(j%31)*16-192+((int)(r%130)-65)*.12,y=(j/31-2)*88+40+((int)((r>>8)%210)-105)*.16;
+   float dx=x-s.x,dy=y-s.y,dd=dx*dx+dy*dy;
+   if((casting?dd>2304:dd>25500||dx*cs(s.yaw)+dy*sn(s.yaw)<-20)||water(x,y)||(port&&y>20))continue;
+   if(ab(x-48*(int)((x+504)/48)+480)<9)continue;
+   int ok=1;
+   for(int a=0;a<100;a++)if(ab(x-lots[a].x)<13&&ab(y-lots[a].y)<14){ok=0;break;}
+   if(ok&&ab(y-avenue(j/31-2,x))>11&&ab(y-avenue(j/31-1,x))>11){
+    plant30((r&8)?2:3,x,y,r%360);
+    if(opt[10]==3)plant30(2,x+2.7,y-.9,(r>>10)%360);
+   }
+  }
+ }
  flush30(2,M_BIRCH);flush30(3,M_PINE);
+ if(casting)return;
  if(village){
   prop18(M_TOWER,91,157,7);prop18(M_MILL,-78,141,42);
  }else if(port){

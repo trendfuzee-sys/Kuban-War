@@ -13,8 +13,9 @@ static void ambient17(int w,int h,float lens,float yaw,float pitch){
  glCopyTexImage2D(TEX,0,33190,ox,oy,w,h,0);
  activate(depth17);float a=yaw-.24-(s.chapter-4)*.076,e=elevation16(),p=cs(a)*cs(e);
  set4(uRain31,reflect31,wet,s.clock,s.chapter==10);
- set4(uAO17,1.f/w,1.f/h,lens*w/1280,0);
- set4(uAir17,sn(a)*cs(e),sn(e)*cs(pitch)-p*sn(pitch),p*cs(pitch)+sn(e)*sn(pitch),s.chapter==5||s.chapter==9?.08:1-.55*rain);
+ float haze=below22()||m.inside||s.run.drive?0:s.chapter==7?.20:s.chapter==10?.18:s.chapter==4?.114:s.chapter==5||s.chapter==9?.045:.069;
+ set4(uAO17,1.f/w,1.f/h,lens*w/1280,haze);
+ set4(uAir17,sn(a)*cs(e),sn(e)*cs(pitch)-p*sn(pitch),p*cs(pitch)+sn(e)*sn(pitch),below22()?0:s.chapter==5||s.chapter==9?.08:1-.55*rain);
  set4(uLightSpace17,sunX,sunY,span16?1/span16:0,shadowReady&&opt[10]>=2);
  set4(uOrigin17,s.x-centerX,s.y-centerY,s.z+altitude(s.x,s.y)+m.cz,centerY);
  set4(uAxes17,cs(yaw),sn(yaw),sn(pitch),cs(pitch));

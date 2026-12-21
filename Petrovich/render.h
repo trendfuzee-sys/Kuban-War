@@ -243,9 +243,9 @@ static void world(int width,int height){
  float ya=page?s.yaw:(.22f+(opt[8]?.032f*sn(gameTime*.22f)-.061*parX:0)),pi=page?s.pitch:.027f-(opt[8]?.033*parY:0),lens=page?lensNow():670;
 
  glEnable(DEP);glEnable(FOG);
- float fog[]={mist?.41f:night?.14f:.76f,mist?.55f:night?.19f:.73f,mist?.63f:night?.26f:.68f,1};
+ float fog[]={mist?.42f:night?.11f:s.chapter==7?.72f:.76f,mist?.55f:night?.165f:.73f,mist?.63f:night?.245f:s.chapter==7?.82f:.68f,1};
  if(below22()){fog[0]=.014;fog[1]=.026;fog[2]=.04;}
- glFogfv(2918,fog);glFogi(2917,2048);glFogf(2914,below22()?.059:s.chapter==7?.014+.006*sn(s.clock*.18):mist?.009:night?.012:URBAN?.008:.006);
+ glFogfv(2918,fog);glFogi(2917,2048);glFogf(2914,below22()?.059:s.chapter==7?.014+.006*sn(s.clock*.18):mist?.0082:night?.011:URBAN?.0068:.0049);
  glMatrixMode(5889);glLoadIdentity();double w=.12*640/lens,t=w*.5625;double jx=0,jy=0;
  if(opt[10]==3&&sunPanel&&finishProgram&&page==1&&!s.run.drive&&!G25.cut&&!BTL.burst){
   jx=(frame30&1?.43:-.43)*w/width;jy=(frame30&2?.43:-.43)*t/height;

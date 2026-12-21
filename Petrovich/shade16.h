@@ -58,6 +58,10 @@ static void shadowPass(int width,int height){
   if(amenity(i)==2)model(42,yardX(i),yardY(i),0,f>0?0:180);
   model(52,x-6*f,avenue(l.row,x-6*f)+6*f,0,-90*f);
  }
+ if(opt[10]>=2){
+  activeTex(33985);glBindTexture(TEX,0);activeTex(33984);
+  districtBackdrop30();if(opt[10]==3)verge18();
+ }
  skyline();if(s.run.drive)traffic26();else road();if(s.chapter==10)port22();scenery18();
  for(int i=0;i<16;i++){
   Unit f=UTS[i];if(f.hp<=0||range(f.x,f.y)>span16*.8)continue;

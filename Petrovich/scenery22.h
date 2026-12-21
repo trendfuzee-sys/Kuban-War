@@ -4,10 +4,12 @@ static void ridges22(int night,int mist){
   glBegin(8);
   for(int i=0;i<=512;i++){
    float t=i*.0122718463f,x=cs(t),y=sn(t);
-   float h=39-j*11+11*sn(7*t+j*4)+7*sn(13*t+j)+3*sn(37*t)+1.7*sn(87*t+j)+sn(187*t);
+   float h=33-j*10+10*sn(7*t+j*4)+6*sn(13*t+j)+3*sn(37*t)+1.4*sn(87*t+j)+.78*sn(187*t);
+   if(s.chapter==4||s.chapter==5)h*=.61;
    if(s.chapter==10)h*=cap((.94-y)*2,0,1);
-   U fog=night?0x28354a:mist?0x698c9f:0xc2bbae;
-   skyColor(fog,night?0x0b121e:mist?0x264452:0x404f54,.29+j*.18,0,0);
+   U fog=night?0x28354a:mist?0x698c9f:s.chapter==7?0xcbd6de:0xd9c8b3;
+   float crest=cap(.38+.26*sn(t*32+j)+.21*sn(t*67)+.16*cs(t*103),0,1);
+   skyColor(fog,night?0x0b121e:mist?0x264452:0x39495a,.18+j*.195+.082*crest,s.chapter==7?.28*crest:0,0xc3d3de);
    glVertex3f(300*x,300*y,h);
    color(fog,255);glVertex3f(300*x,300*y,-8);
   }
